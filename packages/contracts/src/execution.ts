@@ -9,7 +9,6 @@ export type ExecutionProtocol =
   | "http"
   | "websocket"
   | "socketio"
-  | "ai"
   | "mcp"
   | "grpc";
 export type ProtocolEventType =
@@ -57,20 +56,6 @@ export interface SocketIoResult {
   };
 }
 
-export interface AiResponseSummary {
-  usage: { inputTokens?: number; outputTokens?: number; totalTokens?: number };
-  finishReason: string;
-  durationMs?: number;
-  model?: string;
-}
-export type AiProtocolEvent =
-  | {
-      protocol: "ai";
-      type: "response.chunk";
-      text: string;
-      channel?: "text" | "reasoning";
-    }
-  | { protocol: "ai"; type: "response.received"; value: AiResponseSummary };
 export type McpProtocolEvent =
   | {
       protocol: "mcp";
@@ -100,7 +85,6 @@ export type GrpcProtocolEvent =
   | { protocol: "grpc"; type: "status.received"; status: GrpcStatus };
 export type ProtocolEvent =
   | GrpcProtocolEvent
-  | AiProtocolEvent
   | McpProtocolEvent
   | { protocol: ExecutionProtocol; type: "execution.cancelled" }
   | { protocol: "http"; type: ProtocolEventType; native: ExecutionEvent }

@@ -1,5 +1,5 @@
 import GrpcFixture from "./GrpcFixture";
-import AiMcpFixture from "./AiMcpFixture";
+import McpFixture from "./McpFixture";
 import SocketWorkspaceFixture from "./SocketWorkspaceFixture";
 import EnvironmentFixture from "./EnvironmentFixture";
 import VariableInputFixture from "./VariableInputFixture";
@@ -39,8 +39,8 @@ createRoot(document.getElementById("root")!).render(
     <SharedComponentsProvider>
       {new URLSearchParams(location.search).has("grpc") ? (
         <GrpcFixture />
-      ) : new URLSearchParams(location.search).has("aiMcp") ? (
-        <AiMcpFixture />
+      ) : new URLSearchParams(location.search).has("mcp") ? (
+        <McpFixture />
       ) : new URLSearchParams(location.search).has("socketWorkspace") ? (
         <SocketWorkspaceFixture />
       ) : new URLSearchParams(location.search).has("environment") ? (

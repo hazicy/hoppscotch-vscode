@@ -1,6 +1,5 @@
 import {
   requestKindSchema,
-  aiEditorRecordSchema,
   grpcEditorRecordSchema,
   mcpEditorRecordSchema,
 } from "@onapi/domain/requests/record";
@@ -113,9 +112,6 @@ export class JsonRepository {
         }
         if (row.kind === "grpc") {
           grpcEditorRecordSchema.parse(row);
-        }
-        if (row.kind === "ai") {
-          aiEditorRecordSchema.parse(row);
         }
         if (row.kind === "mcp") {
           mcpEditorRecordSchema.parse(row);

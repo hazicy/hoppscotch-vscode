@@ -63,7 +63,7 @@ const protocolType = z.enum([
   "subscriptions.updated",
   "execution.error",
 ]);
-const protocol = z.enum(["http", "websocket", "socketio", "ai", "mcp", "grpc"]);
+const protocol = z.enum(["http", "websocket", "socketio", "mcp", "grpc"]);
 const resultFields = {
   isSuccess: z.boolean(),
   time: z.string(),
@@ -102,26 +102,6 @@ export const executionEnvelopeSchema = z.strictObject({
       protocol: z.literal("grpc"),
       type: z.literal("status.received"),
       status: grpcStatusSchema,
-    }),
-    z.strictObject({
-      protocol: z.literal("ai"),
-      type: z.literal("response.chunk"),
-      text: z.string(),
-      channel: z.enum(["text", "reasoning"]).optional(),
-    }),
-    z.strictObject({
-      protocol: z.literal("ai"),
-      type: z.literal("response.received"),
-      value: z.object({
-        usage: z.object({
-          inputTokens: z.number().optional(),
-          outputTokens: z.number().optional(),
-          totalTokens: z.number().optional(),
-        }),
-        finishReason: z.string(),
-        durationMs: z.number().nonnegative().optional(),
-        model: z.string().optional(),
-      }),
     }),
     z.strictObject({
       protocol: z.literal("mcp"),

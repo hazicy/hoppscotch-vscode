@@ -274,11 +274,6 @@
           "group": "0_new@4"
         },
         {
-          "command": "onapi.tree.new.ai",
-          "when": "view == onapiRequests && viewItem == onapiFolder",
-          "group": "0_new_folder@0"
-        },
-        {
           "command": "onapi.tree.new.mcp",
           "when": "view == onapiRequests && viewItem == onapiFolder",
           "group": "0_new_folder@0"
@@ -454,11 +449,6 @@
         "command": "onapi.tree.new.socketio",
         "title": "%command.tree.new.socketio%",
         "icon": "$(add)"
-      },
-      {
-        "command": "onapi.tree.new.ai",
-        "title": "New AI Request",
-        "icon": "$(onapi-ai)"
       },
       {
         "command": "onapi.tree.new.mcp",
@@ -684,13 +674,6 @@
           "fontCharacter": "\\E012"
         }
       },
-      "onapi-ai": {
-        "description": "OnAPI ai icon",
-        "default": {
-          "fontPath": "./dist/images/onapi-icons.woff",
-          "fontCharacter": "\\E013"
-        }
-      },
       "onapi-mcp": {
         "description": "OnAPI mcp icon",
         "default": {
@@ -798,16 +781,6 @@
           "dark": "#DE83BD",
           "highContrast": "#DE83BD",
           "highContrastLight": "#BA3B91"
-        }
-      },
-      {
-        "id": "onapi.protocol.ai",
-        "description": "OnAPI AI icon color",
-        "defaults": {
-          "light": "#2A7C4C",
-          "dark": "#7BC193",
-          "highContrast": "#7BC193",
-          "highContrastLight": "#2A7C4C"
         }
       },
       {

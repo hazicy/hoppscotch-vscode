@@ -69,7 +69,7 @@ and Prettier formatters remain lazy-loaded.
 
 The README uses an actual VS Code screenshot at `docs/assets/onapi-vscode.png`
 and a protocol overview at `docs/assets/onapi-protocols.png`. The overview uses
-the repository's protocol icons in a minimal seven-card layout, without footer
+the repository's protocol icons in a minimal six-protocol layout, without footer
 annotations or corner fine print. Its layout and short labels are kept in
 `scripts/generate-protocol-overview.mjs`:
 
@@ -79,7 +79,7 @@ node scripts/generate-protocol-overview.mjs
 
 To refresh the plugin screenshot, build the extension and launch an isolated
 development window using the command below. Populate that temporary profile with
-sample requests, open OnAPI, and send a request to a demo API. Keep all seven
+sample requests, open OnAPI, and send a request to a demo API. Keep all six
 request types visible in the sidebar and resize the response pane so the result
 is readable. Then capture the workbench and native sidebar directly:
 

@@ -21,7 +21,6 @@ function iconName(data: IconData): string {
 
 const protocolIcons = new Set([
   "api",
-  "ai",
   "mcp",
   "graphql",
   "websocket",

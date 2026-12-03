@@ -1,7 +1,7 @@
 import { grpcConfigSchema } from "./grpc";
 import { requestKinds } from "./kinds";
 export { requestKinds } from "./kinds";
-import { aiConfigSchema, mcpConfigSchema, mcpOperationSchema } from "./ai-mcp";
+import { mcpConfigSchema, mcpOperationSchema } from "./mcp";
 import * as z from "zod";
 import { extensibleObject } from "../schemas/object";
 
@@ -169,22 +169,6 @@ const protocolDraftSchema = z.object({
   name: z.string().optional(),
   argumentsText: z.string().optional(),
 });
-export const aiEditorRecordSchema = extensibleObject({
-  ...editorFields,
-  kind: z.literal("ai"),
-  ai: aiConfigSchema.default(() =>
-    aiConfigSchema.parse({
-      provider: "openai",
-      model: "gpt-4.1-mini",
-      system: "",
-      messages: [],
-      temperature: 1,
-      maxOutputTokens: 2048,
-      headers: {},
-    }),
-  ),
-  draft: protocolDraftSchema.optional(),
-});
 export const mcpEditorRecordSchema = extensibleObject({
   ...editorFields,
   kind: z.literal("mcp"),
@@ -213,7 +197,6 @@ export const nonHttpEditorRecordSchema = extensibleObject({
   kind: requestKindSchema.exclude([
     "api",
     "graphql",
-    "ai",
     "mcp",
     "grpc",
     "folder",
@@ -231,7 +214,6 @@ export const editorRecordSchema = extensibleObject({
 }).pipe(
   z.union([
     httpEditorRecordSchema,
-    aiEditorRecordSchema,
     mcpEditorRecordSchema,
     grpcEditorRecordSchema,
     folderEditorRecordSchema,
@@ -239,7 +221,6 @@ export const editorRecordSchema = extensibleObject({
   ]),
 );
 export type HttpEditorRecord = z.infer<typeof httpEditorRecordSchema>;
-export type AiEditorRecord = z.infer<typeof aiEditorRecordSchema>;
 export type McpEditorRecord = z.infer<typeof mcpEditorRecordSchema>;
 export type GrpcEditorRecord = z.infer<typeof grpcEditorRecordSchema>;
 export type NonHttpEditorRecord = z.infer<typeof nonHttpEditorRecordSchema> &
@@ -251,7 +232,6 @@ export type FolderEditorProps = {
 };
 export type EditorRecord =
   | HttpEditorRecord
-  | AiEditorRecord
   | McpEditorRecord
   | GrpcEditorRecord
   | FolderEditorRecord

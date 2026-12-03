@@ -49,12 +49,11 @@ export const handleRequestPanelCommand = async (
     await handleGrpcCommand(message, context, panel, document);
     return;
   }
-  if (message.action.startsWith("ai_") || message.action.startsWith("mcp_")) {
-    const { handleAiMcpCommand, initializeProtocolSession } =
-      await import("./execution/ai-mcp-session");
+  if (message.action.startsWith("mcp_")) {
+    const { handleMcpCommand, initializeProtocolSession } =
+      await import("./execution/mcp-session");
     initializeProtocolSession(panel);
     if (
-      message.action === "ai_send" ||
       message.action === "mcp_connect" ||
       message.action === "mcp_request"
     ) {
@@ -68,9 +67,9 @@ export const handleRequestPanelCommand = async (
       if (message.action !== "mcp_request") {
         await recordRequestHistory(context, document.draft);
       }
-      await handleAiMcpCommand(prepared.message, panel, prepared.network);
+      await handleMcpCommand(prepared.message, panel, prepared.network);
     } else {
-      await handleAiMcpCommand(message, panel);
+      await handleMcpCommand(message, panel);
     }
     return;
   }

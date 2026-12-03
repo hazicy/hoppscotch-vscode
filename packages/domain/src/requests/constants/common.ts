@@ -14,19 +14,6 @@ import {
 } from "@onapi/domain/requests/constants/default";
 
 export const APIS_BASE_DEFAULT_DATA: Record<string, any> = {
-  ai: {
-    kind: "ai",
-    name: "AI Request",
-    url: "https://api.openai.com/v1",
-    ai: {
-      provider: "openai",
-      model: "gpt-4.1-mini",
-      system: "",
-      messages: [],
-      temperature: 1,
-      maxOutputTokens: 2048,
-    },
-  },
   mcp: {
     kind: "mcp",
     name: "MCP Request",

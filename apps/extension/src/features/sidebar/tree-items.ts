@@ -10,7 +10,6 @@ import { getCurrentProjectConfig } from "../../platform/storage/project-config";
 import { isHttpCollectionItem, requestUrl, requestMethod } from "@onapi/domain";
 
 const protocolLabels: Record<string, string> = {
-  ai: "AI",
   mcp: "MCP",
   graphql: "GraphQL",
   websocket: "WebSocket",

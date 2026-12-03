@@ -6,7 +6,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import type { ExecutionContext, ProtocolAdapter } from "@onapi/core";
-import type { McpConfig, McpOperation } from "@onapi/domain/requests/ai-mcp";
+import type { McpConfig, McpOperation } from "@onapi/domain/requests/mcp";
 
 export interface McpConnectionRequest {
   url: string;

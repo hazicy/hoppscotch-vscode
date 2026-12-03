@@ -11,7 +11,6 @@ export const APIS_TARGET_TYPE_ENUM = {
   WEBSOCKET: "websocket",
   SOCKETIO: "socketio",
   GRAPHQL: "graphql",
-  AI: "ai",
   MCP: "mcp",
   SOCKET_SERVICE: "socket_service",
 } as const;

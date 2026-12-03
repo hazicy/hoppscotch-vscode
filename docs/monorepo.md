@@ -73,7 +73,7 @@ Webview execution routing forwards socket envelopes unchanged to
 and terminal transitions. HTTP payloads are reduced in
 `protocols/http/http-state.ts`; socket handshakes and timelines are reduced in
 `protocols/shared/socket-state.ts`. `execution/useProtocolExecution.ts` connects
-AI, MCP and gRPC to the same session rules. Protocol connection hooks issue
+MCP and gRPC to the same session rules. Protocol connection hooks issue
 commands. Reconnection starts a new pending identity while retaining message
 history and clearing the previous handshake.
 

@@ -17,7 +17,6 @@ type Command = Extract<
   RequestPanelCommandInput,
   {
     action:
-      | "ai_send"
       | "mcp_connect"
       | "mcp_request"
       | "grpc_discover"

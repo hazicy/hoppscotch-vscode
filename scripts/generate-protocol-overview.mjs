@@ -13,7 +13,6 @@ const protocols = [
   ["gRPC", "grpc-dark.svg", "#8dd9d1", "Unary · Streaming"],
   ["WebSocket", "websocket-dark.svg", "#c9b0fa", "Live messages"],
   ["Socket.IO", "socketio-dark.svg", "#d9dce4", "Events · Acks"],
-  ["AI", "ai-dark.svg", "#a7c8ff", "Chat · Streaming"],
   ["MCP", "mcp-dark.svg", "#e2c593", "Tools · Resources · Prompts"],
 ];
 const cards = await Promise.all(

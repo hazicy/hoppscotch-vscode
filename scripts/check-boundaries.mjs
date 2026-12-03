@@ -155,9 +155,7 @@ for (const owner of owners) {
                 `${path.relative(root, filename)}: undeclared dependency ${name}`,
               );
             if (
-              (name === "ai" ||
-                name.startsWith("@ai-sdk/") ||
-                name.startsWith("@grpc/") ||
+              (name.startsWith("@grpc/") ||
                 name === "protobufjs" ||
                 name.startsWith("@modelcontextprotocol/")) &&
               owner !== "packages/runtime"

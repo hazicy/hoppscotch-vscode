@@ -23,7 +23,6 @@ body {
   --onapi-protocol-websocket: var(--vscode-onapi-protocol-websocket, #c55014);
   --onapi-protocol-socketio: var(--vscode-onapi-protocol-socketio, #c55014);
   --onapi-protocol-graphql: var(--vscode-onapi-protocol-graphql, #ba3b91);
-  --onapi-protocol-ai: var(--vscode-onapi-protocol-ai, #2a7c4c);
   --onapi-protocol-mcp: var(--vscode-onapi-protocol-mcp, #6b6b6b);
 }
 body.vscode-dark,
@@ -38,6 +37,5 @@ body.vscode-high-contrast {
   --onapi-protocol-websocket: var(--vscode-onapi-protocol-websocket, #ef9462);
   --onapi-protocol-socketio: var(--vscode-onapi-protocol-socketio, #ef9462);
   --onapi-protocol-graphql: var(--vscode-onapi-protocol-graphql, #de83bd);
-  --onapi-protocol-ai: var(--vscode-onapi-protocol-ai, #7bc193);
   --onapi-protocol-mcp: var(--vscode-onapi-protocol-mcp, #b0b0b0);
 }

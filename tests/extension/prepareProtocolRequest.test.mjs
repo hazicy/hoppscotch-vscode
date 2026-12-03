@@ -38,7 +38,7 @@ const executionContext = await load(
               { key: "folderValue", value: "from-folder" },
             ],
           },
-          { id: "ai", parentId: "folder" },
+          { id: "mcp", parentId: "folder" },
         ],
       };
 
@@ -56,16 +56,14 @@ const { prepareProtocolRequest } = await load(
 
 test("protocol execution resolves folder and environment variables without modifying the saved definition", () => {
   const command = {
-    action: "ai_send",
+    action: "mcp_connect",
     requestId: "run",
     data: {
-      id: "ai",
+      id: "mcp",
       url: "https://{{host}}/v1",
-      apiKey: "{{token}}",
       config: {
-        model: "{{model}}",
-        system: "{{folderValue}}",
-        messages: [],
+        transport: "http",
+        args: ["{{model}}", "{{folderValue}}"],
         headers: { Authorization: "Bearer {{token}}" },
       },
     },
@@ -77,9 +75,8 @@ test("protocol execution resolves folder and environment variables without modif
     "http://proxy.local:8080",
   );
   assert.equal(prepared.message.data.url, "https://local.test/v1");
-  assert.equal(prepared.message.data.config.model, "environment-model");
-  assert.equal(prepared.message.data.config.system, "from-folder");
-  assert.equal(prepared.message.data.apiKey, "environment-key");
+  assert.deepEqual(Array.from(prepared.message.data.config.args), ["environment-model", "from-folder"]);
+  assert.equal(prepared.message.data.config.headers.Authorization, "Bearer environment-key");
   assert.equal(prepared.network.systemProxy, "http://proxy.local:8080");
   assert.equal(JSON.stringify(command), before);
 });
@@ -89,12 +86,12 @@ test("protocol preparation validates network URLs after variable expansion and s
     () =>
       prepareProtocolRequest(
         {
-          action: "ai_send",
+          action: "mcp_connect",
           requestId: "run",
           data: {
-            id: "ai",
+            id: "mcp",
             url: "file:///tmp/test",
-            config: { model: "test" },
+            config: { transport: "http" },
           },
         },
         context,
@@ -141,7 +138,7 @@ test("gRPC endpoints, metadata and streaming messages resolve environment variab
     action: "grpc_invoke",
     requestId: "grpc",
     data: {
-      id: "ai",
+      id: "mcp",
       url: "{{host}}:50051",
       config: {
         method: "/test.Echo/Unary",
@@ -151,7 +148,7 @@ test("gRPC endpoints, metadata and streaming messages resolve environment variab
     },
   };
   const prepared = executionContext
-    .createRequestExecutionContext(context, "ai")
+    .createRequestExecutionContext(context, "mcp")
     .resolve(invoke);
   assert.equal(prepared.data.url, "local.test:50051");
   assert.equal(prepared.data.config.message, '{"name":"environment-model"}');
@@ -163,7 +160,7 @@ test("gRPC endpoints, metadata and streaming messages resolve environment variab
     {
       action: "grpc_write",
       requestId: "write",
-      data: { id: "ai", executionId: "grpc", message: '{"name":"{{model}}"}' },
+      data: { id: "mcp", executionId: "grpc", message: '{"name":"{{model}}"}' },
     },
     context,
     "",

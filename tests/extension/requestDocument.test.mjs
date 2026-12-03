@@ -581,34 +581,30 @@ test("backup preserves native dirtiness even when typing returns to the original
   restored.dispose();
 });
 
-for (const kind of ["ai", "mcp"]) {
-  test(`${kind} native document preserves raw drafts through save, undo, redo and revert`, async () => {
-    const record = {
-      id: "request",
-      parentId: "folder",
-      kind,
-      name: "Protocol",
-      ...(kind === "ai"
-        ? { ai: { model: "test" } }
-        : { mcp: { transport: "stdio", command: "node", args: [] } }),
-    };
-    const f = await fixture({ record });
-    const edited = {
-      ...record,
-      draft: { headersText: '{"unfinished', argsText: '["server.js"]' },
-    };
-    f.document.edit(edited);
-    assert.equal(f.document.dirty, true);
-    const change = f.events.at(-1);
-    change.undo();
-    assert.equal(f.document.draft.draft, undefined);
-    change.redo();
-    assert.equal(f.document.draft.draft.headersText, '{"unfinished');
-    await f.document.save(token);
-    assert.equal(f.rows()[0].draft.argsText, '["server.js"]');
-    f.document.edit({ ...edited, draft: { headersText: "changed" } });
-    await f.document.revert(token);
-    assert.equal(f.document.draft.draft.headersText, '{"unfinished');
-    assert.equal(f.document.dirty, false);
-  });
-}
+test("MCP native document preserves raw drafts through save, undo, redo and revert", async () => {
+  const record = {
+    id: "request",
+    parentId: "folder",
+    kind: "mcp",
+    name: "Protocol",
+    mcp: { transport: "stdio", command: "node", args: [] },
+  };
+  const f = await fixture({ record });
+  const edited = {
+    ...record,
+    draft: { headersText: '{"unfinished', argsText: '["server.js"]' },
+  };
+  f.document.edit(edited);
+  assert.equal(f.document.dirty, true);
+  const change = f.events.at(-1);
+  change.undo();
+  assert.equal(f.document.draft.draft, undefined);
+  change.redo();
+  assert.equal(f.document.draft.draft.headersText, '{"unfinished');
+  await f.document.save(token);
+  assert.equal(f.rows()[0].draft.argsText, '["server.js"]');
+  f.document.edit({ ...edited, draft: { headersText: "changed" } });
+  await f.document.revert(token);
+  assert.equal(f.document.draft.draft.headersText, '{"unfinished');
+  assert.equal(f.document.dirty, false);
+});

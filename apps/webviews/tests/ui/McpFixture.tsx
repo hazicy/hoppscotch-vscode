@@ -1,35 +1,25 @@
 import { useState } from "react";
-import AiDebug from "@/features/requests/protocols/ai/AiDebug";
 import McpDebug from "@/features/requests/protocols/mcp/McpDebug";
 import {
-  aiEditorRecordSchema,
   mcpEditorRecordSchema,
-  type AiEditorRecord,
   type McpEditorRecord,
 } from "@onapi/domain/requests/record";
 import { sendRequestPanelMessage } from "@/shared/bridge/request-panel";
 
-export default function AiMcpFixture() {
-  const kind =
-    new URLSearchParams(location.search).get("aiMcp") === "mcp" ? "mcp" : "ai";
+export default function McpFixture() {
   const initial = {
-    id: "ai-mcp-fixture",
+    id: "mcp-fixture",
     parentId: "0",
     name: "Test",
-    kind,
+    kind: "mcp",
     url: "http://localhost/v1",
-    ai: { model: "test-model" },
   };
-  const [data, setData] = useState<AiEditorRecord | McpEditorRecord>(() =>
-    kind === "ai"
-      ? aiEditorRecordSchema.parse(initial)
-      : mcpEditorRecordSchema.parse(initial),
-  );
+  const [data, setData] = useState<McpEditorRecord>(() => mcpEditorRecordSchema.parse(initial));
   const [snapshot, setSnapshot] = useState(data);
   window.vscode = {
     postMessage: (message: unknown) => {
-      (window as any).aiMcpMessages ??= [];
-      (window as any).aiMcpMessages.push(message);
+      (window as any).mcpMessages ??= [];
+      (window as any).mcpMessages.push(message);
     },
   } as typeof window.vscode;
   return (
@@ -41,11 +31,7 @@ export default function AiMcpFixture() {
       >
         Native save
       </button>
-      {data.kind === "ai" ? (
-        <AiDebug apisData={data} onApisDataChange={setData} />
-      ) : (
-        <McpDebug apisData={data} onApisDataChange={setData} />
-      )}
+      <McpDebug apisData={data} onApisDataChange={setData} />
     </div>
   );
 }

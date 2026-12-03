@@ -106,10 +106,6 @@
   color: var(--onapi-protocol-graphql);
 }
 
-.container.ai {
-  color: var(--onapi-protocol-ai);
-}
-
 .container.mcp {
   color: var(--onapi-protocol-mcp);
 }

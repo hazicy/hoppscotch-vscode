@@ -3,7 +3,7 @@
 </p>
 <p align="center">
   <strong>Your APIs, inside VS Code.</strong><br />
-  HTTP, GraphQL, real-time connections, gRPC, AI, and MCP — in one local workspace.
+  HTTP, GraphQL, real-time connections, gRPC and MCP — in one local workspace.
 </p>
 <p align="center">
   <a href="#getting-started">Getting started</a> ·
@@ -17,16 +17,12 @@
 > **Work in progress** — OnAPI is under active development and is not yet a stable release. Features, interfaces, and storage formats may change. Bug reports and feedback are welcome.
 
 <p align="center">
-  <img src="./docs/assets/onapi-vscode.png" alt="OnAPI running in VS Code: seven request types in the native collection sidebar and a successful HTTP request with a JSON response" width="1200" />
+  <img src="./docs/assets/onapi-vscode.png" alt="OnAPI running in VS Code: the native collection sidebar and a successful HTTP request with a JSON response" width="1200" />
 </p>
 
-<p align="center"><sub>OnAPI in VS Code: seven request types, a local demo API, and a real JSON response.</sub></p>
+<p align="center"><sub>OnAPI in VS Code: the request sidebar, a local demo API, and a real JSON response.</sub></p>
 
 ## Supported protocols
-
-<p align="center">
-  <img src="./docs/assets/onapi-protocols.png" alt="Seven request types in one workspace: HTTP, GraphQL, gRPC, WebSocket, Socket.IO, AI, and MCP" width="1200" />
-</p>
 
 | Request type | Supported workflow                                                                                             |
 | ------------ | -------------------------------------------------------------------------------------------------------------- |
@@ -35,10 +31,9 @@
 | WebSocket    | Persistent connections with a sent/received message timeline.                                                  |
 | Socket.IO    | Event subscriptions, messages, acknowledgements, and subscription changes.                                     |
 | gRPC         | Server reflection or `.proto` imports; unary, server streaming, client streaming, and bidirectional streaming. |
-| AI           | OpenAI-compatible chat completions, streaming conversations, cancellation, and token usage.                    |
 | MCP          | Streamable HTTP, SSE, and stdio transports; tool calls, resources, and prompts.                                |
 
-SSE is supported as an HTTP response stream and an MCP transport. It uses those editors rather than a separate request type. See the [gRPC](#grpc-requests) and [AI/MCP](#ai-and-mcp-requests) guides below for setup and current limitations.
+SSE is supported as an HTTP response stream and an MCP transport. It uses those editors rather than a separate request type. See the [gRPC](#grpc-requests) and [MCP](#mcp-requests) guides below for setup and current limitations.
 
 ## Features
 
@@ -69,19 +64,17 @@ Select a method, open **Message**, and use **Use example message** to generate a
 
 Responses include gRPC status codes, elapsed time, response metadata, and trailers. Settings include deadlines (0 means no call deadline), response size limits, default fields, custom root CAs, server name override, and client certificate/key pairs for mutual TLS. `grpcs://` and `https://` endpoints enable TLS; bare addresses use the TLS toggle. Collection/environment variables are resolved before execution. Native save, undo, redo, and revert preserve message text and service definitions, including unfinished JSON/proto edits.
 
-The editor follows Postman's gRPC request workflow. gRPC scripts, OAuth flows, and grpcurl import/export are not implemented. gRPC uses its HTTP/2 transport; application HTTP proxy settings are currently only shared by HTTP, socket, AI, and MCP paths.
+The editor follows Postman's gRPC request workflow. gRPC scripts, OAuth flows, and grpcurl import/export are not implemented. gRPC uses its HTTP/2 transport; application HTTP proxy settings are currently only shared by HTTP, socket, and MCP paths.
 
 See [execution architecture](docs/architecture/execution.md) for resource ownership, execution context, and service-definition caching.
 
-### AI and MCP requests
+### MCP requests
 
-In the sidebar's **New** menu, select **AI** or **MCP**. Both request types can be named, organized in folders, saved, and reopened.
+In the sidebar's **New** menu, select **MCP**. MCP requests can be named, organized in folders, saved, and reopened.
 
-For AI, enter an OpenAI-compatible base URL (including `/v1` where required), a model ID, and an API key under **Settings**. Configure the system prompt, temperature, and output token limit, then send messages in **Chat**. Responses stream into the conversation; **Stop** cancels the current request. Saving preserves the conversation and configuration. The dedicated API key field stays in memory for the current panel.
+For MCP, choose **Streamable HTTP**, **SSE**, or **stdio** under **Settings**. Enter the server URL or the local command and JSON argument array, then select **Connect**. Send `tools/list`, `resources/list`, or `prompts/list` to discover capabilities. Select a returned entry to prepare a tool call, resource read, or prompt retrieval; supply JSON arguments and send. The response panel displays the complete server result and tool input schemas. Use **Load more** when a server returns another page. Closing the editor closes its connections. Custom headers entered in **Headers** are saved with the request. Incomplete JSON inputs remain part of the native document draft, including save, undo, and revert. MCP requests resolve collection and environment variables at execution time, reuse the application proxy policy, and record requests in history.
 
-For MCP, choose **Streamable HTTP**, **SSE**, or **stdio** under **Settings**. Enter the server URL or the local command and JSON argument array, then select **Connect**. Send `tools/list`, `resources/list`, or `prompts/list` to discover capabilities. Select a returned entry to prepare a tool call, resource read, or prompt retrieval; supply JSON arguments and send. The response panel displays the complete server result and tool input schemas. Use **Load more** when a server returns another page. Closing the editor closes its connections and cancels active AI requests. Custom headers entered in **Headers** are saved with the request. Incomplete JSON inputs remain part of the native document draft, including save, undo, and revert. AI and MCP resolve collection and environment variables at execution time, reuse the application proxy policy, and record requests in history.
-
-These editors follow Postman's request, settings, and response workflow. AI currently uses OpenAI-compatible chat completions; MCP authentication uses custom headers. OAuth flows, sampling handlers, and automatic AI-to-MCP tool orchestration are not implemented.
+MCP authentication uses custom headers. OAuth flows and sampling handlers are not implemented.
 
 ### Share API documentation
 

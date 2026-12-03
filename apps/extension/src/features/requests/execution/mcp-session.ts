@@ -1,6 +1,5 @@
 import type * as vscode from "vscode";
 import type { NetworkOptions } from "@onapi/runtime/network/proxy";
-import { AiAdapter } from "@onapi/runtime/ai/adapter";
 import { McpAdapter, McpRequestAdapter } from "@onapi/runtime/mcp/adapter";
 import type { RequestPanelCommand } from "@onapi/contracts/request-panel";
 import { executionService } from "../../../platform/execution/service";
@@ -10,7 +9,7 @@ import { relayExecutionEvent } from "../../../platform/execution/webview-relay";
 export function initializeProtocolSession(panel: vscode.WebviewPanel) {
   executionScopeFor(panel);
 }
-export async function handleAiMcpCommand(
+export async function handleMcpCommand(
   message: RequestPanelCommand,
   panel: vscode.WebviewPanel,
   network?: NetworkOptions,
@@ -22,18 +21,6 @@ export async function handleAiMcpCommand(
   const observe = (event: import("@onapi/contracts").ExecutionEnvelope) =>
     relayExecutionEvent(panel.webview, event);
   switch (message.action) {
-    case "ai_stop":
-      await scope.find(message.data.executionId)?.cancel();
-      return true;
-    case "ai_send": {
-      const { id, ...request } = message.data;
-      const adapter = new AiAdapter();
-      const run = scope.reserve(`ai:${id}`, message.requestId, id, adapter);
-      await run
-        .execute(executionService, adapter, { ...request, network }, observe)
-        .catch(() => {});
-      return true;
-    }
     case "mcp_connect": {
       const { id, ...request } = message.data;
       const adapter = new McpAdapter();

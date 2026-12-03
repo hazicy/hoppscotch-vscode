@@ -32,7 +32,7 @@ Socket.IO ----------> SocketIoAdapter --------------+        |
   variables, cookies and history; adapters cannot access panels or project storage.
 - `apps/webviews/src/features/requests/execution/consume-event.ts` consumes the
   common channel. `execution/session.ts` owns execution identity, event sequence
-  filtering and terminal states. `execution/useProtocolExecution.ts` connects AI,
+  filtering and terminal states. `execution/useProtocolExecution.ts` connects
   MCP and gRPC events to those rules; `execution/request-actions.ts` starts and
   cancels HTTP requests. HTTP data reducers and SSE parsing live in
   `protocols/http/`; shared socket data reducers live in `protocols/shared/`.

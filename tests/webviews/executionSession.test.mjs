@@ -72,7 +72,7 @@ test("startup cannot replace an existing session, reopen a terminal session or r
   assert.equal(state.status, "cancelled");
 });
 
-for (const protocol of ["ai", "mcp", "grpc"]) {
+for (const protocol of ["mcp", "grpc"]) {
   test(`${protocol} errors survive completion and terminal sessions reject later events`, () => {
     let state = beginSession("run");
     state = receiveSessionEvent(

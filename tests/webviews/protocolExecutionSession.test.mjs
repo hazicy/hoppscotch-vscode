@@ -66,7 +66,7 @@ test("MCP connection and request sessions order independently and cleanup reject
   emit(connection, 4, "message.received");
   assert.equal(received.length, 4);
   assert.equal(hook.activeId(), undefined);
-  const pending = hook.start((requestId) => ({ action: "ai_send", requestId }));
+  const pending = hook.start((requestId) => ({ action: "mcp_connect", requestId }));
   cleanup();
   emit(pending, 1, "execution.completed");
   assert.equal(received.length, 4);

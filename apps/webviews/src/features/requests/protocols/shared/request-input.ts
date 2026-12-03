@@ -1,23 +1,10 @@
 import {
   protocolHeadersSchema,
-  aiConfigSchema,
   mcpConfigSchema,
   mcpOperationSchema,
-} from "@onapi/domain/requests/ai-mcp";
-import type {
-  AiEditorRecord,
-  McpEditorRecord,
-} from "@onapi/domain/requests/record";
+} from "@onapi/domain/requests/mcp";
+import type { McpEditorRecord } from "@onapi/domain/requests/record";
 const headers = protocolHeadersSchema;
-export function parseAiConfig(record: AiEditorRecord) {
-  return aiConfigSchema.parse({
-    ...record.ai,
-    headers:
-      record.draft?.headersText === undefined
-        ? record.ai.headers
-        : headers.parse(JSON.parse(record.draft.headersText)),
-  });
-}
 export function parseMcpConfig(record: McpEditorRecord) {
   return mcpConfigSchema.parse({
     ...record.mcp,

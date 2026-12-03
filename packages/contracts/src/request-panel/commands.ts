@@ -1,8 +1,4 @@
-import {
-  aiConfigSchema,
-  mcpConfigSchema,
-  mcpOperationSchema,
-} from "@onapi/domain/requests/ai-mcp";
+import { mcpConfigSchema, mcpOperationSchema } from "@onapi/domain/requests/mcp";
 import * as z from "zod";
 import {
   id,
@@ -52,16 +48,6 @@ export const requestPanelCommandSchema = z.discriminatedUnion("action", [
       language: z.string(),
     }),
   ),
-  execution(
-    "ai_send",
-    z.object({
-      id,
-      url: z.string(),
-      config: aiConfigSchema,
-      apiKey: z.string().optional(),
-    }),
-  ),
-  command("ai_stop", z.object({ executionId: id })),
   execution(
     "mcp_connect",
     z.object({ id, url: z.string(), config: mcpConfigSchema }),

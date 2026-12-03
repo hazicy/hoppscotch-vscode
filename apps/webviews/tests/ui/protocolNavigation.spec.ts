@@ -5,8 +5,7 @@ for (const [protocol, query] of [
   ["GraphQL", "requestPanel&graphql"],
   ["WebSocket", "socketWorkspace=websocket"],
   ["Socket.IO", "socketWorkspace=socketio"],
-  ["AI", "aiMcp=ai"],
-  ["MCP", "aiMcp=mcp"],
+  ["MCP", "mcp"],
   ["gRPC", "grpc"],
 ]) {
   test(`${protocol} uses shared navigation, host font and execution controls`, async ({
