@@ -38,7 +38,6 @@ export const openRequestEditor = (
   }
   if (
     data.kind === "grpc" ||
-    data.kind === "mcp" ||
     data.kind === "websocket" ||
     data.kind === "socketio"
   ) {

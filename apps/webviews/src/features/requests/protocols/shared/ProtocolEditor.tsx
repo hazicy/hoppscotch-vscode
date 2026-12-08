@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import RequestToolbar from "@/features/requests/components/RequestToolbar";
 import React from "react";
-import type { McpEditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/domain/requests/record";
 import styles from "../shared/ProtocolEditor.module.css";
 
 export function ProtocolEditor({
@@ -11,7 +11,7 @@ export function ProtocolEditor({
   actions,
   children,
 }: {
-  record: McpEditorRecord;
+  record: EditorRecord & { url?: string };
   onUrlChange: (url: string) => void;
   disabled: boolean;
   actions?: React.ReactNode;

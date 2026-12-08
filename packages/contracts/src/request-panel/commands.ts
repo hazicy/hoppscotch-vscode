@@ -1,4 +1,3 @@
-import { mcpConfigSchema, mcpOperationSchema } from "@onapi/domain/requests/mcp";
 import * as z from "zod";
 import {
   id,
@@ -48,12 +47,6 @@ export const requestPanelCommandSchema = z.discriminatedUnion("action", [
       language: z.string(),
     }),
   ),
-  execution(
-    "mcp_connect",
-    z.object({ id, url: z.string(), config: mcpConfigSchema }),
-  ),
-  command("mcp_disconnect", z.object({ id })),
-  execution("mcp_request", z.object({ id, operation: mcpOperationSchema })),
   read("getVscodeTheme"),
   read("getApiList"),
   read("getProjectConfig"),

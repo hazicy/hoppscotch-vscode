@@ -13,7 +13,6 @@
     "./websocket/options": "./src/websocket/options.ts",
     "./socketio/adapter": "./src/socketio/adapter.ts",
     "./socketio/client": "./src/socketio/client.ts",
-    "./mcp/adapter": "./src/mcp/adapter.ts",
     "./network/proxy": "./src/network/proxy.ts",
     "./grpc/adapter": "./src/grpc/adapter.ts",
     "./grpc/import": "./src/grpc/import.ts"
@@ -26,7 +25,6 @@
     "@grpc/grpc-js": "^1.14.7",
     "@grpc/proto-loader": "^0.8.1",
     "@hoppscotch/data": "^0.4.1",
-    "@modelcontextprotocol/sdk": "^1.32.2",
     "@onapi/contracts": "workspace:*",
     "@onapi/core": "workspace:*",
     "@onapi/domain": "workspace:*",

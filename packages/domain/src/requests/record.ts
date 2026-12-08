@@ -1,7 +1,6 @@
 import { grpcConfigSchema } from "./grpc";
 import { requestKinds } from "./kinds";
 export { requestKinds } from "./kinds";
-import { mcpConfigSchema, mcpOperationSchema } from "./mcp";
 import * as z from "zod";
 import { extensibleObject } from "../schemas/object";
 
@@ -169,18 +168,6 @@ const protocolDraftSchema = z.object({
   name: z.string().optional(),
   argumentsText: z.string().optional(),
 });
-export const mcpEditorRecordSchema = extensibleObject({
-  ...editorFields,
-  kind: z.literal("mcp"),
-  mcp: mcpConfigSchema.default({
-    transport: "http",
-    headers: {},
-    command: "",
-    args: [],
-  }),
-  mcpOperation: mcpOperationSchema.optional(),
-  draft: protocolDraftSchema.optional(),
-});
 export const grpcEditorRecordSchema = extensibleObject({
   ...editorFields,
   kind: z.literal("grpc"),
@@ -197,7 +184,6 @@ export const nonHttpEditorRecordSchema = extensibleObject({
   kind: requestKindSchema.exclude([
     "api",
     "graphql",
-    "mcp",
     "grpc",
     "folder",
   ]),
@@ -214,14 +200,12 @@ export const editorRecordSchema = extensibleObject({
 }).pipe(
   z.union([
     httpEditorRecordSchema,
-    mcpEditorRecordSchema,
     grpcEditorRecordSchema,
     folderEditorRecordSchema,
     nonHttpEditorRecordSchema,
   ]),
 );
 export type HttpEditorRecord = z.infer<typeof httpEditorRecordSchema>;
-export type McpEditorRecord = z.infer<typeof mcpEditorRecordSchema>;
 export type GrpcEditorRecord = z.infer<typeof grpcEditorRecordSchema>;
 export type NonHttpEditorRecord = z.infer<typeof nonHttpEditorRecordSchema> &
   Record<string, any>;
@@ -232,7 +216,6 @@ export type FolderEditorProps = {
 };
 export type EditorRecord =
   | HttpEditorRecord
-  | McpEditorRecord
   | GrpcEditorRecord
   | FolderEditorRecord
   | NonHttpEditorRecord;

@@ -49,27 +49,6 @@ export const handleRequestPanelCommand = async (
     await handleGrpcCommand(message, context, panel, document);
     return;
   }
-  if (message.action.startsWith("mcp_")) {
-    const { handleMcpCommand, initializeProtocolSession } =
-      await import("./execution/mcp-session");
-    initializeProtocolSession(panel);
-    if (
-      message.action === "mcp_connect" ||
-      message.action === "mcp_request"
-    ) {
-      const { prepareProtocolRequest } =
-        await import("./execution/prepare-protocol-request");
-      const prepared = prepareProtocolRequest(
-        message,
-        context,
-        vscode.workspace.getConfiguration("http").get<string>("proxy", ""),
-      );
-      await handleMcpCommand(prepared.message, panel, prepared.network);
-    } else {
-      await handleMcpCommand(message, panel);
-    }
-    return;
-  }
   const { action, data } = message;
 
   if (await handlePanelAction(message, context, panel)) {

@@ -80,57 +80,6 @@ test("protocol execution resolves folder and environment variables without modif
   assert.equal(prepared.network.systemProxy, "http://proxy.local:8080");
   assert.equal(JSON.stringify(command), before);
 });
-test("protocol preparation validates network URLs after variable expansion and stdio commands separately", () => {
-  const context = { globalState: { get: () => ({}) } };
-  assert.throws(
-    () =>
-      prepareProtocolRequest(
-        {
-          action: "mcp_connect",
-          requestId: "run",
-          data: {
-            id: "mcp",
-            url: "file:///tmp/test",
-            config: { transport: "http" },
-          },
-        },
-        context,
-        "",
-      ),
-    /HTTP or HTTPS/,
-  );
-  assert.throws(
-    () =>
-      prepareProtocolRequest(
-        {
-          action: "mcp_connect",
-          requestId: "run",
-          data: {
-            id: "mcp",
-            url: "",
-            config: { transport: "stdio", command: "" },
-          },
-        },
-        context,
-        "",
-      ),
-    /command is required/,
-  );
-  const valid = prepareProtocolRequest(
-    {
-      action: "mcp_connect",
-      requestId: "run",
-      data: {
-        id: "mcp",
-        url: "",
-        config: { transport: "stdio", command: "node" },
-      },
-    },
-    context,
-    "",
-  );
-  assert.equal(valid.message.data.config.command, "node");
-});
 
 test("gRPC endpoints, metadata and streaming messages resolve environment variables", () => {
   const context = { globalState: { get: () => ({}) } };

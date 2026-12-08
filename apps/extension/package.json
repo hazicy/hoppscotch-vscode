@@ -283,11 +283,6 @@
           "group": "0_new@4"
         },
         {
-          "command": "onapi.tree.new.mcp",
-          "when": "view == onapiRequests && viewItem == onapiFolder",
-          "group": "0_new_folder@0"
-        },
-        {
           "command": "onapi.tree.new.grpc",
           "when": "view == onapiRequests && viewItem == onapiFolder",
           "group": "0_new_folder@0"
@@ -465,11 +460,6 @@
         "command": "onapi.tree.new.socketio",
         "title": "%command.tree.new.socketio%",
         "icon": "$(add)"
-      },
-      {
-        "command": "onapi.tree.new.mcp",
-        "title": "New MCP Request",
-        "icon": "$(onapi-mcp)"
       },
       {
         "command": "onapi.tree.new.folder",

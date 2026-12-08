@@ -21,7 +21,6 @@ export function useRequestOAuth2Result() {
     const { activeRequest, setActiveRequest } =
       useRequestWorkspaceStore.getState();
     if (
-      activeRequest.kind === "mcp" ||
       activeRequest.kind === "grpc" ||
       activeRequest.kind === "folder"
     ) {

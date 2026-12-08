@@ -119,7 +119,6 @@ export function registerRequestCommands({
     "graphql",
     "websocket",
     "socketio",
-    "mcp",
     "grpc",
     "folder",
   ]) {
@@ -139,7 +138,6 @@ export function registerRequestCommands({
         APIS_TARGET_TYPE_ENUM.GRAPHQL,
         APIS_TARGET_TYPE_ENUM.WEBSOCKET,
         APIS_TARGET_TYPE_ENUM.SOCKETIO,
-        APIS_TARGET_TYPE_ENUM.MCP,
         APIS_TARGET_TYPE_ENUM.GRPC,
         APIS_TARGET_TYPE_ENUM.FOLDER,
       ];
@@ -166,7 +164,6 @@ export function registerRequestCommands({
                   label: "$(onapi-socketio) Socket.IO",
                   type: APIS_TARGET_TYPE_ENUM.SOCKETIO,
                 },
-                { label: "$(onapi-mcp) MCP", type: "mcp" },
                 { label: "$(onapi-grpc) gRPC", type: "grpc" },
                 { label: "", kind: vscode.QuickPickItemKind.Separator },
                 {

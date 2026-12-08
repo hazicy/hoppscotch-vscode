@@ -328,14 +328,6 @@ test("native sidebar panels, test commands and workspace request history", async
     await commands.get("onapi.tree.new")();
     assert.equal(executed.at(-1)[1].kind, "websocket");
     assert.equal(executed.at(-1)[1].message.length, 1);
-    for (const kind of ["mcp"]) {
-      mocks.common.APIS_BASE_DEFAULT_DATA[kind] = { [kind]: { model: "test" } };
-      mocks.vscode.window.showQuickPick = async (items) =>
-        items.find((item) => item.type === kind);
-      await commands.get("onapi.tree.new")();
-      assert.equal(executed.at(-1)[1].kind, kind);
-      assert.equal(executed.at(-1)[1][kind].model, "test");
-    }
     mocks.vscode.window.showQuickPick = originalPicker;
     const requests = views.get("onapiRequests");
     const folderDescription = (data) =>

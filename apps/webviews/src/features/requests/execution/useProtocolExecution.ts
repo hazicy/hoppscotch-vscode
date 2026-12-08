@@ -81,14 +81,6 @@ export function useProtocolExecution(
       if (type === "execution.error" && "error" in envelope.event) {
         setError(envelope.event.error.message);
       }
-      if (
-        type === "connection.opened" &&
-        pending.command.action === "mcp_connect"
-      ) {
-        connection.current = pending;
-        active.current = undefined;
-        refresh((revision) => revision + 1);
-      }
       if (session.status !== "running") {
         if (active.current === pending) {
           active.current = undefined;

@@ -41,7 +41,6 @@ function preloadableProtocol<Props extends object>(
 
 const protocolLoaders = {
   grpc: preloadableProtocol(() => import("./protocols/grpc/GrpcDebug")),
-  mcp: preloadableProtocol(() => import("./protocols/mcp/McpDebug")),
   api: preloadableProtocol(() => import("./protocols/http/HttpDebug")),
   folder: preloadableProtocol(
     () => import("../collections/components/FolderEditor/FolderEditor"),
@@ -61,7 +60,6 @@ export function preloadRequestProtocol(type: string) {
   return protocol?.preload();
 }
 const GrpcDebug = protocolLoaders.grpc.Component;
-const McpDebug = protocolLoaders.mcp.Component;
 const ApiDebug = protocolLoaders.api.Component;
 const Folder = protocolLoaders.folder.Component;
 const WebSocketDebug = protocolLoaders.websocket.Component;
@@ -156,15 +154,6 @@ const RequestWorkspace: React.FC = () => {
     if (activeRequest.kind === "grpc") {
       return (
         <GrpcDebug
-          key={activeRequest.id}
-          apisData={activeRequest}
-          onApisDataChange={onApisDataChange}
-        />
-      );
-    }
-    if (activeRequest.kind === "mcp") {
-      return (
-        <McpDebug
           key={activeRequest.id}
           apisData={activeRequest}
           onApisDataChange={onApisDataChange}
