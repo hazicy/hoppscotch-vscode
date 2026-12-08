@@ -19,6 +19,16 @@ const bundle = await build({
     {
       name: "host-boundaries",
       setup(builder) {
+        builder.onResolve(
+          {
+            filter:
+              /^(vscode|@onapi\/runtime\/http\/adapter|.*\/hoppscotch\/mapper)$/,
+          },
+          () => ({
+            path: "host-stubs",
+            namespace: "host-stubs",
+          }),
+        );
         builder.onResolve({ filter: /^postman-collection$/ }, () => ({
           path: pathToFileURL(require.resolve("postman-collection")).href,
           external: true,
@@ -35,6 +45,8 @@ const bundle = await build({
         );
         builder.onLoad({ filter: /.*/, namespace: "host-stubs" }, () => ({
           contents: `
+          export class HttpAdapter {}
+          export const mapEditorRequest = () => {};
           export const getCurrentProjectConfig = context => context.config;
           export const getApiList = () => [];
           export const getApiListName = () => "test";

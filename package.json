@@ -7,8 +7,6 @@
     "package": "pnpm --dir apps/extension package",
     "compile": "node scripts/build.mjs --development",
     "dev": "node scripts/dev.mjs",
-    "start": "pnpm dev",
-    "watch": "pnpm dev",
     "debug": "code --extensionDevelopmentPath=apps/extension",
     "lint": "oxlint apps packages",
     "lint:fix": "oxlint --fix apps packages",
@@ -23,7 +21,7 @@
     "test:socketio": "node scripts/test-sockets.mjs --socketio",
     "check:ui": "node scripts/check-ui-migration.mjs",
     "check:boundaries": "node scripts/check-boundaries.mjs",
-    "check": "pnpm lint && pnpm check:boundaries && pnpm test:unit",
+    "check": "pnpm lint && pnpm typecheck && pnpm check:boundaries && pnpm test:unit",
     "test": "pnpm test:unit",
     "test:native": "node scripts/test-native-editors.mjs",
     "build:cli": "pnpm --dir apps/cli build"

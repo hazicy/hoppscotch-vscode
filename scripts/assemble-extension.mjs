@@ -142,8 +142,7 @@ if (process.argv.includes("--watch")) {
       const files = [
         "apps/extension/.build/extension.js",
         "apps/webviews/dist/webviews.css",
-        "packages/runtime/dist/postman.cjs",
-        "packages/runtime/dist/worker.js",
+        "packages/runtime/dist/sandbox/worker.mjs",
       ];
       const signature = (
         await Promise.all(files.map((file) => stat(path.join(root, file))))

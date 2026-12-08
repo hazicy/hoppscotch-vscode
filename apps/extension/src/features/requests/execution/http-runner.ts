@@ -2,27 +2,26 @@ import {
   executionScopeFor,
   disposeExecutionOwner,
 } from "../../../platform/execution/owners";
-import { mergeHttpState } from "./merge-http-state";
-import { HttpAdapter } from "@onapi/runtime/http/adapter";
-import type { ExecutionEnvelope, WorkerRunCommand } from "@onapi/contracts";
+import { HttpAdapter, type HttpRunPlan } from "@onapi/runtime/http/adapter";
+import type { ExecutionEnvelope } from "@onapi/contracts";
 import { executionService } from "../../../platform/execution/service";
 import { randomUUID } from "node:crypto";
-import type * as vscode from "vscode";
 import {
   createDefaultHttpConfig,
-  toPostmanCollection,
   type HttpRequestItem,
   type HttpProjectConfig,
-  type PostmanCollection,
+  type EnvironmentScope,
 } from "@onapi/domain";
 import {
   getCurrentProjectConfig,
   getProjectWorkspace,
   getProjectConfig,
-  updateProjectConfig,
 } from "../../../platform/storage/project-config";
-import { getApiList, getApiListName } from "../request-storage";
+import { getApiListName } from "../request-storage";
 import { setRequestResult } from "../request-status";
+import { mapEditorRequest } from "../../../platform/hoppscotch/mapper";
+import { networkFromSettings } from "../../../platform/execution/network-settings";
+import * as vscode from "vscode";
 
 export function stopWorker(owner: object, executionId?: string) {
   const execution = executionScopeFor(owner).get("http");
@@ -44,38 +43,17 @@ export function getHttpProjectConfig(
 ): HttpProjectConfig {
   return getCurrentProjectConfig(context).http || createDefaultHttpConfig();
 }
-export function requestCollection(
-  data: HttpRequestItem,
-  context: vscode.ExtensionContext,
-): PostmanCollection {
-  const items = getApiList(context);
-  const index = items.findIndex((item) => item.id === data.id);
-  if (index >= 0) {
-    items[index] = data as any;
-  } else {
-    items.push({
-      ...data,
-      parentId: items.some((item) => item.id === data.parentId)
-        ? data.parentId
-        : "0",
-    } as any);
-  }
-  return toPostmanCollection(items, getHttpProjectConfig(context).collection);
-}
-
-/** Build SDK definitions only at the execution boundary. */
-export function getExecutionCollection(
-  context: vscode.ExtensionContext,
-): PostmanCollection {
-  return toPostmanCollection(
-    getApiList(context),
-    getHttpProjectConfig(context).collection,
-  );
+interface HttpRunOptions {
+  entrypoint?: { execute: string };
+  environment?: EnvironmentScope;
+  iterationCount?: number;
+  data?: Array<Record<string, string>>;
+  delay?: { item: number };
 }
 
 export function runCollection(
-  collection: PostmanCollection,
-  options: Partial<WorkerRunCommand["options"]>,
+  requests: HttpRunPlan["requests"],
+  options: HttpRunOptions,
   context: vscode.ExtensionContext,
   emit: (event: ExecutionEnvelope) => void,
   owner?: object,
@@ -100,73 +78,79 @@ export function runCollection(
   const environment = settings.environments.find(
     (scope) => scope.id === settings.activeEnvironment,
   );
-  const executionOptions: WorkerRunCommand["options"] = structuredClone({
-    ...settings.options,
-    environment,
-    ...options,
-  });
-  const before = structuredClone({
-    environment: executionOptions.environment,
-    globals: executionOptions.globals,
-    cookieJar: executionOptions.requester?.cookieJar,
-  });
+  const executionOptions: HttpRunOptions & HttpProjectConfig["options"] =
+    structuredClone({
+      ...settings.options,
+      environment,
+      ...options,
+    });
   const execution = new HttpAdapter(
-    new URL("./runtime/worker.js", import.meta.url),
+    new URL("./runtime/sandbox/worker.mjs", import.meta.url),
+  );
+  const plan = createRunPlan(
+    requests,
+    settings.collection.variable ?? [],
+    executionOptions,
+    context,
   );
   const scope = executionScopeFor(owner, context);
   const session = executionId
     ? scope.get("http")!
     : scope.reserve("http", randomUUID());
   session.targetId = options?.entrypoint?.execute;
-  let persistedState: Promise<boolean> = Promise.resolve(true);
   return session
-    .execute(
-      executionService,
-      execution,
-      { collection, options: executionOptions },
-      (envelope) => {
-        emit(envelope);
-        const payload = envelope.event;
-        if (!("native" in payload)) {
-          return;
-        }
-        const event = payload.native;
-        if (event.type === "request" && !session.cancelled) {
-          setRequestResult(
-            statusWorkspace,
-            (event.item as any)?.id,
-            event.response,
-            event.error,
-          );
-        }
-        if (
-          event.type === "done" &&
-          !executionOptions.sandbox &&
-          !event.error &&
-          !session.cancelled
-        ) {
-          persistedState = updateProjectConfig(
-            context,
-            workspace,
-            (config) => ({
-              ...config,
-              http: mergeHttpState(
-                before,
-                event,
-                config.http || createDefaultHttpConfig(),
-              ),
-            }),
-          );
-        }
-      },
-    )
+    .execute(executionService, execution, plan, (envelope) => {
+      emit(envelope);
+      const payload = envelope.event;
+      if (!("native" in payload)) {
+        return;
+      }
+      const event = payload.native;
+      if (event.type === "request" && !session.cancelled) {
+        setRequestResult(
+          statusWorkspace,
+          (event.item as { id: string }).id,
+          event.response,
+          event.error,
+        );
+      }
+    })
     .finally(async () => {
-      await persistedState;
       if (ephemeral) {
         await disposeExecutionOwner(owner!);
       }
     });
 }
+function createRunPlan(
+  requests: HttpRunPlan["requests"],
+  collectionVariables: NonNullable<HttpProjectConfig["collection"]["variable"]>,
+  options: HttpRunOptions & HttpProjectConfig["options"],
+  context: vscode.ExtensionContext,
+): HttpRunPlan {
+  const variables: HttpRunPlan["variables"] = Object.fromEntries(
+    [
+      ...(options.globals.values ?? []),
+      ...collectionVariables,
+      ...(options.environment?.values ?? []),
+    ]
+      .filter((variable) => !variable.disabled)
+      .map((variable) => [String(variable.key), String(variable.value ?? "")]),
+  );
+  return {
+    requests,
+    variables,
+    iterations: options.iterationCount,
+    iterationVariables: options.data,
+    delayMs: options.delay?.item,
+    timeoutMs: options.timeout?.request,
+    rejectUnauthorized: options.requester?.strictSSL !== false,
+    network: networkFromSettings(
+      context.globalState.get("systemConfig") || {},
+      vscode.workspace.getConfiguration("http").get<string>("proxy", ""),
+    ),
+  };
+}
+
 export const sendApi = (
   data: HttpRequestItem,
   context: vscode.ExtensionContext,
@@ -181,8 +165,13 @@ export const sendApi = (
     return Promise.resolve();
   }
   return runCollection(
-    requestCollection(data, context),
-    { entrypoint: { execute: data.id, lookupStrategy: "idOrName" } },
+    [
+      {
+        id: data.id,
+        request: mapEditorRequest(data),
+      },
+    ],
+    { entrypoint: { execute: data.id } },
     context,
     emit,
     owner,

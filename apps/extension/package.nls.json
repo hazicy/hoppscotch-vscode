@@ -18,7 +18,6 @@
   "command.tree.clone": "Duplicate",
   "command.tree.delete": "Delete",
   "command.tree.copyCurl": "Copy as cURL",
-  "command.tree.revealStorage": "Reveal Storage File",
   "command.tree.folderSettings": "Folder Settings",
   "command.tree.folderReports": "Test Run History",
   "command.tree.new.api": "New HTTP Request",

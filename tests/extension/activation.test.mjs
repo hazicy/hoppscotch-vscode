@@ -3,8 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import load, { nativeDependency } from "../helpers/loadTypeScript.mjs";
 
-for (const failAt of ["storage", "initialization"]) {
-  test(`sidebar and recovery commands register when ${failAt} fails`, async () => {
+for (const failAt of ["initialization"]) {
+  test(`sidebar and cloud commands register when ${failAt} fails`, async () => {
     const calls = [],
       commands = new Map();
     const { activate, deactivate } = await load(
@@ -37,13 +37,9 @@ for (const failAt of ["storage", "initialization"]) {
               onDidChangeConfiguration: () => ({ dispose() {} }),
             },
           };
-        if (id.endsWith("/json-repository"))
+        if (id === "./platform/hoppscotch")
           return {
-            JsonRepository: class {
-              error =
-                failAt === "storage"
-                  ? "Unsupported storage version: 1"
-                  : undefined;
+            HoppscotchStore: class {
               async flush() {
                 calls.push(["flush-storage"]);
               }
@@ -51,6 +47,12 @@ for (const failAt of ["storage", "initialization"]) {
                 calls.push(["storage"]);
               }
             },
+            HoppscotchGraphQLClient: class {},
+            getHoppscotchSession: async () => undefined,
+            loginWithHoppscotchDeviceFlow: unused,
+            clearHoppscotchSession: unused,
+            syncHoppscotchWorkspaces: unused,
+            syncActiveHoppscotchWorkspace: unused,
           };
         if (id.endsWith("/register"))
           return { registerSidebarTree: () => calls.push(["views"]) };
@@ -96,17 +98,14 @@ for (const failAt of ["storage", "initialization"]) {
     );
     await activate({ subscriptions: [] });
     assert.ok(calls.some(([name]) => name === "views"));
-    assert.ok(commands.has("onapi.storage.recover"));
+    assert.ok(commands.has("onapi.hoppscotch.login"));
     assert.ok(commands.has("openTabPanel"));
     assert.ok(calls.some(([name]) => name === "error"));
     await deactivate();
     assert.deepEqual(calls.at(-1), ["flush-storage"]);
-    if (failAt === "storage")
-      assert.ok(!calls.some(([name]) => name === "initialize"));
-    else
-      assert.ok(
-        calls.findIndex(([name]) => name === "views") <
-          calls.findIndex(([name]) => name === "initialize"),
-      );
+    assert.ok(
+      calls.findIndex(([name]) => name === "views") <
+        calls.findIndex(([name]) => name === "initialize"),
+    );
   });
 }

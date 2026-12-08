@@ -72,7 +72,6 @@ if (existing) {
     for (const [command, args, env] of [
       [pnpm, ["--dir", "apps/webviews", "dev"], { ONAPI_DEV_SESSION: session }],
       [pnpm, ["--dir", "apps/extension", "dev"], { ONAPI_DEV_SERVER: "true" }],
-      [pnpm, ["--dir", "packages/runtime", "dev"], {}],
       [process.execPath, ["scripts/assemble-extension.mjs", "--watch"], {}],
     ]) {
       const child = launch(command, args, env);

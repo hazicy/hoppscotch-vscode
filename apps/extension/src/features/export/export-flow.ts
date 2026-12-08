@@ -8,7 +8,6 @@ export async function exportProject(
   options: { type?: string; version?: string } | undefined,
   context: vscode.ExtensionContext,
 ) {
-  const t = (key: string) => i18next.t(`exportFlow.${key}`);
   const projectId = getCurrentProjectId(context);
   try {
     const type =
@@ -20,7 +19,7 @@ export async function exportProject(
             { label: "Postman 2.1", type: "postman" },
             { label: "OpenAPI / Swagger", type: "swagger" },
           ],
-          { title: t("title"), placeHolder: t("format"), ignoreFocusOut: true },
+          { title: i18next.t("exportFlow.title"), placeHolder: i18next.t("exportFlow.format"), ignoreFocusOut: true },
         )
       )?.type;
     if (!type) return;
@@ -34,8 +33,8 @@ export async function exportProject(
                 { label: "Swagger 2.0", version: "2.0" },
               ],
               {
-                title: t("title"),
-                placeHolder: t("version"),
+                title: i18next.t("exportFlow.title"),
+                placeHolder: i18next.t("exportFlow.version"),
                 ignoreFocusOut: true,
               },
             )
@@ -43,7 +42,7 @@ export async function exportProject(
         : "3.0";
     if (!version) return;
     if (projectId !== getCurrentProjectId(context))
-      throw new Error(t("workspaceChanged"));
+      throw new Error(i18next.t("exportFlow.workspaceChanged"));
     const data = await vscode.window.withProgress(
       {
         location: vscode.ProgressLocation.Notification,
@@ -51,9 +50,9 @@ export async function exportProject(
       },
       () => getExportData({ type, version }, context),
     );
-    if (!data.fileName) throw new Error(t("unsupported"));
+    if (!data.fileName) throw new Error(i18next.t("exportFlow.unsupported"));
     if (projectId !== getCurrentProjectId(context))
-      throw new Error(t("workspaceChanged"));
+      throw new Error(i18next.t("exportFlow.workspaceChanged"));
     const savedPath = await saveTextFile(data.fileName, data.fileText);
     if (savedPath)
       void vscode.window.showInformationMessage(

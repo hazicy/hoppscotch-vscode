@@ -1,10 +1,11 @@
 import type * as vscode from "vscode";
 import type { ExecutionEvent } from "@onapi/contracts";
-import { toPostmanCollection } from "@onapi/domain";
 import { STATUS_CODE } from "@onapi/domain/constants/common";
 import type { Settings } from "@onapi/domain/testing/types/common";
 import type { EventItem } from "@onapi/domain/testing/types/index";
 import { getApiList } from "../requests/request-storage";
+import { mapEditorRequest } from "../../platform/hoppscotch/mapper";
+import type { HttpRunPlan } from "@onapi/runtime/http/adapter";
 import {
   getHttpProjectConfig,
   runCollection,
@@ -28,11 +29,21 @@ export async function runFolderTest(
     selected.has(event.event_id),
   );
   const http = getHttpProjectConfig(context);
-  const collection = toPostmanCollection(
-    getApiList(context),
-    http.collection,
-    new Set(allowed.map((event) => event.event_id)),
+  const records = new Map(
+    getApiList(context).map((record) => [record.id, record]),
   );
+  const requests: HttpRunPlan["requests"] = allowed.flatMap(({ event_id }) => {
+    const record = records.get(event_id);
+    if (!record || (record.kind !== "api" && record.kind !== "graphql")) {
+      return [];
+    }
+    const native = (
+      record as typeof record & {
+        hoppscotch?: { native?: HttpRunPlan["requests"][number]["request"] };
+      }
+    ).hoppscotch?.native;
+    return [{ id: record.id, request: native ?? mapEditorRequest(record) }];
+  });
   let completed = false;
   const emit = (event: ExecutionEvent) => {
     if (completed) {
@@ -53,17 +64,16 @@ export async function runFolderTest(
     },
   });
   try {
-    if (!allowed.length) {
+    if (!requests.length) {
       throw new Error("No HTTP requests selected in this folder");
     }
     await runCollection(
-      collection,
+      requests,
       {
-        entrypoint: { execute: folderId, lookupStrategy: "idOrName" },
+        entrypoint: { execute: folderId },
         iterationCount: settings.execute_count || 1,
         delay: { item: settings.interval_time || 0 },
         data: settings.iteration_data || [],
-        sandbox: settings.enable_sandbox === STATUS_CODE.ENABLE,
         ...(settings.env_id
           ? {
               environment: http.environments.find(

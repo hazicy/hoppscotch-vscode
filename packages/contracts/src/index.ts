@@ -1,5 +1,4 @@
 import type {
-  PostmanCollection,
   HttpProjectConfig,
   EnvironmentScope,
   SerializedCookieJar,
@@ -12,8 +11,9 @@ export type ExecutionError = {
   code?: string;
   stack?: string;
 };
-export type SerializedResponse = ResponseDefinition & {
+export type SerializedResponse = Omit<ResponseDefinition, "stream"> & {
   stream?: { type: "Buffer"; data: number[] };
+  status?: string;
   responseTime?: number;
   responseSize?: number;
 };
@@ -51,13 +51,6 @@ export type ExecutionEvent = {
   response?: SerializedResponse;
   [key: string]: unknown;
 };
-export type WorkerRunCommand = {
-  collection: PostmanCollection;
-  options: HttpProjectConfig["options"] & {
-    environment?: HttpProjectConfig["environments"][number];
-  };
-};
-
 export * from "./execution";
 
 export * from "./testing";

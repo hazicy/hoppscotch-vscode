@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import RequestToolbar from "@/features/requests/components/RequestToolbar";
 import React from "react";
 import type { McpEditorRecord } from "@onapi/domain/requests/record";
-import { sendRequestPanelMessage } from "@/shared/bridge/request-panel";
 import styles from "../shared/ProtocolEditor.module.css";
 
 export function ProtocolEditor({
@@ -31,13 +30,6 @@ export function ProtocolEditor({
           onChange={(e) => onUrlChange(e.target.value)}
           placeholder="https://server.example/mcp"
         />
-        <button
-          onClick={() =>
-            sendRequestPanelMessage({ action: "saveApiData", data: record })
-          }
-        >
-          {t("ui.save")}
-        </button>
         {actions}
       </RequestToolbar>
       {children}

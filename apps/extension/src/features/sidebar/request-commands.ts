@@ -104,15 +104,6 @@ export function registerRequestCommands({
     }
     await copyAsCurl({ ...cloneDeep(data), parentId: "0" }, context);
   });
-  command("onapi.tree.revealStorage", (node?: SidebarTreeNode) => {
-    if (!selectedData(node)) {
-      return;
-    }
-    return handleMessage(
-      { action: "openVscodeFileExplorer", data: undefined },
-      context,
-    );
-  });
   command("onapi.tree.folderSettings", (node?: SidebarTreeNode) => {
     const data = selectedData(node);
     if (data?.kind !== "folder") {

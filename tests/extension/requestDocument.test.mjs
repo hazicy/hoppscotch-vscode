@@ -77,15 +77,23 @@ async function fixture({
       return {
         getStorageError: () => undefined,
         readStoredData: () => structuredClone(rows),
-        writeStoredData() {},
-        updateStoredData: async (_, workspace, change) => {
-          calls.push(["write", workspace]);
-          if (gate) await gate;
-          if (!succeeds) return false;
-          rows = plain(change(structuredClone(rows)));
-          return true;
+        trackStorageWrite: async (_context, write) => write(),
+      };
+    if (id.endsWith("/hoppscotch/store"))
+      return {
+        hoppscotchStores: {
+          get: () => ({
+            updateCollections: async (workspace, change) => {
+              calls.push(["write", workspace]);
+              if (gate) await gate;
+              if (!succeeds) return false;
+              rows = plain(change(structuredClone(rows)));
+              return true;
+            },
+          }),
         },
       };
+    if (id === "./request-document") return { RequestDocument: class {} };
     if (id === "./request-panel-handler")
       return { handleRequestPanelCommand() {} };
     if (id.endsWith("/project-config"))

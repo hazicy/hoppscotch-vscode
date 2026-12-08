@@ -16,7 +16,7 @@ const run = (args) =>
     child.on("error", reject);
     child.on("exit", (code) => resolve({ code, stdout, stderr }));
   });
-test("CLI executes collections, selects requests with inherited scripts and emits CI reports", async () => {
+test("CLI executes collections, selects Hoppscotch requests and emits CI reports", async () => {
   execFileSync(
     process.execPath,
     [new URL("../../apps/cli/build.mjs", import.meta.url).pathname],
@@ -34,25 +34,39 @@ test("CLI executes collections, selects requests with inherited scripts and emit
   const file = join(directory, "collection.json");
   const env = join(directory, "env.json");
   const output = join(directory, "report.xml");
-  const collection = (script, path = "/ok") => ({
-    info: {
-      name: "CLI <test>",
-      schema:
-        "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    },
-    event: [
-      { listen: "test", script: { type: "text/javascript", exec: [script] } },
-    ],
-    item: [
+  const request = (name, endpoint, testScript = "") => ({
+    v: "1",
+    name,
+    endpoint,
+    method: "GET",
+    params: [],
+    headers: [],
+    auth: { authType: "none", authActive: true },
+    body: { contentType: null, body: null },
+    preRequestScript: "",
+    testScript,
+  });
+  const collection = (script = "", path = "/ok") => ({
+    v: 1,
+    name: "CLI <test>",
+    requests: [],
+    folders: [
       {
+        v: 1,
         name: "folder",
-        item: [
+        requests: [
+          request("selected", "<<base>>" + path, script),
           {
-            name: "selected",
-            request: { method: "GET", url: "{{base}}" + path },
+            v: 2,
+            name: "query",
+            url: "<<base>>/graphql",
+            query: "query { hello }",
+            variables: '{"name":"world"}',
+            headers: [],
+            auth: { authType: "none", authActive: true },
           },
-          { name: "other", request: { method: "GET", url: "{{base}}/other" } },
         ],
+        folders: [],
       },
     ],
   });
@@ -60,21 +74,15 @@ test("CLI executes collections, selects requests with inherited scripts and emit
     await writeFile(
       env,
       JSON.stringify({
-        values: [
+        variables: [
           {
             key: "base",
             value: `http://127.0.0.1:${server.address().port}`,
-            enabled: true,
           },
         ],
       }),
     );
-    await writeFile(
-      file,
-      JSON.stringify(
-        collection('pm.test("status", () => pm.response.to.have.status(200));'),
-      ),
-    );
+    await writeFile(file, JSON.stringify(collection()));
     const passed = await run([
       "run",
       file,
@@ -88,17 +96,32 @@ test("CLI executes collections, selects requests with inherited scripts and emit
     assert.equal(passed.code, 0, passed.stderr + passed.stdout);
     const report = JSON.parse(passed.stdout);
     assert.equal(report.summary.requests, 1);
-    assert.equal(report.summary.assertions, 1);
+    assert.equal(report.summary.assertions, 0);
     assert.deepEqual(hits, ["/ok"]);
+    const query = await run([
+      "run",
+      file,
+      "--env",
+      env,
+      "--request",
+      "query",
+      "--reporter",
+      "junit",
+      "--output",
+      output,
+    ]);
+    assert.equal(query.code, 0, query.stderr);
+    assert.match(await readFile(output, "utf8"), /<testcase name="query"\/>/);
+    assert.deepEqual(hits, ["/ok", "/graphql"]);
     await writeFile(
       file,
       JSON.stringify(
         collection(
-          'pm.test("bad <status>", () => pm.response.to.have.status(201));',
+          "hopp.test('status', () => hopp.expect(hopp.response.statusCode).toBe(201));",
         ),
       ),
     );
-    const failed = await run([
+    const scripted = await run([
       "run",
       file,
       "--env",
@@ -106,18 +129,13 @@ test("CLI executes collections, selects requests with inherited scripts and emit
       "--request",
       "selected",
       "--reporter",
-      "junit",
-      "--output",
-      output,
+      "json",
     ]);
-    assert.equal(failed.code, 1);
-    assert.match(await readFile(output, "utf8"), /failures="1"/);
-    assert.match(await readFile(output, "utf8"), /bad &lt;status&gt;/);
-    await writeFile(
-      file,
-      JSON.stringify(collection('throw new Error("script failed");')),
-    );
-    assert.equal((await run(["run", file, "--env", env])).code, 1);
+    assert.equal(scripted.code, 1, scripted.stderr + scripted.stdout);
+    const scriptReport = JSON.parse(scripted.stdout);
+    assert.equal(scriptReport.summary.requests, 1);
+    assert.equal(scriptReport.summary.failed, 1);
+    assert.equal(scriptReport.assertions[0].name, "status");
     await writeFile(file, JSON.stringify(collection("", "/hang")));
     assert.equal(
       (await run(["run", file, "--env", env, "--timeout", "400"])).code,

@@ -64,9 +64,6 @@ export const handleRequestPanelCommand = async (
         context,
         vscode.workspace.getConfiguration("http").get<string>("proxy", ""),
       );
-      if (message.action !== "mcp_request") {
-        await recordRequestHistory(context, document.draft);
-      }
       await handleMcpCommand(prepared.message, panel, prepared.network);
     } else {
       await handleMcpCommand(message, panel);
@@ -81,6 +78,9 @@ export const handleRequestPanelCommand = async (
 
   switch (action) {
     case "saveApiData":
+      if (document.uri.scheme === "onapi-session") {
+        return;
+      }
       document.edit(data);
       await vscode.workspace.save(document.uri);
       break;
@@ -223,7 +223,6 @@ export const handleRequestPanelCommand = async (
       break;
     }
     case "ws_connect":
-      await recordRequestHistory(context, data.target);
       connectWebSocketSession(
         {
           target: data.target,
@@ -239,7 +238,6 @@ export const handleRequestPanelCommand = async (
       await sendWebSocketMessage(data);
       break;
     case "socketio_connect":
-      await recordRequestHistory(context, data.target);
       connectSocketIoSession(
         {
           target: data.target,

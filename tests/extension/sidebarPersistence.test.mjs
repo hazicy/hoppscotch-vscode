@@ -90,7 +90,7 @@ async function fixture(writeSucceeds = true) {
   );
   return { handleMessage, calls, rows: () => persisted };
 }
-test("saving a new folder persists before notifying every dependent view", async () => {
+test("saving a new folder persists before notifying the share view", async () => {
   const f = await fixture();
   assert.equal(
     await f.handleMessage(
@@ -103,10 +103,9 @@ test("saving a new folder persists before notifying every dependent view", async
   assert.equal(f.rows()[1].sort, 5);
   assert.deepEqual(
     f.calls.map(([name]) => name),
-    ["write", "share", "test"],
+    ["write", "share"],
   );
-  assert.equal(f.calls.at(-1)[1].action, "postmanCollectionChanged");
-  assert.equal(f.calls.at(-1)[1].data.info.name, "Collection");
+  assert.equal(f.calls.at(-1)[1].action, "setApiList");
 });
 test("renaming replaces the saved row and updates the open panel after the write", async () => {
   const f = await fixture();
@@ -172,16 +171,22 @@ test("setApiList propagates the actual storage result and selects the project ke
             globalConfig: { openedPanels: {} },
             DEFAULT_TARGET_NAME: {},
           };
+        if (id.endsWith("/hoppscotch/store"))
+          return {
+            hoppscotchStores: {
+              get: (context) => ({
+                updateCollections(workspace, change) {
+                  writes.push([context, workspace, change([])]);
+                  return expected;
+                },
+              }),
+            },
+          };
         if (id === "./index" || /\/storage(?:\/index)?$/.test(id))
           return {
-            updateStoredData: unused,
-            hasStoredData: () => true,
             getStorageError: () => undefined,
             readStoredData: (_, key, fallback) => fallback || {},
-            writeStoredData: (...args) => {
-              writes.push(args);
-              return expected;
-            },
+            trackStorageWrite: async (_context, write) => write(),
           };
         return (
           requestPanelStubs[id] ?? (id === "vscode" ? {} : nativeDependency(id))
@@ -283,6 +288,7 @@ test("request storage returns unified records without reading a second collectio
       if (/\/storage(?:\/index)?$/.test(id))
         return {
           writeStoredData: unused,
+          trackStorageWrite: unused,
           updateStoredData: unused,
           getStorageError: () => undefined,
           readStoredData: (_, key) => {

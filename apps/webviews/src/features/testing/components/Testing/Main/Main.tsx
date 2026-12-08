@@ -248,24 +248,6 @@ const Main = ({
                   {t("test.steps_page.test_condition_modal.error")}
                 </Flex>
               </Checkbox>
-              <Checkbox
-                disabled={sendingOrOver}
-                checked={testingConfig.enable_sandbox === STATUS_CODE.ENABLE}
-                onChange={(e) => {
-                  const val = e.target.checked;
-                  handleSettingChange(
-                    "enable_sandbox",
-                    val ? STATUS_CODE.ENABLE : STATUS_CODE.DISABLE,
-                  );
-                }}
-              >
-                <Flex className={styles.switchName} gap={8} align="center">
-                  {t("test.steps_page.test_condition_modal.sandbox")}
-                  <Tooltip title={t("common.test_variable_tips")}>
-                    <AppIcon icon="circle-help" className={styles.icon} />
-                  </Tooltip>
-                </Flex>
-              </Checkbox>
             </Flex>
           </Flex>
         </div>

@@ -23,7 +23,6 @@ test("storage requires an initialized repository and never falls back to old fil
     () => api.hasStoredData(context, "apiList"),
     /not been initialized/,
   );
-  assert.throws(() => api.getStorageFilePath(context), /not been initialized/);
   assert.equal(await api.writeStoredData(context, "apiList", []), false);
 });
 
@@ -31,7 +30,6 @@ test("all storage keys use the registered repository, including missing auxiliar
   const { api, context } = await fixture();
   const values = new Map();
   api.repositories.set(context, {
-    root: { fsPath: "/global/.api-client" },
     has: (key) => values.has(key),
     get: (key, fallback) => values.get(key) ?? fallback,
     set: (key, value) => {
@@ -39,7 +37,6 @@ test("all storage keys use the registered repository, including missing auxiliar
       return true;
     },
   });
-  assert.equal(api.getStorageFilePath(context), "/global/.api-client");
   for (const key of ["apiList", "projectConfig_-1_-1", "-1:test"]) {
     assert.equal(api.hasStoredData(context, key), false);
     assert.deepEqual(api.readStoredData(context, key, []), []);

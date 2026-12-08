@@ -1,6 +1,6 @@
 import type { EditorRecord } from "@onapi/domain/requests/record";
 import { executionScopeFor } from "../../platform/execution/owners";
-import type { RequestDocument } from "./request-document";
+import { RequestDocument } from "./request-document";
 
 import { readStoredData } from "../../platform/storage";
 import { setRequestDraft } from "./request-status";
@@ -34,6 +34,31 @@ export const openRequestEditor = (
       openedPanels[data?.id].iconPath = protocolIcon;
     }
     openedPanels[data?.id].reveal(vscode.ViewColumn.One);
+    return;
+  }
+  if (
+    data.kind === "grpc" ||
+    data.kind === "mcp" ||
+    data.kind === "websocket" ||
+    data.kind === "socketio"
+  ) {
+    const workspace = getApiListName(context);
+    const panel = vscode.window.createWebviewPanel(
+      PANEL_OPTIONS.OPEN.viewType,
+      showTabName(data.name || PANEL_OPTIONS.OPEN.title),
+      vscode.ViewColumn.One,
+      { retainContextWhenHidden: true, enableFindWidget: true },
+    );
+    const document = new RequestDocument(
+      vscode.Uri.from({ scheme: "onapi-session", path: `/${data.id}` }),
+      context,
+      workspace,
+      data,
+      undefined,
+      () => {},
+    );
+    panel.onDidDispose(() => document.dispose());
+    resolveRequestEditor(document, context, panel, openHandledAt);
     return;
   }
   return openCustomEditor(context, "onapi.request", data.id, {

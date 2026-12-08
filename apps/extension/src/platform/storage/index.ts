@@ -3,7 +3,6 @@ import type * as vscode from "vscode";
 export const repositories = new WeakMap<
   vscode.ExtensionContext,
   {
-    readonly root: vscode.Uri;
     readonly error?: string;
     has(key: string): boolean;
     get(key: string, fallback: any): any;
@@ -14,6 +13,25 @@ export const repositories = new WeakMap<
 
 const writeFailures = new WeakMap<vscode.ExtensionContext, string>();
 
+export async function trackStorageWrite(
+  context: vscode.ExtensionContext,
+  write: () => Promise<boolean>,
+) {
+  try {
+    const saved = await write();
+    if (saved) {
+      writeFailures.delete(context);
+    }
+    return saved;
+  } catch (error) {
+    writeFailures.set(
+      context,
+      error instanceof Error ? error.message : String(error),
+    );
+    return false;
+  }
+}
+
 const repositoryFor = (context: vscode.ExtensionContext) => {
   const repository = repositories.get(context);
   if (!repository) {
@@ -21,9 +39,6 @@ const repositoryFor = (context: vscode.ExtensionContext) => {
   }
   return repository;
 };
-
-export const getStorageFilePath = (context: vscode.ExtensionContext) =>
-  repositoryFor(context).root.fsPath;
 
 export const hasStoredData = (context: vscode.ExtensionContext, key: string) =>
   repositoryFor(context).has(key);
@@ -38,41 +53,14 @@ export const writeStoredData = async (
   context: vscode.ExtensionContext,
   key: string,
   value: any,
-) => {
-  try {
-    const saved = await repositoryFor(context).set(key, value);
-    if (saved) {
-      writeFailures.delete(context);
-    }
-    return saved;
-  } catch (error) {
-    writeFailures.set(
-      context,
-      error instanceof Error ? error.message : String(error),
-    );
-    return false;
-  }
-};
+) => trackStorageWrite(context, () => repositoryFor(context).set(key, value));
 
-export const updateStoredData = async (
+export const updateStoredData = (
   context: vscode.ExtensionContext,
   key: string,
   change: (value: any) => any,
-) => {
-  try {
-    const saved = await repositoryFor(context).update(key, change);
-    if (saved) {
-      writeFailures.delete(context);
-    }
-    return saved;
-  } catch (error) {
-    writeFailures.set(
-      context,
-      error instanceof Error ? error.message : String(error),
-    );
-    return false;
-  }
-};
+) =>
+  trackStorageWrite(context, () => repositoryFor(context).update(key, change));
 
 export const getStorageError = (context: vscode.ExtensionContext) =>
   writeFailures.get(context) ?? repositories.get(context)?.error;

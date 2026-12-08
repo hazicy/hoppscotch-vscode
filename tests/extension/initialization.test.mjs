@@ -34,8 +34,7 @@ test("initialization does not inspect old account data or repair old parameter I
   assert.equal(saves, 0);
   assert.equal(request.request.header.parameter[0].param_id, undefined);
   assert.ok(updates.every(([key]) => key !== "userConfig"));
-  assert.equal(
-    updates.find(([key]) => key === "extensionConfig")[1].firstFullData,
-    undefined,
-  );
+  assert.deepEqual(JSON.parse(JSON.stringify(updates)), [
+    ["systemConfig", { font_size: 14, font_family: "monospace" }],
+  ]);
 });

@@ -118,6 +118,8 @@ async function fixture() {
         return { createEnvironmentPanel: (data) => opened.push(data) };
       if (id.endsWith("import-data-panel"))
         return { createImportDataPanel: (data) => imported.push(data) };
+      if (id.endsWith("/hoppscotch"))
+        return { syncActiveHoppscotchWorkspace: async () => false };
       throw new Error(`Unexpected dependency ${id}`);
     },
     { Buffer },

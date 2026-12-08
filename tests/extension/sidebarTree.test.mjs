@@ -137,10 +137,13 @@ test("native sidebar panels, test commands and workspace request history", async
         executeCommand: (...args) => executed.push(args),
       },
     },
+    hoppscotch: { syncActiveHoppscotchWorkspace: async () => false },
     utils: {
       getUserConfig: (ctx) => ({ currentProject: { name: ctx.project } }),
       getApiList: () => rows,
       getCurrentProjectConfig: () => ({}),
+      getProjectWorkspace: () => ({}),
+      saveProjectConfig: async () => true,
       getProjectReportList: () => [report],
       getApiListName: (ctx) => `apiList:${ctx.project}`,
     },
@@ -214,7 +217,7 @@ test("native sidebar panels, test commands and workspace request history", async
             builder.onResolve(
               {
                 filter:
-                  /^vscode$|(^|\/)(project-config|request-storage|report-storage|collection-order|import-curl|prepare-options|html|host-utils|user-config|storage|sidebar-handler|commands|data-tools|share-data|config)$|^@onapi\/domain\/requests\/constants\/(common|index)$/,
+                  /^vscode$|(^|\/)(project-config|request-storage|report-storage|collection-order|import-curl|prepare-options|html|host-utils|user-config|storage|sidebar-handler|commands|data-tools|share-data|config|hoppscotch)$|^@onapi\/domain\/requests\/constants\/(common|index)$/,
               },
               (args) => {
                 const key =
@@ -546,8 +549,6 @@ test("native sidebar panels, test commands and workspace request history", async
       action: "openTagPanelById",
       data: "folder",
     });
-    await commands.get("onapi.tree.revealStorage")(requestNode);
-    assert.equal(messages.at(-1).action, "openVscodeFileExplorer");
     await commands.get("onapi.tree.folderReports")(folderNode);
     assert.deepEqual(executed.at(-1), [
       "onapi.folderTest",

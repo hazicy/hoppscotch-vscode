@@ -9,6 +9,7 @@ import {
 } from "../../platform/storage/project-config";
 import { getStorageError } from "../../platform/storage";
 import { storageChanged } from "../../platform/storage/events";
+import { syncActiveHoppscotchWorkspace } from "../../platform/hoppscotch";
 import { createEnvironmentPanel } from "./environment-panel";
 import { createImportDataPanel } from "../import/import-data-panel";
 
@@ -99,7 +100,16 @@ export function registerEnvironmentTree(context: vscode.ExtensionContext) {
       }
     }),
   );
-  command("onapi.environment.refresh", refresh);
+  command("onapi.environment.refresh", async () => {
+    try {
+      await syncActiveHoppscotchWorkspace(context);
+    } catch (error) {
+      void vscode.window.showErrorMessage(
+        `Hoppscotch sync failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+    refresh();
+  });
   command("onapi.environment.edit", (environment: EnvironmentScope) => {
     const current = provider
       .getChildren()

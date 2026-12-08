@@ -1,12 +1,12 @@
 import { parseArgs } from "node:util";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { HttpAdapter } from "@onapi/runtime/http/adapter";
+import { executeHttp } from "@onapi/runtime/http/execute";
 
 const help = `Usage: onapi run <collection.json> [options]
 
-Run a Postman v2.1 collection (including HTTP and GraphQL requests).
-  --env <file>            Postman environment JSON
+Run a Hoppscotch collection of REST or GraphQL requests.
+  --env <file>            Hoppscotch environment JSON
   --request <name-or-id>  Execute one uniquely named request or request ID
   --reporter <format>     cli (default), json, junit
   --output <file>         Write the report to a file instead of stdout
@@ -32,6 +32,57 @@ const xml = (value) =>
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
 const readJson = async (file) =>
   JSON.parse(await readFile(resolve(file), "utf8"));
+
+function readRequests(collection) {
+  if (
+    !collection ||
+    typeof collection.name !== "string" ||
+    !Array.isArray(collection.requests) ||
+    !Array.isArray(collection.folders)
+  ) {
+    throw new Error(
+      "Expected a Hoppscotch collection with name, requests and folders",
+    );
+  }
+  for (const request of collection.requests) {
+    if (
+      !request ||
+      typeof request.name !== "string" ||
+      !Array.isArray(request.headers) ||
+      !request.auth ||
+      !(
+        (typeof request.endpoint === "string" &&
+          typeof request.method === "string" &&
+          Array.isArray(request.params) &&
+          request.body) ||
+        (typeof request.url === "string" &&
+          typeof request.query === "string" &&
+          typeof request.variables === "string")
+      )
+    ) {
+      throw new Error(`Invalid request in collection ${collection.name}`);
+    }
+  }
+  return [...collection.requests, ...collection.folders.flatMap(readRequests)];
+}
+
+function readVariables(environment) {
+  if (!Array.isArray(environment?.variables)) {
+    throw new Error("Expected a Hoppscotch environment with a variables array");
+  }
+  return Object.fromEntries(
+    environment.variables.map((variable) => {
+      const value =
+        variable?.currentValue ?? variable?.value ?? variable?.initialValue;
+      if (typeof variable?.key !== "string" || typeof value !== "string") {
+        throw new Error(
+          "Expected Hoppscotch environment variables with string keys and values",
+        );
+      }
+      return [variable.key, value];
+    }),
+  );
+}
 
 async function main() {
   const { values, positionals } = parseArgs({
@@ -60,9 +111,8 @@ async function main() {
     throw new Error("Timeout must be a positive integer up to 2147483647");
   }
   const collection = await readJson(positionals[1]);
-  if (!collection?.info || !Array.isArray(collection.item)) {
-    throw new Error("Expected a Postman collection with info and item fields");
-  }
+  const collections = Array.isArray(collection) ? collection : [collection];
+  const requests = collections.flatMap(readRequests);
   if (
     values.output &&
     [positionals[1], values.env]
@@ -71,100 +121,61 @@ async function main() {
   ) {
     throw new Error("Output must not overwrite an input file");
   }
-  const options = { timeout: { request: timeout, script: timeout } };
-  if (values.env) {
-    const environment = await readJson(values.env);
-    if (!environment || !Array.isArray(environment.values)) {
-      throw new Error("Environment must contain a values array");
-    }
-    options.environment = environment;
-  }
-  if (values.request) {
-    const matches = [];
-    const visit = (items) => {
-      for (const item of items) {
-        if (Array.isArray(item.item)) {
-          visit(item.item);
-        } else if (
-          item.request &&
-          (item.name === values.request || item.id === values.request)
-        ) {
-          matches.push(item);
-        }
-      }
-    };
-    visit(collection.item);
-    if (matches.length !== 1) {
-      throw new Error(`Expected one matching request; found ${matches.length}`);
-    }
-    // Keep the collection and folder hierarchy so inherited auth/scripts still run.
-    matches[0].id ||= "onapi-cli-selected-request";
-    options.entrypoint = { execute: matches[0].id };
+  let variables = values.env ? readVariables(await readJson(values.env)) : {};
+  const selected = values.request
+    ? requests.filter(
+        (request) =>
+          request.name === values.request || request.id === values.request,
+      )
+    : requests;
+  if (values.request && selected.length !== 1) {
+    throw new Error(`Expected one matching request, found ${selected.length}`);
   }
   const report = {
-    collection: collection.info.name || "Collection",
+    collection: collections.map(({ name }) => name).join(", ") || "Hoppscotch",
     requests: [],
     assertions: [],
     errors: [],
   };
-  const adapter = new HttpAdapter(new URL("./worker.js", import.meta.url));
+  const controller = new AbortController();
   let interrupted = false;
   const stop = () => {
     interrupted = true;
-    adapter.cancel();
+    controller.abort(new Error("Run interrupted"));
   };
-  const timer = setTimeout(() => {
-    report.errors.push("Run deadline exceeded");
-    adapter.cancel();
-  }, timeout);
+  const signal = AbortSignal.any([
+    controller.signal,
+    AbortSignal.timeout(timeout),
+  ]);
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);
   try {
-    await adapter.execute(
-      { collection, options },
-      {
-        sessionId: "cli",
-        publish({ native: event }) {
-          if (event.error) {
-            report.errors.push(event.error.message || String(event.error));
-          }
-          if (event.type === "request") {
-            report.requests.push({
-              name: event.item?.name || "Request",
-              code: event.response?.code,
-              responseTime: event.response?.responseTime,
-            });
-          }
-          if (event.type === "assertion") {
-            for (const assertion of event.assertions || []) {
-              report.assertions.push({
-                name: assertion.assertion || assertion.name || "Assertion",
-                skipped: !!assertion.skipped,
-                error: assertion.error?.message,
-              });
-            }
-          }
-          if (["test", "prerequest"].includes(event.type)) {
-            for (const result of event.results || []) {
-              if (result.result?.error) {
-                report.errors.push(
-                  result.result.error.message || String(result.result.error),
-                );
-              }
-            }
-          }
-        },
-      },
-    );
+    for (const request of selected) {
+      signal.throwIfAborted();
+      try {
+        const response = await executeHttp(request, {
+          variables,
+          timeoutMs: timeout,
+          signal,
+          scriptWorker: new URL("./sandbox/worker.mjs", import.meta.url),
+        });
+        variables = response.variables;
+        report.assertions.push(...response.assertions);
+        report.requests.push({
+          name: request.name,
+          code: response.status,
+          responseTime: response.durationMs,
+        });
+      } catch (error) {
+        signal.throwIfAborted();
+        report.errors.push(`${request.name}: ${error.message}`);
+      }
+    }
   } catch (error) {
     report.errors.push(error.message);
   } finally {
-    clearTimeout(timer);
     process.removeListener("SIGINT", stop);
     process.removeListener("SIGTERM", stop);
-  }
-  if (interrupted) {
-    report.errors.push("Run interrupted");
   }
   const failed = report.assertions.filter((a) => a.error && !a.skipped).length;
   report.summary = {

@@ -8,7 +8,6 @@ import { executionService } from "../../../platform/execution/service";
 import { relayExecutionEvent } from "../../../platform/execution/webview-relay";
 import { postRequestPanelResponse } from "../../../platform/webviews/request-panel-channel";
 import { prepareProtocolRequest } from "./prepare-protocol-request";
-import { recordRequestHistory } from "../request-history";
 import type { RequestDocument } from "../request-document";
 
 export async function handleGrpcCommand(
@@ -97,9 +96,6 @@ export async function handleGrpcCommand(
         adapter,
       );
       try {
-        if (message.action === "grpc_invoke") {
-          await recordRequestHistory(context, document.draft);
-        }
         await run
           .execute(
             executionService,

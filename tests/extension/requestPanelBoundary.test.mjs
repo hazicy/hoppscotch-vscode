@@ -242,6 +242,7 @@ test("the actual host receiver rejects invalid messages and correlates asynchron
   const { resolveRequestEditor } = await load(
     "apps/extension/src/features/requests/request-editor.ts",
     (id) => {
+      if (id === "./request-document") return { RequestDocument: class {} };
       if (id.endsWith("/execution/owners")) return owners;
       if (id.endsWith("/storage")) return { readStoredData: () => [] };
       if (id.endsWith("/request-panel-channel")) return boundary;

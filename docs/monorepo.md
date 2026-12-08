@@ -113,7 +113,6 @@ apps/extension/src/
       request-server.ts
       execution/
         http-runner.ts
-        merge-http-state.ts
         websocket-session.ts
         socketio-session.ts
         prepare-socket-options.ts
@@ -133,9 +132,6 @@ apps/extension/src/
   platform/
     storage/
       index.ts                # Public storage access
-      json-repository.ts      # Snapshots, persistence and recovery
-      storage-lock.ts         # Cross-process storage exclusion
-      collection-files.ts     # Collection change planning and journal validation
       project-config.ts
       events.ts
     locale/
@@ -192,8 +188,7 @@ apps/extension/dist/
   extension-*.js
   webviews/                 # eight panel entrypoints, chunks, fonts and assets
   runtime/
-    worker.js
-    postman.cjs
+    sandbox/                  # Pinned QuickJS runner and worker
     licenses/
   images/                   # native VS Code icons
   redoc.standalone.js

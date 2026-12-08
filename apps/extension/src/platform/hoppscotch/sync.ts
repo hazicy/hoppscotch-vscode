@@ -1,0 +1,196 @@
+import * as vscode from "vscode";
+import { DEFAULT_PROJECT } from "@onapi/domain/project/constants/project";
+import type {
+  Workspace,
+  WorkspaceGroup,
+} from "@onapi/domain/project/types/workspace";
+import { hoppscotchStores } from "./store";
+import { storageChanged } from "../storage/events";
+import {
+  getProjectConfig,
+  getProjectWorkspace,
+  saveProjectConfig,
+} from "../storage/project-config";
+import { getHoppscotchSession } from "./auth";
+import { HoppscotchGraphQLClient } from "./client";
+import {
+  mapEnvironmentScopeToHoppscotchVariablesJson,
+  mapHoppscotchEnvironmentsToScopes,
+} from "./mapper";
+
+export const HOPPSCOTCH_PERSONAL_PROJECT_ID = "hoppscotch-personal";
+export const HOPPSCOTCH_TEAM_GROUP_ID = "hoppscotch-workspaces";
+
+function getActiveHoppscotchWorkspace(context: vscode.ExtensionContext): {
+  isPersonal: boolean;
+  teamId?: string;
+} {
+  const userConfig: Record<string, any> =
+    context.globalState.get("userConfig") || {};
+  const projectId: string =
+    userConfig?.currentProject?.project_id || HOPPSCOTCH_PERSONAL_PROJECT_ID;
+  if (projectId === HOPPSCOTCH_PERSONAL_PROJECT_ID || projectId === "-1") {
+    return { isPersonal: true };
+  }
+  return { isPersonal: false, teamId: projectId };
+}
+
+export async function syncHoppscotchWorkspaces(
+  context: vscode.ExtensionContext,
+): Promise<boolean> {
+  const session = await getHoppscotchSession(context);
+  if (!session?.accessToken) {
+    return false;
+  }
+
+  const client = new HoppscotchGraphQLClient(context);
+  const [me, teams] = await Promise.all([client.getMe(), client.getMyTeams()]);
+
+  const personalWorkspace: Workspace = {
+    ...DEFAULT_PROJECT,
+    project_id: HOPPSCOTCH_PERSONAL_PROJECT_ID,
+    team_id: HOPPSCOTCH_TEAM_GROUP_ID,
+    name: "Personal",
+  };
+
+  const teamWorkspaces: Workspace[] = teams.map((team) => ({
+    ...DEFAULT_PROJECT,
+    project_id: team.id,
+    team_id: HOPPSCOTCH_TEAM_GROUP_ID,
+    name: `${team.name} (${team.myRole})`,
+  }));
+
+  const allProjects = [personalWorkspace, ...teamWorkspaces];
+  const group: WorkspaceGroup = {
+    team_id: HOPPSCOTCH_TEAM_GROUP_ID,
+    name: "Hoppscotch",
+    project: allProjects,
+  };
+
+  const prevUserConfig: Record<string, any> =
+    context.globalState.get("userConfig") || {};
+  const prevProjectId = prevUserConfig?.currentProject?.project_id;
+  const activeProject =
+    allProjects.find((p) => p.project_id === prevProjectId) ||
+    personalWorkspace;
+
+  await context.globalState.update("userConfig", {
+    ...prevUserConfig,
+    userInfo: me
+      ? {
+          uid: me.uid,
+          name: me.displayName || me.email || me.uid,
+          email: me.email || "",
+        }
+      : prevUserConfig.userInfo,
+    teamProjectList: [group],
+    currentTeam: group,
+    currentProject: activeProject,
+  });
+
+  await syncActiveHoppscotchWorkspace(context);
+  return true;
+}
+
+export async function syncActiveHoppscotchWorkspace(
+  context: vscode.ExtensionContext,
+  projectId?: string,
+): Promise<boolean> {
+  const session = await getHoppscotchSession(context);
+  if (!session?.accessToken) {
+    return false;
+  }
+
+  const workspace = getProjectWorkspace(context);
+  workspace.projectId = projectId ?? workspace.projectId;
+  const teamId =
+    workspace.projectId === HOPPSCOTCH_PERSONAL_PROJECT_ID ||
+    workspace.projectId === "-1"
+      ? undefined
+      : workspace.projectId;
+  const client = new HoppscotchGraphQLClient(context);
+
+  const store = hoppscotchStores.get(context);
+  if (!store) {
+    throw new Error("Hoppscotch store is unavailable");
+  }
+  const [loaded, envs] = await Promise.all([
+    store.refreshCollections(`apiList:${workspace.projectId}`),
+    teamId ? client.getTeamEnvironments(teamId) : client.getUserEnvironments(),
+  ]);
+  if (!loaded || !(await getHoppscotchSession(context))) {
+    return false;
+  }
+  const environments = mapHoppscotchEnvironmentsToScopes(envs);
+  const currentConfig = getProjectConfig(context, workspace);
+  const prevActiveEnvId = currentConfig.http?.activeEnvironment || "";
+  const activeEnvironment = environments.some((e) => e.id === prevActiveEnvId)
+    ? prevActiveEnvId
+    : environments[0]?.id || "";
+
+  await saveProjectConfig(context, workspace, {
+    ...currentConfig,
+    http: {
+      ...(currentConfig.http || {}),
+      environments,
+      activeEnvironment,
+    },
+  });
+
+  storageChanged.fire("apiList");
+  storageChanged.fire("userConfig");
+  return true;
+}
+
+export async function hoppscotchSyncEnvironments(
+  context: vscode.ExtensionContext,
+  prevEnvs: import("@onapi/domain").EnvironmentScope[],
+  nextEnvs: import("@onapi/domain").EnvironmentScope[],
+): Promise<import("@onapi/domain").EnvironmentScope[]> {
+  if (JSON.stringify(prevEnvs) === JSON.stringify(nextEnvs)) {
+    return nextEnvs;
+  }
+  if (!(await getHoppscotchSession(context))) {
+    throw new Error("Sign in to Hoppscotch to save environments");
+  }
+  const client = new HoppscotchGraphQLClient(context);
+  const { isPersonal, teamId } = getActiveHoppscotchWorkspace(context);
+
+  const prevById = new Map(prevEnvs.map((e) => [e.id, e]));
+  const nextById = new Map(nextEnvs.map((e) => [e.id, e]));
+
+  for (const prev of prevEnvs) {
+    if (!nextById.has(prev.id)) {
+      if (isPersonal) {
+        await client.deleteUserEnvironment(prev.id);
+      } else {
+        await client.deleteTeamEnvironment(prev.id);
+      }
+    }
+  }
+
+  const saved = [];
+  for (const next of nextEnvs) {
+    const varsJson = mapEnvironmentScopeToHoppscotchVariablesJson(next);
+    const existing = prevById.get(next.id);
+    if (!existing) {
+      const created = isPersonal
+        ? await client.createUserEnvironment(next.name, varsJson)
+        : await client.createTeamEnvironment(teamId!, next.name, varsJson);
+      saved.push({ ...next, id: created.id });
+      continue;
+    }
+    if (
+      existing.name !== next.name ||
+      mapEnvironmentScopeToHoppscotchVariablesJson(existing) !== varsJson
+    ) {
+      if (isPersonal) {
+        await client.updateUserEnvironment(next.id, next.name, varsJson);
+      } else {
+        await client.updateTeamEnvironment(next.id, next.name, varsJson);
+      }
+    }
+    saved.push(next);
+  }
+  return saved;
+}

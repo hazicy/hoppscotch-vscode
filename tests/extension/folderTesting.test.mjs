@@ -65,6 +65,8 @@ test("folder execution honors selection and settings and delivers request result
     "apps/extension/src/features/testing/folder-test-runner.ts",
     (id) => {
       if (id.endsWith("/request-storage")) return { getApiList: () => rows };
+      if (id.endsWith("/hoppscotch/mapper"))
+        return { mapEditorRequest: (record) => record.request };
       if (id === "./folder-test-data") return data;
       if (id.endsWith("/http-runner"))
         return {
@@ -72,8 +74,8 @@ test("folder execution honors selection and settings and delivers request result
             collection: { info: { name: "Project" } },
             environments: [{ id: "env", name: "Staging" }],
           }),
-          runCollection: async (collection, options, context, emit) => {
-            received = { collection, options };
+          runCollection: async (requests, options, context, emit) => {
+            received = { requests, options };
             const send = (event) => emit({ event: { native: event } });
             for (let iteration = 0; iteration < 2; iteration++) {
               const cursor = { iteration, position: 0 };
@@ -117,17 +119,14 @@ test("folder execution honors selection and settings and delivers request result
       webview: { postMessage: (message) => messages.push(message) },
     },
   );
-  const root = received.collection.item[0];
-  assert.equal(root.id, "folder");
   assert.deepEqual(
-    Array.from(root.item, (item) => item.id),
+    Array.from(received.requests, (item) => item.id),
     ["first"],
   );
   assert.equal(received.options.entrypoint.execute, "folder");
   assert.equal(received.options.iterationCount, 2);
   assert.equal(received.options.delay.item, 15);
   assert.equal(received.options.environment.id, "env");
-  assert.equal(received.options.sandbox, true);
   const native = messages
     .filter((message) => message.action === "folderTestEvent")
     .map((message) => message.data);

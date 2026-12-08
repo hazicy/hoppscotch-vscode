@@ -11,9 +11,9 @@ import * as vscode from "vscode";
 import {
   getStorageError,
   readStoredData,
-  writeStoredData,
-  updateStoredData,
+  trackStorageWrite,
 } from "../../platform/storage/index";
+import { hoppscotchStores } from "../../platform/hoppscotch/store";
 export const getApiList = (
   context: vscode.ExtensionContext,
 ): EditorRecord[] => {
@@ -23,7 +23,7 @@ export const getApiList = (
 export const setApiList = (
   items: EditorRecord[],
   context: vscode.ExtensionContext,
-) => writeStoredData(context, getApiListName(context), items);
+) => updateApiListForWorkspace(context, getApiListName(context), () => items);
 
 export const updateApiList = (
   context: vscode.ExtensionContext,
@@ -34,7 +34,14 @@ export const updateApiListForWorkspace = (
   context: vscode.ExtensionContext,
   workspace: string,
   change: (items: EditorRecord[]) => EditorRecord[],
-) => updateStoredData(context, workspace, change);
+) =>
+  trackStorageWrite(context, () => {
+    const store = hoppscotchStores.get(context);
+    if (!store) {
+      throw new Error("Hoppscotch store is unavailable");
+    }
+    return store.updateCollections(workspace, change);
+  });
 
 export const getApiListName = (context: vscode.ExtensionContext) => {
   try {
@@ -128,5 +135,9 @@ export async function writeEditorRequest(
         : `Failed to save requests: ${getStorageError(context) || "unknown storage error"}`,
     );
   }
-  return definition;
+  return (
+    readStoredData(context, workspace, []).find(
+      (item: EditorRecord) => item.id === definition.id,
+    ) ?? definition
+  );
 }

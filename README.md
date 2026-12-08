@@ -117,7 +117,7 @@ node apps/cli/dist/onapi.js run collection.json --env staging.json --reporter ju
 
 | Command             | Purpose                                              |
 | ------------------- | ---------------------------------------------------- |
-| `pnpm check`        | Run lint, workspace boundary checks, and unit tests. |
+| `pnpm check`        | Run lint, type checks, workspace boundary checks, and unit tests. |
 | `pnpm typecheck`    | Check types across all workspaces.                   |
 | `pnpm format:check` | Check formatting with Oxfmt.                         |
 | `pnpm test:ui`      | Run browser UI tests.                                |
