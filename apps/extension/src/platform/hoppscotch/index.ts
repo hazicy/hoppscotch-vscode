@@ -16,4 +16,8 @@ export {
   syncActiveHoppscotchWorkspace,
   syncHoppscotchWorkspaces,
 } from "./sync";
+export {
+  formatHoppscotchStatusBar,
+  registerHoppscotchStatusBar,
+} from "./status-bar";
 export * from "./types";

@@ -23,6 +23,7 @@ import {
   HoppscotchGraphQLClient,
   HoppscotchStore,
   loginWithHoppscotchDeviceFlow,
+  registerHoppscotchStatusBar,
   syncActiveHoppscotchWorkspace,
   syncHoppscotchWorkspaces,
 } from "./platform/hoppscotch";
@@ -35,6 +36,7 @@ export async function activate(context: vscode.ExtensionContext) {
   registerSidebarTree(context);
   registerEnvironmentTree(context);
   registerEditors(context);
+  registerHoppscotchStatusBar(context);
   try {
     await initializePlugin(context);
     void syncHoppscotchWorkspaces(context).catch((err) => {

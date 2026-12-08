@@ -53,6 +53,7 @@ for (const failAt of ["initialization"]) {
             clearHoppscotchSession: unused,
             syncHoppscotchWorkspaces: unused,
             syncActiveHoppscotchWorkspace: unused,
+            registerHoppscotchStatusBar: () => ({ dispose() {} }),
           };
         if (id.endsWith("/register"))
           return { registerSidebarTree: () => calls.push(["views"]) };
