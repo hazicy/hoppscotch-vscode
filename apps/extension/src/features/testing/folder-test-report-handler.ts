@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { getCurrentProjectConfig } from "../../platform/storage/project-config";
+import { getCurrentProjectConfig } from "../../storage/project-config";
 
 export const handelFolderTestReportDataMessage = (
   message: { action: string; data: any },

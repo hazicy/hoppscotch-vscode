@@ -5,7 +5,7 @@ const core = await load(
   { console },
 );
 export const owners = await load(
-  "apps/extension/src/platform/execution/owners.ts",
+  "apps/extension/src/runner/owners.ts",
   (id) => {
     if (id === "@onapi/runtime/execution") return core;
     throw new Error(id);

@@ -2,7 +2,7 @@ import i18next from "i18next";
 import type { EditorRecord } from "@onapi/shared/requests/record";
 import { discardRequestDocuments } from "../requests/request-editor";
 import * as vscode from "vscode";
-import { storageChanged } from "../../platform/storage/events";
+import { storageChanged } from "../../storage/events";
 import {
   deleteProjectReport,
   deleteTestingFoldersData,
@@ -19,7 +19,7 @@ import {
 import {
   getCurrentProjectConfig,
   setProjectConfig,
-} from "../../platform/storage/project-config";
+} from "../../storage/project-config";
 import { globalConfig } from "../../app/config";
 import {
   cloneDeep,
@@ -37,7 +37,7 @@ import {
 } from "../sharing/share-data";
 import { snowflakeId } from "@onapi/shared/utils/data-tools";
 
-import { getStorageError } from "../../platform/storage";
+import { getStorageError } from "../../storage";
 const saveFailure = (context: vscode.ExtensionContext) => {
   const reason = getStorageError(context);
   return reason

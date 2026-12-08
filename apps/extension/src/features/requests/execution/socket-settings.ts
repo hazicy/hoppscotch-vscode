@@ -1,4 +1,4 @@
-import { networkFromSettings } from "../../../platform/execution/network-settings";
+import { networkFromSettings } from "../../../runner/network-settings";
 import type { SysConfig } from "@onapi/shared/settings/types/settings";
 import type { WebSocketRuntimeOptions } from "@onapi/runtime/websocket/options";
 

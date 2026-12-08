@@ -1,8 +1,8 @@
 import { forEach, isArray, isPlainObject } from "lodash-es";
 import type { TestingReportList } from "@onapi/shared/contracts";
 import * as vscode from "vscode";
-import { readStoredData, updateStoredData } from "../../platform/storage/index";
-import { getProjectWorkspace } from "../../platform/storage/project-config";
+import { readStoredData, updateStoredData } from "../../storage/index";
+import { getProjectWorkspace } from "../../storage/project-config";
 
 export const getTestingFolderName = (
   folder_id: string,

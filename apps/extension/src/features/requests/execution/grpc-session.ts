@@ -1,11 +1,11 @@
 import { grpcEditorRecordSchema } from "@onapi/shared/requests/record";
 import { createRequestExecutionContext } from "./execution-context";
-import { executionScopeFor } from "../../../platform/execution/owners";
+import { executionScopeFor } from "../../../runner/owners";
 import * as vscode from "vscode";
 import { GrpcAdapter } from "@onapi/runtime/grpc/adapter";
 import type { RequestPanelCommand } from "@onapi/shared/contracts/request-panel";
-import { executionService } from "../../../platform/execution/service";
-import { relayExecutionEvent } from "../../../platform/execution/webview-relay";
+import { executionService } from "../../../runner/service";
+import { relayExecutionEvent } from "../../../runner/webview-relay";
 import { postRequestPanelResponse } from "../../../platform/webviews/request-panel-channel";
 import { prepareProtocolRequest } from "./prepare-protocol-request";
 import type { RequestDocument } from "../request-document";

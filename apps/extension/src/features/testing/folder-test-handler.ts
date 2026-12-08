@@ -1,7 +1,7 @@
 import type { EditorRecord } from "@onapi/shared/requests/record";
 import * as vscode from "vscode";
 import { stopWorker } from "../requests/execution/http-runner";
-import { getCurrentProjectConfig } from "../../platform/storage/project-config";
+import { getCurrentProjectConfig } from "../../storage/project-config";
 import { getFolderTestPageData } from "./folder-test-data";
 import { runFolderTest } from "./folder-test-runner";
 import { setTestingFolderData } from "./report-storage";

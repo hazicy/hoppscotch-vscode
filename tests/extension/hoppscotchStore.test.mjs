@@ -7,7 +7,7 @@ const workspace = "apiList:team";
 async function fixture({ writeCollections, readCollections }) {
   const notifications = [];
   const { HoppscotchStore } = await load(
-    "apps/extension/src/platform/hoppscotch/store.ts",
+    "apps/extension/src/hoppscotch/store.ts",
     (id) => {
       if (id === "../storage/index") return { repositories: new WeakMap() };
       if (id === "../storage/events") {

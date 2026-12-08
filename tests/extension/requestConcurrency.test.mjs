@@ -65,7 +65,7 @@ async function fixture() {
   const runner = await load(
     "apps/extension/src/features/requests/execution/http-runner.ts",
     (id) => {
-      if (id.endsWith("/execution/owners")) return owners;
+      if (id.endsWith("/runner/owners")) return owners;
       if (id === "vscode")
         return { workspace: { getConfiguration: () => ({ get: () => "" }) } };
       if (id.endsWith("/hoppscotch/mapper"))
@@ -73,7 +73,7 @@ async function fixture() {
       if (id.endsWith("/network-settings"))
         return { networkFromSettings: () => ({}) };
       if (id === "@onapi/runtime/http/adapter") return { HttpAdapter };
-      if (id === "../../../platform/execution/service")
+      if (id === "../../../runner/service")
         return { executionService: new ExecutionService() };
       if (
         /\/(?:project-config|request-storage|report-storage|collection-order|import-curl|prepare-options|html|host-utils|user-config)$/.test(

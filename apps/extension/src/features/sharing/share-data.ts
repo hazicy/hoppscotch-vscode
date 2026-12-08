@@ -9,8 +9,8 @@ import { DEFAULT_PROJECT } from "@onapi/shared/project/constants/project";
 import {
   getCurrentProjectConfig,
   getProjectWorkspace,
-} from "../../platform/storage/project-config";
-import { getActiveHoppscotchWorkspaceModel } from "../../platform/hoppscotch/sync";
+} from "../../storage/project-config";
+import { getActiveHoppscotchWorkspaceModel } from "../../hoppscotch/sync";
 
 const getProjectShareKey = (context: vscode.ExtensionContext) =>
   `${getProjectWorkspace(context).projectId}:share`;

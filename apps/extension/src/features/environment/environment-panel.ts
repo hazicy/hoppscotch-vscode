@@ -1,4 +1,4 @@
-import { getCurrentProjectConfig } from "../../platform/storage/project-config";
+import { getCurrentProjectConfig } from "../../storage/project-config";
 import { createFeaturePanel } from "../../platform/webviews/create-panel";
 import { globalConfig, PANEL_OPTIONS } from "../../app/config";
 import * as vscode from "vscode";

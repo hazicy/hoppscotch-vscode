@@ -37,7 +37,7 @@ for (const failAt of ["initialization"]) {
               onDidChangeConfiguration: () => ({ dispose() {} }),
             },
           };
-        if (id === "./platform/hoppscotch")
+        if (id === "./hoppscotch")
           return {
             HoppscotchStore: class {
               async flush() {
@@ -86,10 +86,10 @@ for (const failAt of ["initialization"]) {
           return { createShareListPanel: unused };
         if (id === "./features/sidebar/sidebar-handler")
           return { handleMessage: unused };
-        if (id === "./platform/storage/events")
+        if (id === "./storage/events")
           return { storageChanged: { fire: unused } };
         if (id === "./app/config") return { globalConfig: {} };
-        if (id === "./platform/storage/project-config")
+        if (id === "./storage/project-config")
           return { getCurrentProjectConfig: unused };
         if (id === "./features/requests/request-storage")
           return { getApiList: unused };

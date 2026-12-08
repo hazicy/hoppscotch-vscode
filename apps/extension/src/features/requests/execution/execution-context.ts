@@ -6,9 +6,9 @@ import {
   createVariableContext,
 } from "@onapi/shared/variables/context";
 import { resolveVariables } from "@onapi/shared/variables/resolve";
-import { getCurrentProjectConfig } from "../../../platform/storage/project-config";
+import { getCurrentProjectConfig } from "../../../storage/project-config";
 import { getApiList } from "../request-storage";
-import { networkFromSettings } from "../../../platform/execution/network-settings";
+import { networkFromSettings } from "../../../runner/network-settings";
 
 /** An immutable execution snapshot; no protocol commands or transport objects live here. */
 export function createRequestExecutionContext(

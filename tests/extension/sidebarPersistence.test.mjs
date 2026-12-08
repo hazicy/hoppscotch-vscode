@@ -160,7 +160,7 @@ test("setApiList propagates the actual storage result and selects the project ke
       async function dependencies(id) {
         if (id.endsWith("/project-config"))
           return loadTypeScript(
-            "apps/extension/src/platform/storage/project-config.ts",
+            "apps/extension/src/storage/project-config.ts",
             dependencies,
           );
         if (id.endsWith("/panel-actions"))

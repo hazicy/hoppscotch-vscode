@@ -4,14 +4,14 @@ import { postRequestPanelResponse } from "../../platform/webviews/request-panel-
 import type { RequestPanelCommand } from "@onapi/shared/contracts/request-panel";
 import { fetchGraphQLSchema } from "./graphql-schema";
 import { handlePanelAction } from "../../platform/webviews/panel-actions";
-import { relayExecutionEvent } from "../../platform/execution/webview-relay";
+import { relayExecutionEvent } from "../../runner/webview-relay";
 import * as vscode from "vscode";
 import { recordRequestHistory } from "./request-history";
 import { getApiList } from "./request-storage";
 import {
   getCurrentProjectConfig,
   setProjectConfig,
-} from "../../platform/storage/project-config";
+} from "../../storage/project-config";
 import {
   getCodeHarRequest,
   getResolvedCodeRequest,

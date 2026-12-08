@@ -203,7 +203,7 @@ test("native sidebar panels, test commands and workspace request history", async
     const result = await build({
       stdin: {
         contents:
-          "export { registerSidebarTree } from './apps/extension/src/features/sidebar/register'; export { recordRequestHistory, getRequestHistory } from './apps/extension/src/features/requests/request-history'; export { storageChanged } from './apps/extension/src/platform/storage/events'; export { requestChildren } from './apps/extension/src/features/sidebar/tree-data'; export { setRequestResult } from './apps/extension/src/features/requests/request-status';",
+          "export { registerSidebarTree } from './apps/extension/src/features/sidebar/register'; export { recordRequestHistory, getRequestHistory } from './apps/extension/src/features/requests/request-history'; export { storageChanged } from './apps/extension/src/storage/events'; export { requestChildren } from './apps/extension/src/features/sidebar/tree-data'; export { setRequestResult } from './apps/extension/src/features/requests/request-status';",
         resolveDir: path.resolve(__dirname, "../.."),
       },
       bundle: true,

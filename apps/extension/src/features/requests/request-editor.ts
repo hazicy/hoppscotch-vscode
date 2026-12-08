@@ -1,8 +1,8 @@
 import type { EditorRecord } from "@onapi/shared/requests/record";
-import { executionScopeFor } from "../../platform/execution/owners";
+import { executionScopeFor } from "../../runner/owners";
 import { RequestDocument } from "./request-document";
 
-import { readStoredData } from "../../platform/storage";
+import { readStoredData } from "../../storage";
 import { setRequestDraft } from "./request-status";
 import { openCustomEditor } from "../../platform/webviews/custom-editor";
 import { postRequestPanelResponse } from "../../platform/webviews/request-panel-channel";
@@ -14,7 +14,7 @@ import { globalConfig, PANEL_OPTIONS } from "../../app/config";
 import * as vscode from "vscode";
 import path from "path";
 import { getApiList } from "./request-storage";
-import { getCurrentProjectConfig } from "../../platform/storage/project-config";
+import { getCurrentProjectConfig } from "../../storage/project-config";
 import { showTabName } from "../../platform/host-utils";
 import { handleRequestPanelCommand } from "./request-panel-handler";
 

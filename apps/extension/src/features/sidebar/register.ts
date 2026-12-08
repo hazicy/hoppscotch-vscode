@@ -3,10 +3,10 @@ import {
   requestDecoration,
   requestStatusChanged,
 } from "../requests/request-status";
-import { getCurrentProjectConfig } from "../../platform/storage/project-config";
+import { getCurrentProjectConfig } from "../../storage/project-config";
 import { getApiListName } from "../requests/request-storage";
-import { storageChanged } from "../../platform/storage/events";
-import { syncActiveHoppscotchWorkspace } from "../../platform/hoppscotch";
+import { storageChanged } from "../../storage/events";
+import { syncActiveHoppscotchWorkspace } from "../../hoppscotch";
 import { SidebarTreeProvider } from "./tree-provider";
 import { RequestTreeDragController } from "./tree-drag";
 import { createSidebarCommandContext } from "./command-context";

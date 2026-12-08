@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import i18next from "i18next";
 import axios from "axios";
 import { IMPORT_TYPE_ENUM } from "@onapi/shared/settings/constants/settings";
-import { getCurrentProjectId } from "../../platform/storage/project-config";
+import { getCurrentProjectId } from "../../storage/project-config";
 import { parseImportSource } from "./import-data-handler";
 import { curlImport } from "../curl/import-curl";
 

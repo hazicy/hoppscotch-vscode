@@ -17,7 +17,7 @@ const { reduceSocketExecutionEvent } = await load(
   () => sessions,
 );
 const relay = await load(
-  "apps/extension/src/platform/execution/webview-relay.ts",
+  "apps/extension/src/runner/webview-relay.ts",
   () => ({ PROTOCOL_EXECUTION_EVENT: "protocolExecutionEvent" }),
 );
 
@@ -81,14 +81,14 @@ for (const [protocol, action, connect, prepare, adapterName] of [
     const host = await load(
       `apps/extension/src/features/requests/execution/${protocol}-session.ts`,
       (id) => {
-        if (id.endsWith("/execution/owners")) return owners;
+        if (id.endsWith("/runner/owners")) return owners;
         if (id.endsWith("/config"))
           return { globalConfig: { openedPanels: { request: panel } } };
         if (id === `@onapi/runtime/${protocol}/adapter`)
           return { [adapterName]: Adapter };
-        if (id.endsWith("/execution/service"))
+        if (id.endsWith("/runner/service"))
           return { executionService: new ExecutionService() };
-        if (id.endsWith("/execution/webview-relay")) return relay;
+        if (id.endsWith("/runner/webview-relay")) return relay;
         if (id === "./socket-settings") return { applySocketSettings() {} };
         if (id === "./prepare-socket-options")
           return { prepareSocketOptions() {} };

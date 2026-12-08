@@ -6,10 +6,10 @@ import {
   getProjectWorkspace,
   getProjectConfig,
   updateProjectConfig,
-} from "../../platform/storage/project-config";
-import { getStorageError } from "../../platform/storage";
-import { storageChanged } from "../../platform/storage/events";
-import { syncActiveHoppscotchWorkspace } from "../../platform/hoppscotch";
+} from "../../storage/project-config";
+import { getStorageError } from "../../storage";
+import { storageChanged } from "../../storage/events";
+import { syncActiveHoppscotchWorkspace } from "../../hoppscotch";
 import { createEnvironmentPanel } from "./environment-panel";
 import { createImportDataPanel } from "../import/import-data-panel";
 

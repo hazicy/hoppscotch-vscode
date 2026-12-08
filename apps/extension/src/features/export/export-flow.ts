@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import i18next from "i18next";
 import { getExportData } from "./export-data";
 import { saveTextFile } from "../../platform/host-utils";
-import { getCurrentProjectId } from "../../platform/storage/project-config";
+import { getCurrentProjectId } from "../../storage/project-config";
 
 export async function exportProject(
   options: { type?: string; version?: string } | undefined,

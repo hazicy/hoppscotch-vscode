@@ -4,7 +4,7 @@ import { STATUS_CODE } from "@onapi/shared/constants/common";
 import type { Settings } from "@onapi/shared/testing/types/common";
 import type { EventItem } from "@onapi/shared/testing/types/index";
 import { getApiList } from "../requests/request-storage";
-import { mapEditorRequest } from "../../platform/hoppscotch/mapper";
+import { mapEditorRequest } from "../../hoppscotch/mapper";
 import type { HttpRunPlan } from "@onapi/runtime/http/adapter";
 import {
   getHttpProjectConfig,

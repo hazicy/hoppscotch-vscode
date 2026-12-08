@@ -6,7 +6,7 @@ import { countFolderRequests } from "./tree-data";
 import { getApiListName } from "../requests/request-storage";
 import { getProtocolTreeIcon, getSidebarIcon } from "./protocol-icon";
 import { requestDecoration } from "../requests/request-status";
-import { getCurrentProjectConfig } from "../../platform/storage/project-config";
+import { getCurrentProjectConfig } from "../../storage/project-config";
 import { isHttpCollectionItem, requestUrl, requestMethod } from "@onapi/shared";
 
 const protocolLabels: Record<string, string> = {

@@ -8,7 +8,7 @@ const require = createRequire(
 );
 const model = await load("packages/shared/src/index.ts", nativeDependency);
 const { mapEditorRequest, mapHoppscotchExportedJsonToEditorRecords } =
-  await load("apps/extension/src/platform/hoppscotch/mapper.ts", (id) => {
+  await load("apps/extension/src/hoppscotch/mapper.ts", (id) => {
     if (id === "@onapi/shared") return model;
     if (id === "@hoppscotch/data") return require(id);
     return nativeDependency(id);

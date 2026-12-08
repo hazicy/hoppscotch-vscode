@@ -112,7 +112,7 @@ async function fixture() {
             },
           },
         };
-      if (id.endsWith("platform/storage"))
+      if (id.endsWith("storage"))
         return { getStorageError: () => error };
       if (id === "./environment-panel")
         return { createEnvironmentPanel: (data) => opened.push(data) };

@@ -18,7 +18,7 @@ const http = {
   activeEnvironment: "dev",
 };
 const network = await load(
-  "apps/extension/src/platform/execution/network-settings.ts",
+  "apps/extension/src/runner/network-settings.ts",
   nativeDependency,
   { URL },
 );

@@ -5,7 +5,7 @@ import loadTypeScript from "../helpers/loadTypeScript.mjs";
 async function fixture() {
   // The storage facade has no filesystem dependencies or fallback storage path.
   const api = await loadTypeScript(
-    "apps/extension/src/platform/storage/index.ts",
+    "apps/extension/src/storage/index.ts",
     (id) => {
       throw new Error(`Unexpected dependency: ${id}`);
     },

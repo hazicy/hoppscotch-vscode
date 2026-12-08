@@ -21,7 +21,7 @@ before(async () => {
       export { reduceHttpExecutionEvent } from './apps/webviews/src/features/requests/protocols/http/http-state.ts';
       export { consumeExecutionEvent } from './apps/webviews/src/features/requests/execution/consume-event.ts';
       export { reduceSocketExecutionEvent } from './apps/webviews/src/features/requests/protocols/shared/socket-state.ts';
-      export { relayExecutionEvent } from './apps/extension/src/platform/execution/webview-relay.ts';
+      export { relayExecutionEvent } from './apps/extension/src/runner/webview-relay.ts';
     `,
       resolveDir: process.cwd(),
       loader: "ts",

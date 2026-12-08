@@ -1,10 +1,10 @@
 import {
   executionScopeFor,
   disposeExecutionOwner,
-} from "../../../platform/execution/owners";
+} from "../../../runner/owners";
 import { HttpAdapter, type HttpRunPlan } from "@onapi/runtime/http/adapter";
 import type { ExecutionEnvelope } from "@onapi/shared/contracts";
-import { executionService } from "../../../platform/execution/service";
+import { executionService } from "../../../runner/service";
 import { randomUUID } from "node:crypto";
 import {
   createDefaultHttpConfig,
@@ -16,11 +16,11 @@ import {
   getCurrentProjectConfig,
   getProjectWorkspace,
   getProjectConfig,
-} from "../../../platform/storage/project-config";
+} from "../../../storage/project-config";
 import { getApiListName } from "../request-storage";
 import { setRequestResult } from "../request-status";
-import { mapEditorRequest } from "../../../platform/hoppscotch/mapper";
-import { networkFromSettings } from "../../../platform/execution/network-settings";
+import { mapEditorRequest } from "../../../hoppscotch/mapper";
+import { networkFromSettings } from "../../../runner/network-settings";
 import * as vscode from "vscode";
 
 export function stopWorker(owner: object, executionId?: string) {

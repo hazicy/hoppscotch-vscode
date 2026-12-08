@@ -1,6 +1,6 @@
 import type * as vscode from "vscode";
 import { find, isEqual, isObject, isUndefined } from "lodash-es";
-import { getCurrentProjectConfig } from "../../platform/storage/project-config";
+import { getCurrentProjectConfig } from "../../storage/project-config";
 
 export const getCurrentRequestServer = (
   context: vscode.ExtensionContext,

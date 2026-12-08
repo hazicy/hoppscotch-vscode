@@ -1,5 +1,5 @@
 import type { EditorRecord } from "@onapi/shared/requests/record";
-import { getStorageError } from "../../platform/storage";
+import { getStorageError } from "../../storage";
 import * as vscode from "vscode";
 import { isHttpCollectionItem, requestUrl, requestMethod } from "@onapi/shared";
 

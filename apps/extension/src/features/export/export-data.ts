@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import { createDefaultHttpConfig } from "@onapi/shared";
 import { getApiList } from "../requests/request-storage";
-import { getCurrentProjectConfig } from "../../platform/storage/project-config";
+import { getCurrentProjectConfig } from "../../storage/project-config";
 import { getUserConfig } from "../../app/user-config";
 import { EXPORT_TYPE_ENUM } from "@onapi/shared/settings/constants/settings";
 import { exportMethod } from "@onapi/api-converter/export";

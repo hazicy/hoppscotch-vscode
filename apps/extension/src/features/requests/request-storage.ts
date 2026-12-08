@@ -12,9 +12,9 @@ import {
   getStorageError,
   readStoredData,
   trackStorageWrite,
-} from "../../platform/storage/index";
-import { hoppscotchStores } from "../../platform/hoppscotch/store";
-import { getProjectWorkspace } from "../../platform/storage/project-config";
+} from "../../storage/index";
+import { hoppscotchStores } from "../../hoppscotch/store";
+import { getProjectWorkspace } from "../../storage/project-config";
 export const getApiList = (
   context: vscode.ExtensionContext,
 ): EditorRecord[] => {

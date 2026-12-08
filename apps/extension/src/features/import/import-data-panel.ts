@@ -4,7 +4,7 @@ import * as vscode from "vscode";
 import { getApiList } from "../requests/request-storage";
 import { handelImportDataMessage } from "./import-data-handler";
 import { collectImportSource, type ImportPreview } from "./import-source";
-import { getCurrentProjectId } from "../../platform/storage/project-config";
+import { getCurrentProjectId } from "../../storage/project-config";
 import i18next from "i18next";
 
 export const createImportDataPanel = (

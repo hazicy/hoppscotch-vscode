@@ -8,7 +8,7 @@ import {
 } from "./index";
 import type { ProjectConfigType } from "@onapi/shared/project/types/index";
 import { DEFAULT_PROJECT_CONFIG } from "@onapi/shared/project/constants/project";
-import { globalConfig } from "../../app/config";
+import { globalConfig } from "../app/config";
 
 export interface ProjectWorkspace {
   projectId: string;

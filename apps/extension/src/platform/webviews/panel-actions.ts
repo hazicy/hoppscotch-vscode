@@ -1,7 +1,7 @@
 import type { RequestPanelResponseInput } from "@onapi/shared/contracts/request-panel";
 import { postRequestPanelResponse } from "./request-panel-channel";
 import * as vscode from "vscode";
-import { getCurrentProjectConfig } from "../storage/project-config";
+import { getCurrentProjectConfig } from "../../storage/project-config";
 import { getApiList } from "../../features/requests/request-storage";
 import { getDocBaseUrl, getOpenApi } from "../../features/sharing/share-data";
 import { downloadFile } from "../host-utils";

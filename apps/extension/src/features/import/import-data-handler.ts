@@ -10,7 +10,7 @@ import {
   getCurrentProjectConfig,
   setProjectConfig,
   getCurrentProjectId,
-} from "../../platform/storage/project-config";
+} from "../../storage/project-config";
 import { curlImport } from "../curl/import-curl";
 import { importMethod } from "@onapi/api-converter/export";
 import { IMPORT_TYPE_ENUM } from "@onapi/shared/settings/constants/settings";

@@ -26,7 +26,7 @@ import {
   registerHoppscotchStatusBar,
   syncActiveHoppscotchWorkspace,
   syncHoppscotchWorkspaces,
-} from "./platform/hoppscotch";
+} from "./hoppscotch";
 let store: HoppscotchStore | undefined;
 
 export async function activate(context: vscode.ExtensionContext) {

@@ -3,12 +3,12 @@ import {
   getCurrentProjectConfig,
   getProjectWorkspace,
   saveProjectConfig,
-} from "../../platform/storage/project-config";
+} from "../../storage/project-config";
 import { globalConfig } from "../../app/config";
 import { forEach, isPlainObject } from "lodash-es";
 import { ENV_MANAGE_ENUM } from "@onapi/shared/environment";
 import { proxyFetch } from "../../platform/http-client";
-import { hoppscotchSyncEnvironments } from "../../platform/hoppscotch";
+import { hoppscotchSyncEnvironments } from "../../hoppscotch";
 
 export const handelEnvMessage = async (
   message: { action: string; data: any; requestId?: string },
