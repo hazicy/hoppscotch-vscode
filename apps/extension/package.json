@@ -56,7 +56,6 @@
     "express": "^5.3.0",
     "i18next": "^26.5.10",
     "lodash-es": "^4.18.1",
-    "postman-collection": "^5.3.1",
     "prettier": "^3.9.10"
   },
   "devDependencies": {
@@ -676,13 +675,6 @@
           "fontPath": "./dist/images/onapi-icons.woff",
           "fontCharacter": "\\E012"
         }
-      },
-      "onapi-mcp": {
-        "description": "OnAPI mcp icon",
-        "default": {
-          "fontPath": "./dist/images/onapi-icons.woff",
-          "fontCharacter": "\\E014"
-        }
       }
     },
     "colors": [
@@ -784,16 +776,6 @@
           "dark": "#DE83BD",
           "highContrast": "#DE83BD",
           "highContrastLight": "#BA3B91"
-        }
-      },
-      {
-        "id": "onapi.protocol.mcp",
-        "description": "OnAPI MCP icon color",
-        "defaults": {
-          "light": "#6B6B6B",
-          "dark": "#B0B0B0",
-          "highContrast": "#B0B0B0",
-          "highContrastLight": "#6B6B6B"
         }
       }
     ],

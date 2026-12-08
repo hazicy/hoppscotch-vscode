@@ -3,7 +3,7 @@
 </p>
 <p align="center">
   <strong>Your APIs, inside VS Code.</strong><br />
-  HTTP, GraphQL, real-time connections, gRPC and MCP — in one local workspace.
+  HTTP, GraphQL, real-time connections and gRPC — in one VS Code workspace backed by Hoppscotch.
 </p>
 <p align="center">
   <a href="#getting-started">Getting started</a> ·
@@ -31,9 +31,8 @@
 | WebSocket    | Persistent connections with a sent/received message timeline.                                                  |
 | Socket.IO    | Event subscriptions, messages, acknowledgements, and subscription changes.                                     |
 | gRPC         | Server reflection or `.proto` imports; unary, server streaming, client streaming, and bidirectional streaming. |
-| MCP          | Streamable HTTP, SSE, and stdio transports; tool calls, resources, and prompts.                                |
 
-SSE is supported as an HTTP response stream and an MCP transport. It uses those editors rather than a separate request type. See the [gRPC](#grpc-requests) and [MCP](#mcp-requests) guides below for setup and current limitations.
+SSE is supported as an HTTP response stream. See the [gRPC](#grpc-requests) guide below for setup and current limitations.
 
 ## Features
 
@@ -67,14 +66,6 @@ Responses include gRPC status codes, elapsed time, response metadata, and traile
 The editor follows Postman's gRPC request workflow. gRPC scripts, OAuth flows, and grpcurl import/export are not implemented. gRPC uses its HTTP/2 transport; application HTTP proxy settings are currently only shared by HTTP, socket, and MCP paths.
 
 See [execution architecture](docs/architecture/execution.md) for resource ownership, execution context, and service-definition caching.
-
-### MCP requests
-
-In the sidebar's **New** menu, select **MCP**. MCP requests can be named, organized in folders, saved, and reopened.
-
-For MCP, choose **Streamable HTTP**, **SSE**, or **stdio** under **Settings**. Enter the server URL or the local command and JSON argument array, then select **Connect**. Send `tools/list`, `resources/list`, or `prompts/list` to discover capabilities. Select a returned entry to prepare a tool call, resource read, or prompt retrieval; supply JSON arguments and send. The response panel displays the complete server result and tool input schemas. Use **Load more** when a server returns another page. Closing the editor closes its connections. Custom headers entered in **Headers** are saved with the request. Incomplete JSON inputs remain part of the native document draft, including save, undo, and revert. MCP requests resolve collection and environment variables at execution time, reuse the application proxy policy, and record requests in history.
-
-MCP authentication uses custom headers. OAuth flows and sampling handlers are not implemented.
 
 ### Share API documentation
 
@@ -122,7 +113,9 @@ See the [development guide](./scripts/README.md) for hot reload, localization, b
 | ---------------- | ------------------------------------------------------------------- |
 | `apps/extension` | VS Code extension host and native sidebar.                          |
 | `apps/webviews`  | Request editors and browser UI.                                     |
-| `packages`       | Shared contracts, API conversion, domain models, core, and runtime. |
+| `packages/shared`        | Shared domain models, Hoppscotch workspace types, RPC contracts, and pure utilities. |
+| `packages/runtime`       | Isolated protocol execution engine (HTTP, GraphQL, WebSocket, Socket.IO, gRPC).      |
+| `packages/api-converter` | External import/export format conversion (Postman, OpenAPI, cURL).                   |
 | `scripts`        | Development, builds, packaging, and validation.                     |
 
 See [workspace architecture](./docs/monorepo.md) for package boundaries and feature ownership.
