@@ -6,8 +6,8 @@ import {
   type ExecutionSession,
 } from "./session";
 import { useEffect, useRef, useState } from "react";
-import type { ExecutionEnvelope } from "@onapi/contracts";
-import type { RequestPanelCommandInput } from "@onapi/contracts/request-panel";
+import type { ExecutionEnvelope } from "@onapi/shared/contracts";
+import type { RequestPanelCommandInput } from "@onapi/shared/contracts/request-panel";
 import {
   readRequestPanelResponse,
   sendRequestPanelMessage,
@@ -17,7 +17,6 @@ type Command = Extract<
   RequestPanelCommandInput,
   {
     action:
-      | "ai_send"
       | "mcp_connect"
       | "mcp_request"
       | "grpc_discover"
@@ -81,14 +80,6 @@ export function useProtocolExecution(
       pending.session = session;
       if (type === "execution.error" && "error" in envelope.event) {
         setError(envelope.event.error.message);
-      }
-      if (
-        type === "connection.opened" &&
-        pending.command.action === "mcp_connect"
-      ) {
-        connection.current = pending;
-        active.current = undefined;
-        refresh((revision) => revision + 1);
       }
       if (session.status !== "running") {
         if (active.current === pending) {

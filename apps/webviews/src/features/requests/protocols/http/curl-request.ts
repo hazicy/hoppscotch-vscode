@@ -1,8 +1,8 @@
-import { httpRequestSchema } from "@onapi/domain/requests/record";
+import { httpRequestSchema } from "@onapi/shared/requests/record";
 import type { ConvertedCurlRequest } from "@/features/curl/types";
 
 export const applyCurlRequest = <
-  T extends { request: import("@onapi/domain").HttpRequest },
+  T extends { request: import("@onapi/shared").HttpRequest },
 >(
   record: T,
   converted: ConvertedCurlRequest,

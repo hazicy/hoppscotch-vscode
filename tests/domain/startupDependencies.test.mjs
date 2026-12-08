@@ -22,7 +22,7 @@ const original = {
   },
 };
 const plain = (value) => JSON.parse(JSON.stringify(value));
-const tools = await load("packages/domain/src/utils/data-tools.ts", () => ({}));
+const tools = await load("packages/shared/src/utils/data-tools.ts", () => ({}));
 
 test("lightweight query and JSON helpers preserve existing data semantics", () => {
   for (const value of [
@@ -129,7 +129,7 @@ test("lightweight IDs retain the existing seed, timestamp, radix and sequence la
     }
   }
   const actual = await load(
-    "packages/domain/src/utils/data-tools.ts",
+    "packages/shared/src/utils/data-tools.ts",
     () => ({}),
     {
       Date: FixedDate,

@@ -3,7 +3,7 @@ import { memo, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { AutoComplete, UploadProps, message } from "@/shared/ui/base";
-import { REQUEST_CONTENT_TYPE } from "@onapi/domain/requests/constants/index";
+import { REQUEST_CONTENT_TYPE } from "@onapi/shared/requests/constants/index";
 
 import { includes, isEqual } from "lodash-es";
 import clsx from "clsx";

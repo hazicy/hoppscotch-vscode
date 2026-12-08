@@ -14,7 +14,7 @@ import "../../shared/theme/globalStyle.css";
 import useProjectConfig from "@/features/project/store/useProjectConfig";
 import useSystemConfig from "@/features/settings/store/useSystemConfig";
 import useTesting from "@/features/testing/store/useTesting";
-import type { TestingReportList } from "@onapi/contracts";
+import type { TestingReportList } from "@onapi/shared/contracts";
 import { useTranslation } from "react-i18next";
 
 function FolderTestPanel() {

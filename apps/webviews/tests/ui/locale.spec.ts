@@ -31,7 +31,7 @@ test("request labels and body formats follow language changes", async ({
 test("MCP connection controls and settings use a single language", async ({
   page,
 }) => {
-  await page.goto("/?aiMcp=mcp&localeTest&language=zh-cn");
+  await page.goto("/?mcp&localeTest&language=zh-cn");
   await expect(
     page.getByRole("button", { name: "连接", exact: true }),
   ).toBeVisible();

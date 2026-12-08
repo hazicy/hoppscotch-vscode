@@ -12,7 +12,7 @@ import type {
   GrpcMethod,
   GrpcProtoFile,
   GrpcSchemaDescription,
-} from "@onapi/domain/requests/grpc";
+} from "@onapi/shared/requests/grpc";
 
 const options = (config: Pick<GrpcCallConfig, "includeDefaults">) => ({
   keepCase: true,

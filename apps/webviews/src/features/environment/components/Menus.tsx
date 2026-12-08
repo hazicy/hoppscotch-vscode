@@ -23,9 +23,9 @@ import {
   ENV_MANAGE_ENUM,
   MENU_ITEMS,
   MENU_ITEMS_KEY,
-} from "@onapi/domain/environment";
+} from "@onapi/shared/environment";
 
-import type { EnvironmentScope as EnvListItem } from "@onapi/domain";
+import type { EnvironmentScope as EnvListItem } from "@onapi/shared";
 
 interface Props {
   selectedKeys: string[];

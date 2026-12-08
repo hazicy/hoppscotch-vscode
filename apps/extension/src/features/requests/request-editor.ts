@@ -1,12 +1,13 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
-import { executionScopeFor } from "../../platform/execution/owners";
-import type { RequestDocument } from "./request-document";
+import type { EditorRecord } from "@onapi/shared/requests/record";
+import { executionScopeFor } from "../../runner/owners";
+import { RequestDocument } from "./request-document";
 
-import { readStoredData } from "../../platform/storage";
+import { readStoredData } from "../../storage";
 import { setRequestDraft } from "./request-status";
 import { openCustomEditor } from "../../platform/webviews/custom-editor";
 import { postRequestPanelResponse } from "../../platform/webviews/request-panel-channel";
 import { receiveRequestPanelCommand } from "../../platform/webviews/request-panel-channel";
+import { createRequestPanelRpcHandler } from "./request-panel-rpc";
 import { setupFeatureWebview } from "../../platform/webviews/create-panel";
 import { getApiListName } from "./request-storage";
 import { getProtocolIcon } from "../sidebar/protocol-icon";
@@ -14,7 +15,7 @@ import { globalConfig, PANEL_OPTIONS } from "../../app/config";
 import * as vscode from "vscode";
 import path from "path";
 import { getApiList } from "./request-storage";
-import { getCurrentProjectConfig } from "../../platform/storage/project-config";
+import { getCurrentProjectConfig } from "../../storage/project-config";
 import { showTabName } from "../../platform/host-utils";
 import { handleRequestPanelCommand } from "./request-panel-handler";
 
@@ -34,6 +35,30 @@ export const openRequestEditor = (
       openedPanels[data?.id].iconPath = protocolIcon;
     }
     openedPanels[data?.id].reveal(vscode.ViewColumn.One);
+    return;
+  }
+  if (
+    data.kind === "grpc" ||
+    data.kind === "websocket" ||
+    data.kind === "socketio"
+  ) {
+    const workspace = getApiListName(context);
+    const panel = vscode.window.createWebviewPanel(
+      PANEL_OPTIONS.OPEN.viewType,
+      showTabName(data.name || PANEL_OPTIONS.OPEN.title),
+      vscode.ViewColumn.One,
+      { retainContextWhenHidden: true, enableFindWidget: true },
+    );
+    const document = new RequestDocument(
+      vscode.Uri.from({ scheme: "onapi-session", path: `/${data.id}` }),
+      context,
+      workspace,
+      data,
+      undefined,
+      () => {},
+    );
+    panel.onDidDispose(() => document.dispose());
+    resolveRequestEditor(document, context, panel, openHandledAt);
     return;
   }
   return openCustomEditor(context, "onapi.request", data.id, {
@@ -88,7 +113,11 @@ export const resolveRequestEditor = (
   openedPanels[resourceKey] = panel;
 
   // Receive messages from Webview
+  const handleRpc = createRequestPanelRpcHandler(context, panel);
   panel.webview.onDidReceiveMessage(async (message: unknown) => {
+    if (await handleRpc(message)) {
+      return;
+    }
     await receiveRequestPanelCommand(
       message,
       (validated) =>

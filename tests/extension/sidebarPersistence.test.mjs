@@ -73,7 +73,7 @@ async function fixture(writeSucceeds = true) {
         return {
           updateOpenData: (_, data) => calls.push(["open", plain(data)]),
         };
-      if (id === "@onapi/domain/utils/data-tools")
+      if (id === "@onapi/shared/utils/data-tools")
         return { snowflakeId: () => "copy" };
       if (id === "vscode")
         return {
@@ -90,7 +90,7 @@ async function fixture(writeSucceeds = true) {
   );
   return { handleMessage, calls, rows: () => persisted };
 }
-test("saving a new folder persists before notifying every dependent view", async () => {
+test("saving a new folder persists before notifying the share view", async () => {
   const f = await fixture();
   assert.equal(
     await f.handleMessage(
@@ -103,10 +103,9 @@ test("saving a new folder persists before notifying every dependent view", async
   assert.equal(f.rows()[1].sort, 5);
   assert.deepEqual(
     f.calls.map(([name]) => name),
-    ["write", "share", "test"],
+    ["write", "share"],
   );
-  assert.equal(f.calls.at(-1)[1].action, "postmanCollectionChanged");
-  assert.equal(f.calls.at(-1)[1].data.info.name, "Collection");
+  assert.equal(f.calls.at(-1)[1].action, "setApiList");
 });
 test("renaming replaces the saved row and updates the open panel after the write", async () => {
   const f = await fixture();
@@ -161,27 +160,46 @@ test("setApiList propagates the actual storage result and selects the project ke
       async function dependencies(id) {
         if (id.endsWith("/project-config"))
           return loadTypeScript(
-            "apps/extension/src/platform/storage/project-config.ts",
+            "apps/extension/src/storage/project-config.ts",
             dependencies,
           );
         if (id.endsWith("/panel-actions"))
           return { handlePanelAction: () => false };
-        if (id === "lodash-es") return nativeDependency(id);
+        if (id.endsWith("/project-config"))
+        return {
+          getProjectWorkspace: (context) => ({
+            projectId:
+              context?.globalState?.get?.("userConfig")?.currentProject
+                ?.project_id || "-1",
+            userId:
+              context?.globalState?.get?.("userConfig")?.userInfo?.uid || -1,
+          }),
+        };
+      if (id === "lodash-es") return nativeDependency(id);
         if (id.endsWith("/config"))
           return {
             globalConfig: { openedPanels: {} },
             DEFAULT_TARGET_NAME: {},
           };
+        if (id.endsWith("/hoppscotch/store"))
+          return {
+            hoppscotchStores: {
+              get: (context) => ({
+                updateCollections(workspace, change) {
+                  writes.push([context, workspace, change([])]);
+                  return expected;
+                },
+              }),
+            },
+          };
         if (id === "./index" || /\/storage(?:\/index)?$/.test(id))
           return {
+            hasStoredData: () => false,
+            writeStoredData: unused,
             updateStoredData: unused,
-            hasStoredData: () => true,
             getStorageError: () => undefined,
             readStoredData: (_, key, fallback) => fallback || {},
-            writeStoredData: (...args) => {
-              writes.push(args);
-              return expected;
-            },
+            trackStorageWrite: async (_context, write) => write(),
           };
         return (
           requestPanelStubs[id] ?? (id === "vscode" ? {} : nativeDependency(id))
@@ -279,10 +297,21 @@ test("request storage returns unified records without reading a second collectio
   const { getApiList } = await loadTypeScript(
     "apps/extension/src/features/requests/request-storage.ts",
     (id) => {
+      if (id.endsWith("/project-config"))
+        return {
+          getProjectWorkspace: (context) => ({
+            projectId:
+              context?.globalState?.get?.("userConfig")?.currentProject
+                ?.project_id || "-1",
+            userId:
+              context?.globalState?.get?.("userConfig")?.userInfo?.uid || -1,
+          }),
+        };
       if (id === "lodash-es") return nativeDependency(id);
       if (/\/storage(?:\/index)?$/.test(id))
         return {
           writeStoredData: unused,
+          trackStorageWrite: unused,
           updateStoredData: unused,
           getStorageError: () => undefined,
           readStoredData: (_, key) => {

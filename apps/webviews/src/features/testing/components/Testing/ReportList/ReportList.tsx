@@ -11,8 +11,8 @@ import { ColumnsType } from "@/shared/components/BasicTable/types";
 import Button from "@/shared/ui/Button";
 import Empty from "@/shared/ui/Empty";
 import Tooltip from "@/shared/ui/Tooltip";
-import type { TestingReportList } from "@onapi/contracts";
-import { formatTimeToDateTimeLong } from "@onapi/domain/utils/time";
+import type { TestingReportList } from "@onapi/shared/contracts";
+import { formatTimeToDateTimeLong } from "@onapi/shared/utils/time";
 
 import Result from "./Result";
 

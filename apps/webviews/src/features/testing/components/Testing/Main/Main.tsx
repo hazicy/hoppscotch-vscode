@@ -1,4 +1,4 @@
-import type { TestingSendingData } from "@onapi/contracts";
+import type { TestingSendingData } from "@onapi/shared/contracts";
 import styles from "./Main.module.css";
 import { useMemo } from "react";
 
@@ -17,14 +17,14 @@ import { Button, AppIcon, Upload } from "@/shared/ui";
 import {
   EventItem,
   TestingDetailData,
-} from "@onapi/domain/testing/types/index";
+} from "@onapi/shared/testing/types/index";
 import { useMemoizedFn, useSafeState } from "ahooks";
-import { Settings } from "@onapi/domain/testing/types/common";
+import { Settings } from "@onapi/shared/testing/types/common";
 import { useTranslation } from "react-i18next";
-import { STATUS_CODE } from "@onapi/domain/constants/common";
+import { STATUS_CODE } from "@onapi/shared/constants/common";
 import EnvDropdown from "@/features/environment/components/EnvDropdown";
 import { produce } from "immer";
-import { ChangeFuncType } from "@onapi/domain/types/common";
+import { ChangeFuncType } from "@onapi/shared/types/common";
 import useTesting from "@/features/testing/store/useTesting";
 import { str2testData } from "@/shared/utils/common";
 import TestingResult from "./TestingResult";
@@ -246,24 +246,6 @@ const Main = ({
               >
                 <Flex className={styles.switchName} gap={8} align="center">
                   {t("test.steps_page.test_condition_modal.error")}
-                </Flex>
-              </Checkbox>
-              <Checkbox
-                disabled={sendingOrOver}
-                checked={testingConfig.enable_sandbox === STATUS_CODE.ENABLE}
-                onChange={(e) => {
-                  const val = e.target.checked;
-                  handleSettingChange(
-                    "enable_sandbox",
-                    val ? STATUS_CODE.ENABLE : STATUS_CODE.DISABLE,
-                  );
-                }}
-              >
-                <Flex className={styles.switchName} gap={8} align="center">
-                  {t("test.steps_page.test_condition_modal.sandbox")}
-                  <Tooltip title={t("common.test_variable_tips")}>
-                    <AppIcon icon="circle-help" className={styles.icon} />
-                  </Tooltip>
                 </Flex>
               </Checkbox>
             </Flex>

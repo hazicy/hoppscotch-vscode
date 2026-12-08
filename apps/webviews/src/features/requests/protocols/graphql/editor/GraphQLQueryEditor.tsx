@@ -50,8 +50,8 @@ import CodeEditor from "@/shared/components/CodeEditor/CodeEditor";
 import { Button, Empty, AppIcon } from "@/shared/ui";
 import useRequestWorkspaceStore from "@/features/requests/store/useRequestWorkspaceStore";
 
-import { FilterDataType } from "@onapi/domain/requests/types/graphql";
-import { AnyObject } from "@onapi/domain/types/common";
+import { FilterDataType } from "@onapi/shared/requests/types/graphql";
+import { AnyObject } from "@onapi/shared/types/common";
 import { parseGraphQLQuery } from "@/features/requests/protocols/graphql/schema/parse-query";
 import {
   createArguments,
@@ -74,7 +74,7 @@ const panelProps = {
 };
 
 interface Props {
-  data: import("@onapi/domain").HttpRequestBody & { mode: "graphql" };
+  data: import("@onapi/shared").HttpRequestBody & { mode: "graphql" };
   onChange: (value: Props["data"]) => void;
 }
 

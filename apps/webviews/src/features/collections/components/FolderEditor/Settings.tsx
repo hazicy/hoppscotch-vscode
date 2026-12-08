@@ -2,7 +2,7 @@ import styles from "./Settings.module.css";
 import { FC } from "react";
 
 import FolderBaseSettings from "@/features/collections/components/FolderSettings/BaseSettings/BaseSettings";
-import { FolderEditorProps } from "@onapi/domain/requests/record";
+import { FolderEditorProps } from "@onapi/shared/requests/record";
 
 const Settings: FC<FolderEditorProps> = ({ apisData, onApisDataChange }) => {
   return (

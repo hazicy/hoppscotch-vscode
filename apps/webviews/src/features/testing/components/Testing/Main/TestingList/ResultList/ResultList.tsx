@@ -1,7 +1,7 @@
-import type { ExecutionEvent } from "@onapi/contracts";
+import type { ExecutionEvent } from "@onapi/shared/contracts";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { requestUrl } from "@onapi/domain";
+import { requestUrl } from "@onapi/shared";
 import { Flex, Typography, Alert } from "@/shared/ui/base";
 import Empty from "@/shared/ui/Empty";
 import { Drawer } from "@/shared/ui/Drawer";

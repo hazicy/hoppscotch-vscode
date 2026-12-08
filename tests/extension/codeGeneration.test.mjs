@@ -1,15 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
 import load from "../helpers/loadTypeScript.mjs";
 
-const require = createRequire(
-  new URL("../../apps/extension/package.json", import.meta.url),
-);
-const sdk = require("postman-collection");
 const generator = await load(
   "apps/extension/src/features/requests/code-generation.ts",
-  (id) => require(id),
+  () => ({}),
 );
 const { generateRequestCode, getCodeLanguages, selectCodeLanguage } = generator;
 
@@ -21,7 +16,7 @@ test("language selection migrates cURL and Node and falls back for removed varia
 });
 
 test("cURL preserves encoding and repeated parameters and excludes disabled fields", async () => {
-  const request = new sdk.Request({
+  const request = {
     method: "POST",
     url: "https://example.com/a%2Fb?tag=one&tag=two&literal=%252F#fragment",
     header: [
@@ -29,18 +24,21 @@ test("cURL preserves encoding and repeated parameters and excludes disabled fiel
       { key: "X-Hidden", value: "secret", disabled: true },
     ],
     body: { mode: "raw", raw: '{"url":"%2F"}' },
-  });
+  };
   const code = await generateRequestCode(request, "curl", "cURL");
   assert.match(code, /a%2Fb\?tag=one&tag=two&literal=%252F/);
   assert.match(code, /X-Test: yes/);
   assert.match(code, /%2F/);
   assert.doesNotMatch(code, /fragment|X-Hidden/);
-  assert.equal(request.url.hash, "fragment");
+  assert.equal(
+    request.url,
+    "https://example.com/a%2Fb?tag=one&tag=two&literal=%252F#fragment",
+  );
 });
 
 test("multipart retains files and excludes disabled form fields", async () => {
   const code = await generateRequestCode(
-    new sdk.Request({
+    {
       method: "POST",
       url: "https://example.com/upload",
       body: {
@@ -51,7 +49,7 @@ test("multipart retains files and excludes disabled form fields", async () => {
           { key: "hidden", type: "text", value: "secret", disabled: true },
         ],
       },
-    }),
+    },
     "curl",
     "cURL",
   );
@@ -63,14 +61,14 @@ test("multipart retains files and excludes disabled form fields", async () => {
 for (const variables of ['{"id":"42"}', { id: "42" }]) {
   test(`GraphQL preserves variables supplied as ${typeof variables}`, async () => {
     const code = await generateRequestCode(
-      new sdk.Request({
+      {
         method: "POST",
         url: "https://example.com/graphql",
         body: {
           mode: "graphql",
           graphql: { query: "query { user { id } }", variables },
         },
-      }),
+      },
       "curl",
       "cURL",
     );
@@ -83,7 +81,7 @@ test("every advertised generator produces a snippet", async () => {
   for (const language of getCodeLanguages()) {
     for (const variant of language.variants) {
       const code = await generateRequestCode(
-        new sdk.Request("https://example.com"),
+        { method: "GET", url: "https://example.com" },
         language.key,
         variant.key,
       );
@@ -96,7 +94,7 @@ test("every advertised generator produces a snippet", async () => {
 test("unsupported generators reject instead of leaving a pending request", async () => {
   await assert.rejects(
     generateRequestCode(
-      new sdk.Request("https://example.com"),
+      { method: "GET", url: "https://example.com" },
       "unknown",
       "unknown",
     ),

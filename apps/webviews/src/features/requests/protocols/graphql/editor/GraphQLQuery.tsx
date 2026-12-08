@@ -1,6 +1,6 @@
-import type { HttpEditorRecord } from "@onapi/domain/requests/record";
+import type { HttpEditorRecord } from "@onapi/shared/requests/record";
 import { useMemoizedFn } from "ahooks";
-import { GraphQLChangeFuncType } from "@onapi/domain/requests/types/graphql";
+import { GraphQLChangeFuncType } from "@onapi/shared/requests/types/graphql";
 import GraphQLQueryContext from "./graphql-query-context";
 import GraphQLQueryEditor from "./GraphQLQueryEditor";
 
@@ -17,7 +17,7 @@ export default function GraphQLQuery({
   onChange,
 }: Props) {
   const update = useMemoizedFn(
-    (body: import("@onapi/domain").HttpRequestBody) =>
+    (body: import("@onapi/shared").HttpRequestBody) =>
       onChange("request", { ...requestData, body }),
   );
   return (

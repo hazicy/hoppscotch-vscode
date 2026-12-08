@@ -10,10 +10,10 @@ import { fakerLocalesEsbuild } from "../../scripts/build/faker-locales.mjs";
 await fs.mkdir("test-results", { recursive: true });
 const result = await build({
   stdin: {
-    contents: `export {default as fakerDefinitions} from './packages/domain/src/mock/faker-definitions.json';
-export * from './packages/domain/src/mock/expressions.ts';
-export {generateIdCard,generateBankCard} from './packages/domain/src/mock/cards.ts';
-export {default as MockSchema} from './packages/domain/src/mock/schema.ts';
+    contents: `export {default as fakerDefinitions} from './packages/shared/src/mock/faker-definitions.json';
+export * from './packages/shared/src/mock/expressions.ts';
+export {generateIdCard,generateBankCard} from './packages/shared/src/mock/cards.ts';
+export {default as MockSchema} from './packages/shared/src/mock/schema.ts';
 export {generateMockBody} from './apps/webviews/src/features/requests/editor/Request/Body/generate-mock-body';
 export {createVariableReplacer, prepareWebSocket} from './packages/runtime/src/websocket/options';`,
     resolveDir: process.cwd(),

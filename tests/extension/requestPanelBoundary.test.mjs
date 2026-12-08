@@ -107,7 +107,7 @@ test("failed sends end loading without accepting stale failures or losing previo
 });
 
 const contracts = await load(
-  "packages/contracts/src/request-panel/index.ts",
+  "packages/shared/src/contracts/request-panel/index.ts",
   nativeDependency,
 );
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -242,11 +242,14 @@ test("the actual host receiver rejects invalid messages and correlates asynchron
   const { resolveRequestEditor } = await load(
     "apps/extension/src/features/requests/request-editor.ts",
     (id) => {
-      if (id.endsWith("/execution/owners")) return owners;
+      if (id === "./request-document") return { RequestDocument: class {} };
+      if (id.endsWith("/runner/owners")) return owners;
       if (id.endsWith("/storage")) return { readStoredData: () => [] };
       if (id.endsWith("/request-panel-channel")) return boundary;
       if (id.endsWith("/create-panel")) return { setupFeatureWebview() {} };
       if (id.endsWith("/custom-editor")) return { openCustomEditor() {} };
+      if (id === "./request-panel-rpc")
+        return { createRequestPanelRpcHandler: () => async () => false };
       if (id === "./request-panel-handler")
         return {
           handleRequestPanelCommand: async (message) => {

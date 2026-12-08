@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-import { DirectionType } from "@onapi/domain/types/common";
+import { DirectionType } from "@onapi/shared/types/common";
 
 type Props = {
   direction: DirectionType | "";

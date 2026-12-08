@@ -5,7 +5,7 @@ import { Dropdown, MenuProps } from "@/shared/ui/base";
 
 import { isNumber } from "lodash-es";
 
-import type { TreeDataItem } from "@onapi/domain/requests/types/api";
+import type { TreeDataItem } from "@onapi/shared/requests/types/api";
 
 type Props = Partial<
   TreeDataItem & {

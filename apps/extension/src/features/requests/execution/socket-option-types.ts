@@ -1,7 +1,7 @@
 // Host-only parameter preparation for socket transports.
-import { AnyObject, CustomNumberBooleanType } from "@onapi/domain/types/common";
-import { ProjectConfigType } from "@onapi/domain/project/types/index";
-import { SysConfig } from "@onapi/domain/settings/types/settings";
+import { AnyObject, CustomNumberBooleanType } from "@onapi/shared/types/common";
+import { ProjectConfigType } from "@onapi/shared/project/types/index";
+import { SysConfig } from "@onapi/shared/settings/types/settings";
 
 export type PrepareSocketOptions = (params: {
   envId?: string;
@@ -18,7 +18,7 @@ export interface SocketHostOptions {
   globals?: Globals;
   project?: Project;
   cookies?: Cookies;
-  collection?: import("@onapi/domain/request-utils").SocketCollectionItem[];
+  collection?: import("@onapi/shared/request-utils").SocketCollectionItem[];
   system_configs?: SystemConfigs;
   [key: string]: any;
 }

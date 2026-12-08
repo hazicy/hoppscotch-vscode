@@ -1,10 +1,10 @@
 import * as vscode from "vscode";
-import { DEFAULT_PROJECT } from "@onapi/domain/project/constants/project";
-import { DEFAULT_TEAM } from "@onapi/domain/project/constants/team";
+import { DEFAULT_PROJECT } from "@onapi/shared/project/constants/project";
+import { DEFAULT_TEAM } from "@onapi/shared/project/constants/team";
 import type {
   Workspace,
   WorkspaceGroup,
-} from "@onapi/domain/project/types/workspace";
+} from "@onapi/shared/project/types/workspace";
 
 export const getUserConfig = (
   context: vscode.ExtensionContext,

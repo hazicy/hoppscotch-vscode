@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { useMemo } from "react";
 
 import { useMemoizedFn } from "ahooks";
-import { snowflakeId } from "@onapi/domain/utils/data-tools";
+import { snowflakeId } from "@onapi/shared/utils/data-tools";
 import { produce } from "immer";
 import {
   cloneDeep,
@@ -22,10 +22,10 @@ import context from "@/shared/components/RawEditor/requestEditorContext";
 import {
   MessageItem,
   SocketIoDetailsData,
-} from "@onapi/domain/requests/types/socketio";
+} from "@onapi/shared/requests/types/socketio";
 
 import MessageHeader from "./MessageHeader";
-import { DEFAULT_WEBSOCKET_MESSAGE } from "@onapi/domain/requests/constants/request";
+import { DEFAULT_WEBSOCKET_MESSAGE } from "@onapi/shared/requests/constants/request";
 import { MessagePresets } from "../../shared/SocketPanels";
 
 interface Props {

@@ -1,11 +1,11 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import { env, EventEmitter } from "vscode";
 
 import {
   isHttpCollectionItem,
   requestUrl,
   createDefaultHttpConfig,
-} from "@onapi/domain";
+} from "@onapi/shared";
 
 export const requestStatusChanged = new EventEmitter<{
   workspace: string;

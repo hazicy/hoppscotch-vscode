@@ -2,7 +2,7 @@ import { AuthField } from "../AuthField";
 import { useTranslation } from "react-i18next";
 
 import VarInput from "@/features/variables/components/VarInput/VarInput";
-import { AUTH_ENUM } from "@onapi/domain/requests/constants/auth";
+import { AUTH_ENUM } from "@onapi/shared/requests/constants/auth";
 
 const Basic = () => {
   const { t } = useTranslation();

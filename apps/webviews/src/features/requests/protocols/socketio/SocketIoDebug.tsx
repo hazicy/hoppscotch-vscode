@@ -13,14 +13,14 @@ import { SuspenseContent } from "@/shared/components";
 
 import ResizablePanels from "@/shared/components/ResizablePanels/ResizablePanels";
 import UrlGroup from "@/features/requests/editor/UrlGroup";
-import { APIS_TARGET_TYPE_ENUM } from "@onapi/domain/requests/constants/index";
+import { APIS_TARGET_TYPE_ENUM } from "@onapi/shared/requests/constants/index";
 import useProjectConfig from "@/features/project/store/useProjectConfig";
 import useSocketConnectionsStore from "@/features/requests/store/useSocketConnectionsStore";
 import {
   SocketIoComponentType,
   SocketIoDetailsData,
-} from "@onapi/domain/requests/types/socketio";
-import { AnyObject } from "@onapi/domain/types/common";
+} from "@onapi/shared/requests/types/socketio";
+import { AnyObject } from "@onapi/shared/types/common";
 import { genQueryByUrl } from "@/features/requests/editor/request-parameters";
 import { importDelay } from "@/shared/utils/common";
 

@@ -1,4 +1,4 @@
-import { APIS_TARGET_TYPE_ENUM } from "@onapi/domain/requests/constants/index";
+import { APIS_TARGET_TYPE_ENUM } from "@onapi/shared/requests/constants/index";
 
 export const DEFAULT_CALC_CHILDREN_COUNT_TYPES = [
   APIS_TARGET_TYPE_ENUM.FOLDER,

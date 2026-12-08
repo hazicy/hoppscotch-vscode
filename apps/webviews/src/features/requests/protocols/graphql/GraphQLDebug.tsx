@@ -1,4 +1,4 @@
-import type { HttpEditorProps } from "@onapi/domain/requests/record";
+import type { HttpEditorProps } from "@onapi/shared/requests/record";
 import styles from "./GraphQLDebug.module.css";
 import { FC, lazy, Suspense, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,7 +9,7 @@ import ResponseRealtimeContext from "@/features/requests/response/Response/compo
 import GraphQLResponseContext from "@/features/requests/protocols/graphql/graphql-response-context";
 import { DirectionContext } from "@/shared/contexts";
 
-import { DirectionType } from "@onapi/domain/types/common";
+import { DirectionType } from "@onapi/shared/types/common";
 import { importDelay } from "@/shared/utils/common";
 
 import UrlPanel from "./UrlPanel";

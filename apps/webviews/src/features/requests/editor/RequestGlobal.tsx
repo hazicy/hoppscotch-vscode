@@ -1,4 +1,4 @@
-import { httpEventSchema } from "@onapi/domain/requests/record";
+import { httpEventSchema } from "@onapi/shared/requests/record";
 import RequestTabs from "@/features/requests/components/RequestTabs";
 import { HttpParameterTable } from "@/shared/components/RequestTable/RequestTable";
 import RequestAuth from "./Request/Auth/Auth";
@@ -6,7 +6,7 @@ import RequestScripts from "./Request/RequestScripts";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import styles from "./RequestGlobal.module.css";
-import type { FolderEditorRecord } from "@onapi/domain/requests/record";
+import type { FolderEditorRecord } from "@onapi/shared/requests/record";
 
 type CollectionSettings = {
   auth?: FolderEditorRecord["auth"];

@@ -8,7 +8,7 @@ See [workspace architecture](../docs/monorepo.md) for dependency boundaries.
 | `pnpm install --frozen-lockfile` | Install all workspaces using the committed lockfile            |
 | `pnpm build`                     | Production builds, assembly and artifact checks                |
 | `pnpm compile`                   | Development bundles with source maps and assembly              |
-| `pnpm dev`                       | Initial build, Webview HMR, host/runtime watches and assembly  |
+| `pnpm dev`                       | Initial build, Webview HMR, host watches and assembly  |
 | `pnpm package`                   | Build and package a VSIX in `artifacts/`                       |
 | `pnpm lint`                      | Check application and package source with Oxlint               |
 | `pnpm check:boundaries`          | Verify declared dependencies and package boundaries            |
@@ -17,7 +17,7 @@ See [workspace architecture](../docs/monorepo.md) for dependency boundaries.
 | `pnpm test:editor`               | CodeMirror, response formatting and large-body regressions     |
 | `pnpm test:websocket`            | Local WebSocket protocol regressions                           |
 | `pnpm test:socketio`             | Local Socket.IO protocol regressions                           |
-| `pnpm typecheck`                 | All workspace type checks, including existing frontend errors  |
+| `pnpm typecheck`                 | All workspace type checks, across the workspace  |
 | `pnpm typecheck:e2e`             | TypeScript checks for browser tests, fixtures and Page Objects |
 
 Run `pnpm exec playwright install chromium` before browser tests. Build production
@@ -43,7 +43,7 @@ remain under `dist/images`.
 F5 launches `apps/extension` after the finite `dev:debug` task starts or reuses
 this workspace's hot reload server on port 8080. The startup task returns only
 when readiness is confirmed, without relying on terminal output matching.
-The development supervisor keeps Vite, extension, runtime, and assembly watchers
+The development supervisor keeps Vite, extension, and assembly watchers
 running in the background. Startup logs are shown in the task terminal and saved
 under `artifacts/debug-startup-*.log`. Run the `dev:stop` task to stop a supervisor
 started by F5. `pnpm dev` runs the same supervisor directly in a terminal.
@@ -69,7 +69,7 @@ and Prettier formatters remain lazy-loaded.
 
 The README uses an actual VS Code screenshot at `docs/assets/onapi-vscode.png`
 and a protocol overview at `docs/assets/onapi-protocols.png`. The overview uses
-the repository's protocol icons in a minimal seven-card layout, without footer
+the repository's protocol icons in a minimal six-protocol layout, without footer
 annotations or corner fine print. Its layout and short labels are kept in
 `scripts/generate-protocol-overview.mjs`:
 
@@ -79,7 +79,7 @@ node scripts/generate-protocol-overview.mjs
 
 To refresh the plugin screenshot, build the extension and launch an isolated
 development window using the command below. Populate that temporary profile with
-sample requests, open OnAPI, and send a request to a demo API. Keep all seven
+sample requests, open OnAPI, and send a request to a demo API. Keep all six
 request types visible in the sidebar and resize the response pane so the result
 is readable. Then capture the workbench and native sidebar directly:
 

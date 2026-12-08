@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
-import type { GrpcConfig, GrpcProtoFile } from "@onapi/domain/requests/grpc";
+import type { GrpcConfig, GrpcProtoFile } from "@onapi/shared/requests/grpc";
 import CodeEditor from "@/shared/components/CodeEditor/CodeEditor";
 import type { GrpcConfigChange, GrpcController } from "./useGrpc";
 import styles from "./GrpcDebug.module.css";

@@ -1,13 +1,20 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import { forEach } from "lodash-es";
 
-import { ShareInfoData } from "@onapi/domain/sharing/types/share";
+import { ShareInfoData } from "@onapi/shared/sharing/types/share";
 import { exportMethod } from "@onapi/api-converter/export";
 import { isPlainObject } from "lodash-es";
 import * as vscode from "vscode";
-import { DEFAULT_PROJECT } from "@onapi/domain/project/constants/project";
-import { getCurrentProjectConfig } from "../../platform/storage/project-config";
-import { EnvList } from "@onapi/domain/environment/types/index";
+import { DEFAULT_PROJECT } from "@onapi/shared/project/constants/project";
+import {
+  getCurrentProjectConfig,
+  getProjectWorkspace,
+} from "../../storage/project-config";
+import { getActiveHoppscotchWorkspaceModel } from "../../hoppscotch/sync";
+
+const getProjectShareKey = (context: vscode.ExtensionContext) =>
+  `${getProjectWorkspace(context).projectId}:share`;
+import { EnvList } from "@onapi/shared/environment/types/index";
 import { globalConfig } from "../../app/config";
 
 export const createShare = async (
@@ -15,14 +22,7 @@ export const createShare = async (
   context: vscode.ExtensionContext,
 ) => {
   try {
-    let user_config: any = context.globalState.get("userConfig") || {};
-    let projectShareName = `-1:share`;
-    if (
-      user_config?.currentProject &&
-      user_config?.currentProject?.project_id !== "-1"
-    ) {
-      projectShareName = `${user_config.currentProject.project_id}:share`;
-    }
+    const projectShareName = getProjectShareKey(context);
     let projectShareData: any = context.globalState.get(projectShareName) || {};
     if (isPlainObject(projectShareData)) {
       projectShareData[shareInfoData.id] = shareInfoData;
@@ -39,14 +39,7 @@ export const deleteShare = (
   context: vscode.ExtensionContext,
 ) => {
   try {
-    let user_config: any = context.globalState.get("userConfig") || {};
-    let projectShareName = `-1:share`;
-    if (
-      user_config?.currentProject &&
-      user_config?.currentProject?.project_id !== "-1"
-    ) {
-      projectShareName = `${user_config.currentProject.project_id}:share`;
-    }
+    const projectShareName = getProjectShareKey(context);
     let projectShareData: any = context.globalState.get(projectShareName) || {};
     if (isPlainObject(projectShareData)) {
       delete projectShareData[shareInfoData.id];
@@ -63,14 +56,7 @@ export const batchDeleteShare = (
   context: vscode.ExtensionContext,
 ) => {
   try {
-    let user_config: any = context.globalState.get("userConfig") || {};
-    let projectShareName = `-1:share`;
-    if (
-      user_config?.currentProject &&
-      user_config?.currentProject?.project_id !== "-1"
-    ) {
-      projectShareName = `${user_config.currentProject.project_id}:share`;
-    }
+    const projectShareName = getProjectShareKey(context);
     let projectShareData: any = context.globalState.get(projectShareName) || {};
     if (isPlainObject(projectShareData)) {
       deleteIds.forEach((id) => {
@@ -86,14 +72,7 @@ export const batchDeleteShare = (
 
 export const getProjectShareData = (context: vscode.ExtensionContext) => {
   try {
-    let user_config: any = context.globalState.get("userConfig") || {};
-    let projectShareName = `-1:share`;
-    if (
-      user_config?.currentProject &&
-      user_config?.currentProject?.project_id !== "-1"
-    ) {
-      projectShareName = `${user_config.currentProject.project_id}:share`;
-    }
+    const projectShareName = getProjectShareKey(context);
     let projectShareData: { [x: string]: ShareInfoData } =
       context.globalState.get(projectShareName) || {};
 
@@ -108,14 +87,7 @@ export const setProjectShareData = (
   context: vscode.ExtensionContext,
 ) => {
   try {
-    let user_config: any = context.globalState.get("userConfig") || {};
-    let projectShareName = `-1:share`;
-    if (
-      user_config?.currentProject &&
-      user_config?.currentProject?.project_id !== "-1"
-    ) {
-      projectShareName = `${user_config.currentProject.project_id}:share`;
-    }
+    const projectShareName = getProjectShareKey(context);
 
     context.globalState.update(projectShareName, projectShareData);
     return true;
@@ -128,17 +100,13 @@ export const getExportData = (
   rest: any = {},
   context: vscode.ExtensionContext,
 ) => {
-  let user_config: any = context.globalState.get("userConfig") || {};
+  const activeWorkspace = getActiveHoppscotchWorkspaceModel(context);
   let project_config: any = getCurrentProjectConfig(context);
-  let project = {};
-  if (
-    user_config?.currentProject &&
-    user_config?.currentProject?.project_id !== "-1"
-  ) {
-    project = user_config.currentProject;
-  } else {
-    project = DEFAULT_PROJECT;
-  }
+  const project = {
+    ...DEFAULT_PROJECT,
+    project_id: activeWorkspace.id,
+    name: activeWorkspace.name,
+  };
   const envList: EnvList = project_config.envList;
 
   const envs = envList

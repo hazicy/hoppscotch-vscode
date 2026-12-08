@@ -12,8 +12,8 @@ import {
   AUTH_ENUM,
   AUTH_INHERIT_OPTIONS,
   AUTH_OPTIONS,
-} from "@onapi/domain/requests/constants/auth";
-import type { HttpRequest } from "@onapi/domain";
+} from "@onapi/shared/requests/constants/auth";
+import type { HttpRequest } from "@onapi/shared";
 
 import { Basic, Bearer, Digest, Jwt, Kv, OAuth1, OAuth2 } from "./components";
 

@@ -10,7 +10,7 @@ import {
   MockInfo,
   MockItem,
   FunctionItem,
-} from "@onapi/domain/project/types/index";
+} from "@onapi/shared/project/types/index";
 
 type State = {
   markList: MarkItem[]; // interface status list

@@ -4,8 +4,7 @@
   "type": "module",
   "devDependencies": {
     "@onapi/api-converter": "workspace:*",
-    "@onapi/contracts": "workspace:*",
-    "@onapi/domain": "workspace:*",
+    "@onapi/shared": "workspace:*",
     "@onapi/runtime": "workspace:*",
     "@onapi/webviews": "workspace:*",
     "@playwright/test": "^1.64.1",

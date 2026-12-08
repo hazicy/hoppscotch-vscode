@@ -11,11 +11,11 @@ import { cloneDeep, find, findIndex, isEqual, map } from "lodash-es";
 import RequestTabs from "@/features/requests/components/RequestTabs";
 import RawEditor from "@/shared/components/RawEditor/RawEditor";
 import { Input, Modal } from "@/shared/ui";
-import { DEFAULT_SOCKETIO_MESSAGE } from "@onapi/domain/requests/constants/default";
+import { DEFAULT_SOCKETIO_MESSAGE } from "@onapi/shared/requests/constants/default";
 import {
   MessageItem,
   SocketIoDetailsData,
-} from "@onapi/domain/requests/types/socketio";
+} from "@onapi/shared/requests/types/socketio";
 import useEditFormat from "@/shared/hooks/useEditFormat";
 
 interface Props {

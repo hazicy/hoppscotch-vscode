@@ -1,0 +1,174 @@
+import { EnvList, ServerItem } from "@onapi/shared/environment/types/index";
+import { DomainInfoProps } from "@onapi/shared/project/types/cookie";
+
+type MockFieldType = "string" | "number" | "boolean" | "integer";
+
+export type MarkItem = {
+  mark_id?: string;
+  project_id: string;
+  name: string;
+  color: string;
+  is_sys_default?: 1 | -1; // Whether system default (cannot be deleted)
+  is_default_mark?: 1 | -1; // Whether set as default (only one per project)
+} & {
+  no_save?: boolean;
+  editing?: boolean;
+};
+
+export type CustomAttributeItem = {
+  attribute_id: string;
+  project_id: string;
+  field_name: string;
+  field_type: number;
+  enable: 1 | -1;
+  tooltip: string;
+  sort: number;
+  extra: {
+    key: string;
+    label: string;
+    value: string;
+  }[];
+  open_api_field: string;
+};
+
+export type DescriptionItem = {
+  id: string;
+  project_id: string;
+  key: string;
+  description: string;
+  no_save?: number;
+};
+
+export type MockInfo = {
+  project_id: string;
+  mock_engine: number;
+  mock_method: number;
+  mock_code_method: number;
+  mock_rule_switch?: 1 | -1;
+};
+
+export type MockItem = {
+  mock_custom_rule_id?: string;
+  field_type: MockFieldType | "";
+  match_type: "wildcard" | "exact";
+  match_rule: string;
+  match_case: 1 | -1;
+  mock_type: number;
+  mock_rule_content: string;
+  intro: string;
+};
+
+export type AutoImportItem = {
+  data_source_name: string;
+  is_open: 1 | -1;
+  import_type: number; // 1=Minutes 2=Hours
+  import_interval: number; // -1=manual, 3=3hrs, 12=12hrs, 24=24hrs, 0=custom
+  import_time: number; // Custom time
+  data_source_format: 0; // Data source type: 0:openApi......
+  data_source_url: string; // Data source URL
+  folder_id: string;
+  is_base_path: 1 | -1; // Whether to add basePath to API path: 1=yes, -1=no
+  is_host_path: 1 | -1; // Whether to add host to API path: 1=yes, -1=no
+  sort: 0;
+  api_cover_modal: string;
+  model_cover_modal: string;
+  env_cover_modal: string;
+};
+
+export type ConnectToDatabaseDBConfig = {
+  host: string;
+  port: number;
+  user: string;
+  password: string;
+  database: string;
+  auth_source: string;
+};
+export type ConnectToDatabaseSSHConfig = {
+  enable: 1 | -1;
+  host: string;
+  port: number;
+  auth_type: 1 | 2 | 3;
+  username: string;
+  password: string;
+  private_key: string;
+  passphrase: string;
+};
+export type ConnectToDatabaseConfig = {
+  db_config: ConnectToDatabaseDBConfig;
+  ssh: ConnectToDatabaseSSHConfig;
+  use_default?: 1 | -1;
+};
+export type ConnectToDatabaseItem = {
+  project_id?: string;
+  db_id?: string;
+  name: string;
+  type: string;
+  intro: string;
+  sort: number;
+  config: {
+    default: ConnectToDatabaseConfig;
+    [k: string]: ConnectToDatabaseConfig;
+  };
+};
+
+export type GlobalParamsHeaderItem = {
+  schema?: any;
+  param_id: string;
+  description: string;
+  field_type: string;
+  is_checked: number;
+  key: string;
+  value: string;
+  not_null: number;
+  type?: string;
+};
+
+export type GlobalParamsTypeItem = GlobalParamsHeaderItem & {
+  type: string;
+};
+
+export type GlobalParamsCookieItem = GlobalParamsHeaderItem & {
+  sort: number;
+};
+
+export type GlobalParamsScriptItem = {
+  pre_script_switch: number;
+  pre_script: string;
+  post_script_switch: number;
+  post_script: string;
+};
+
+/** Shared parameters used only by socket transports. HTTP uses Collection inheritance. */
+export type SocketGlobalParams = {
+  header: { parameter: GlobalParamsHeaderItem[] };
+  query: { parameter: GlobalParamsTypeItem[] };
+  cookie: { parameter: GlobalParamsCookieItem[] };
+};
+
+export type ProjectConfigType = {
+  http?: import("@onapi/shared").HttpProjectConfig;
+  globalVars?: any;
+  globalParams?: Partial<SocketGlobalParams>;
+  envList: EnvList;
+  envOpen?: boolean;
+  envSettingKeys?: string;
+  establish?: boolean;
+  envDetailKeys?: string;
+  tags?: string[];
+  cookie?: DomainInfoProps;
+  serverList: ServerItem[];
+};
+
+export type FunctionItem = {
+  func_id?: string;
+  project_id: string;
+  func_name: string;
+  func_desc?: string;
+  func_type?: string;
+  func_body?: string;
+  sort?: number;
+  created_id: string;
+  updated_id: string;
+  created_at?: string;
+  updated_at?: string;
+};

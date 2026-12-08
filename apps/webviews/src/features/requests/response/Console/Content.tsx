@@ -4,7 +4,7 @@ import ReactJson from "@microlink/react-json-view";
 
 import { Flex } from "@/shared/ui/base";
 
-import { isJson } from "@onapi/domain/utils/data-tools";
+import { isJson } from "@onapi/shared/utils/data-tools";
 import {
   includes,
   isArray,
@@ -20,7 +20,7 @@ import type { ConsoleEntry } from "./types";
 
 import { ConsoleContentProps } from "./types";
 
-import { formatTime, TIME_FORMAT } from "@onapi/domain/utils/time";
+import { formatTime, TIME_FORMAT } from "@onapi/shared/utils/time";
 
 const CONSOLE_LEVEL_ICON_MAP: Partial<{ [x in keyof Console]: string }> = {
   error: "circle-alert",

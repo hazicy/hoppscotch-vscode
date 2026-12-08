@@ -1,10 +1,31 @@
-import { Worker } from "node:worker_threads";
-import type { ExecutionContext, ProtocolAdapter } from "@onapi/core";
-import type {
-  ExecutionEvent,
-  ProtocolEventType,
-  WorkerRunCommand,
-} from "@onapi/contracts";
+import { STATUS_CODES } from "node:http";
+import { setTimeout as delay } from "node:timers/promises";
+import type { ExecutionContext, ProtocolAdapter } from "../execution";
+import type { ExecutionEvent, ProtocolEventType } from "@onapi/shared/contracts";
+import { executeHttp, type HttpRequest } from "./execute";
+import type { HttpExecutionOptions, HttpResponse } from "./transport";
+
+export interface HttpRunPlan {
+  requests: Array<{ id: string; request: HttpRequest }>;
+  variables?: Record<string, string>;
+  iterations?: number;
+  iterationVariables?: Array<Record<string, string>>;
+  delayMs?: number;
+  timeoutMs?: number;
+  rejectUnauthorized?: boolean;
+  network?: HttpExecutionOptions["network"];
+}
+
+function responseMetadata(response: Omit<HttpResponse, "body">) {
+  return {
+    code: response.status,
+    status: STATUS_CODES[response.status],
+    header: Object.entries(response.headers).flatMap(([key, values]) =>
+      [values].flat().map((value) => ({ key, value })),
+    ),
+    responseTime: response.durationMs,
+  };
+}
 
 const eventTypes: Partial<Record<ExecutionEvent["type"], ProtocolEventType>> = {
   request: "response.received",
@@ -13,90 +34,106 @@ const eventTypes: Partial<Record<ExecutionEvent["type"], ProtocolEventType>> = {
   exception: "execution.error",
 };
 
-/** Runs native Postman collections without depending on VS Code or its storage. */
 export class HttpAdapter implements ProtocolAdapter<
-  WorkerRunCommand,
+  HttpRunPlan,
   ExecutionEvent
 > {
   readonly protocol = "http" as const;
-  private worker?: Worker;
-  constructor(private readonly workerUrl: URL) {}
+  private readonly controller = new AbortController();
+
+  constructor(private readonly scriptWorker: URL) {}
 
   cancel() {
-    void this.worker?.terminate();
+    this.controller.abort(new Error("Run cancelled"));
   }
 
   async execute(
-    request: WorkerRunCommand,
+    plan: HttpRunPlan,
     context: ExecutionContext,
   ): Promise<ExecutionEvent> {
-    let finished = false;
-    const publish = (event: ExecutionEvent) =>
+    const signal = this.controller.signal;
+    const publish = (event: ExecutionEvent) => {
       context.publish({
         protocol: this.protocol,
         type: event.error
           ? "execution.error"
-          : eventTypes[event.type] || "runtime.event",
+          : (eventTypes[event.type] ?? "runtime.event"),
         native: event,
       });
+      return event;
+    };
+
+    publish({ type: "start" });
+    let variables = plan.variables ?? {};
+    let index = 0;
+    let lastError: ExecutionEvent["error"] = null;
     try {
-      return await new Promise<ExecutionEvent>((resolve, reject) => {
-        const worker = (this.worker = new Worker(this.workerUrl));
-        worker.on("message", (event: ExecutionEvent) => {
-          if (finished) {
-            return;
+      signal.throwIfAborted();
+      for (let iteration = 0; iteration < (plan.iterations ?? 1); iteration++) {
+        const iterationVariables = plan.iterationVariables?.[iteration];
+        for (const { id, request } of plan.requests) {
+          signal.throwIfAborted();
+          if (index && plan.delayMs) {
+            await delay(plan.delayMs, undefined, { signal });
           }
-          if (event.type === "done") {
-            finished = true;
-          }
-          publish(event);
-          if (event.type === "done") {
-            resolve(event);
-          }
-        });
-        worker.on("error", (error) => {
-          if (finished) {
-            return;
-          }
-          finished = true;
-          publish({
-            type: "done",
-            error: {
+          const item = { id, name: request.name };
+          const cursor = { iteration, position: index++ };
+          publish({ type: "beforeItem", item, cursor });
+          try {
+            const result = await executeHttp(request, {
+              signal,
+              scriptWorker: this.scriptWorker,
+              variables: { ...variables, ...iterationVariables },
+              timeoutMs: plan.timeoutMs,
+              rejectUnauthorized: plan.rejectUnauthorized,
+              network: plan.network,
+              onEventStream: (response) =>
+                publish({
+                  type: "responseStart",
+                  item,
+                  cursor,
+                  response: responseMetadata(response),
+                }),
+              onEventData: (data) =>
+                publish({ type: "responseData", item, cursor, data }),
+            });
+            variables = { ...result.variables };
+            publish({
+              type: "request",
+              item,
+              cursor,
+              response: {
+                ...responseMetadata(result),
+                stream: result.body.toJSON(),
+                responseSize: result.body.byteLength,
+              },
+            });
+            if (result.assertions.length) {
+              publish({
+                type: "assertion",
+                item,
+                cursor,
+                assertions: result.assertions.map(({ name, error }) => ({
+                  assertion: name,
+                  error: error ? { message: error } : null,
+                })),
+              });
+            }
+          } catch (error) {
+            signal.throwIfAborted();
+            lastError = {
               message: error instanceof Error ? error.message : String(error),
-            },
-          });
-          reject(error);
-        });
-        worker.on("exit", (code) => {
-          if (finished) {
-            return;
+            };
+            publish({ type: "request", item, cursor, error: lastError });
           }
-          finished = true;
-          const event: ExecutionEvent = {
-            type: "done",
-            error: { message: `Run stopped (exit ${code})` },
-          };
-          publish(event);
-          resolve(event);
-        });
-        worker.postMessage(request);
-      });
-    } catch (error) {
-      // Covers worker construction/postMessage failures as well as worker errors.
-      if (!finished) {
-        finished = true;
-        publish({
-          type: "done",
-          error: {
-            message: error instanceof Error ? error.message : String(error),
-          },
-        });
+          publish({ type: "item", item, cursor });
+        }
       }
-      throw error;
-    } finally {
-      const worker = this.worker;
-      this.worker = undefined;
-      await worker?.terminate();
+    } catch (error) {
+      lastError = {
+        message: error instanceof Error ? error.message : String(error),
+      };
     }
+    return publish({ type: "done", error: lastError });
   }
 }

@@ -6,7 +6,7 @@ import { Flex } from "@/shared/ui/base";
 
 import { CodeEditor } from "@/shared/components";
 
-import { ApisBaseRequestBody } from "@onapi/domain/requests/types/request";
+import { ApisBaseRequestBody } from "@onapi/shared/requests/types/request";
 
 import RequestEditorContext from "./requestEditorContext";
 

@@ -1,7 +1,7 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import { getApiListName } from "../requests/request-storage";
 import { openCustomEditor } from "../../platform/webviews/custom-editor";
-import { getCurrentProjectConfig } from "../../platform/storage/project-config";
+import { getCurrentProjectConfig } from "../../storage/project-config";
 import { setupFeatureWebview } from "../../platform/webviews/create-panel";
 import { stopWorker } from "../requests/execution/http-runner";
 import { globalConfig, PANEL_OPTIONS } from "../../app/config";

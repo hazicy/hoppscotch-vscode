@@ -1,8 +1,8 @@
-import type { TestingSendingData } from "@onapi/contracts";
-import type { Settings } from "@onapi/domain/testing/types/common";
+import type { TestingSendingData } from "@onapi/shared/contracts";
+import type { Settings } from "@onapi/shared/testing/types/common";
 import { useTranslation } from "react-i18next";
 import { Flex, Progress, Typography, Alert } from "@/shared/ui/base";
-import { formatTimeToDateTimeLong } from "@onapi/domain/utils/time";
+import { formatTimeToDateTimeLong } from "@onapi/shared/utils/time";
 import { nativeStatistics } from "@/features/testing/utils/native-results";
 import styles from "./TestingResult.module.css";
 

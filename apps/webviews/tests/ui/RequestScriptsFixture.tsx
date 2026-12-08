@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { HttpEditorEvent } from "@onapi/domain/requests/record";
+import type { HttpEditorEvent } from "@onapi/shared/requests/record";
 import RequestScripts from "@/features/requests/editor/Request/RequestScripts";
 import LineTabs from "@/shared/components/LineTabs/LineTabs";
 

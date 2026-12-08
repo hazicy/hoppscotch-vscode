@@ -1,4 +1,4 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import * as vscode from "vscode";
 import type { SidebarTreeNode } from "./tree-data";
 import { handleMessage } from "./sidebar-handler";
@@ -6,9 +6,9 @@ import type { SidebarCommandContext } from "./command-context";
 import { cloneDeep } from "lodash-es";
 import { copyAsCurl } from "../requests/commands";
 import { getApiListName } from "../requests/request-storage";
-import { snowflakeId } from "@onapi/domain/utils/data-tools";
-import { APIS_BASE_DEFAULT_DATA } from "@onapi/domain/requests/constants/common";
-import { APIS_TARGET_TYPE_ENUM } from "@onapi/domain/requests/constants/index";
+import { snowflakeId } from "@onapi/shared/utils/data-tools";
+import { APIS_BASE_DEFAULT_DATA } from "@onapi/shared/requests/constants/common";
+import { APIS_TARGET_TYPE_ENUM } from "@onapi/shared/requests/constants/index";
 
 export function registerRequestCommands({
   context,
@@ -104,15 +104,6 @@ export function registerRequestCommands({
     }
     await copyAsCurl({ ...cloneDeep(data), parentId: "0" }, context);
   });
-  command("onapi.tree.revealStorage", (node?: SidebarTreeNode) => {
-    if (!selectedData(node)) {
-      return;
-    }
-    return handleMessage(
-      { action: "openVscodeFileExplorer", data: undefined },
-      context,
-    );
-  });
   command("onapi.tree.folderSettings", (node?: SidebarTreeNode) => {
     const data = selectedData(node);
     if (data?.kind !== "folder") {
@@ -128,8 +119,6 @@ export function registerRequestCommands({
     "graphql",
     "websocket",
     "socketio",
-    "ai",
-    "mcp",
     "grpc",
     "folder",
   ]) {
@@ -149,8 +138,6 @@ export function registerRequestCommands({
         APIS_TARGET_TYPE_ENUM.GRAPHQL,
         APIS_TARGET_TYPE_ENUM.WEBSOCKET,
         APIS_TARGET_TYPE_ENUM.SOCKETIO,
-        APIS_TARGET_TYPE_ENUM.AI,
-        APIS_TARGET_TYPE_ENUM.MCP,
         APIS_TARGET_TYPE_ENUM.GRPC,
         APIS_TARGET_TYPE_ENUM.FOLDER,
       ];
@@ -177,8 +164,6 @@ export function registerRequestCommands({
                   label: "$(onapi-socketio) Socket.IO",
                   type: APIS_TARGET_TYPE_ENUM.SOCKETIO,
                 },
-                { label: "$(onapi-ai) AI", type: "ai" },
-                { label: "$(onapi-mcp) MCP", type: "mcp" },
                 { label: "$(onapi-grpc) gRPC", type: "grpc" },
                 { label: "", kind: vscode.QuickPickItemKind.Separator },
                 {

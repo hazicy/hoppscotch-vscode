@@ -33,8 +33,8 @@ interface ClientSocket {
   emit(event: string, ...args: any[]): this;
 }
 
-import type { SocketIoResult } from "@onapi/contracts";
-export type { SocketIoResult } from "@onapi/contracts";
+import type { SocketIoResult } from "@onapi/shared/contracts";
+export type { SocketIoResult } from "@onapi/shared/contracts";
 
 export class SocketIoConnectionError extends Error {
   readonly isSuccess = false;

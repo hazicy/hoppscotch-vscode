@@ -1,4 +1,4 @@
-import type { ExecutionEnvelope, ExecutionEvent } from "@onapi/contracts";
+import type { ExecutionEnvelope, ExecutionEvent } from "@onapi/shared/contracts";
 
 export interface ExecutionViews {
   http(event: ExecutionEvent, executionId: string, sequence: number): void;

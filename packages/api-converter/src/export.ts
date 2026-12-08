@@ -4,12 +4,12 @@ import {
   toSwaggerImport,
   nativeCollection,
 } from "@onapi/api-converter/adapters/converter-adapter";
-import { fromPostmanCollection, createDefaultHttpConfig } from "@onapi/domain";
+import { fromPostmanCollection, createDefaultHttpConfig } from "@onapi/shared";
 import type {
   CollectionExportInput,
   CollectionImportResult,
 } from "./adapters/converter-adapter";
-import type { PostmanCollection } from "@onapi/domain";
+import type { PostmanCollection } from "@onapi/shared";
 import type { Result, Warning } from "@onapi/api-converter";
 
 export type ConversionResult<T> =

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { devtools } from "@/shared/state/store";
-import type { Workspace } from "@onapi/domain/project/types/workspace";
-import type { UserInfo } from "@onapi/domain/auth/types/index";
+import type { Workspace } from "@onapi/shared/project/types/workspace";
+import type { UserInfo } from "@onapi/shared/auth/types/index";
 
 type State = {
   isReadonly: boolean;

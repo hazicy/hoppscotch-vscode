@@ -1,11 +1,7 @@
 import { useTranslation } from "react-i18next";
 import RequestToolbar from "@/features/requests/components/RequestToolbar";
 import React from "react";
-import type {
-  AiEditorRecord,
-  McpEditorRecord,
-} from "@onapi/domain/requests/record";
-import { sendRequestPanelMessage } from "@/shared/bridge/request-panel";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import styles from "../shared/ProtocolEditor.module.css";
 
 export function ProtocolEditor({
@@ -15,7 +11,7 @@ export function ProtocolEditor({
   actions,
   children,
 }: {
-  record: AiEditorRecord | McpEditorRecord;
+  record: EditorRecord & { url?: string };
   onUrlChange: (url: string) => void;
   disabled: boolean;
   actions?: React.ReactNode;
@@ -32,19 +28,8 @@ export function ProtocolEditor({
           value={record.url ?? ""}
           disabled={disabled}
           onChange={(e) => onUrlChange(e.target.value)}
-          placeholder={
-            record.kind === "ai"
-              ? "https://api.openai.com/v1"
-              : "https://server.example/mcp"
-          }
+          placeholder="https://server.example/mcp"
         />
-        <button
-          onClick={() =>
-            sendRequestPanelMessage({ action: "saveApiData", data: record })
-          }
-        >
-          {t("ui.save")}
-        </button>
         {actions}
       </RequestToolbar>
       {children}
@@ -78,18 +63,12 @@ export function ProtocolError({ error }: { error: string }) {
     </div>
   ) : null;
 }
-export function ProtocolResponse({
-  value,
-  ai = false,
-}: {
-  value: unknown;
-  ai?: boolean;
-}) {
+export function ProtocolResponse({ value }: { value: unknown }) {
   const { t } = useTranslation();
 
   return value !== undefined ? (
-    <details className={styles.response} open={!ai}>
-      <summary>{ai ? t("ui.response_usage") : t("ui.response")}</summary>
+    <details className={styles.response} open>
+      <summary>{t("ui.response")}</summary>
       <pre>{JSON.stringify(value, null, 2)}</pre>
     </details>
   ) : null;

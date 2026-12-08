@@ -1,4 +1,4 @@
-import { executionScopeFor } from "../../../platform/execution/owners";
+import { executionScopeFor } from "../../../runner/owners";
 import { globalConfig } from "../../../app/config";
 import {
   SocketIoAdapter,
@@ -9,16 +9,16 @@ import * as vscode from "vscode";
 import {
   createTargetIdMap,
   getSocketCollection,
-} from "@onapi/domain/request-utils";
-import { SysConfig } from "@onapi/domain/settings/types/settings";
+} from "@onapi/shared/request-utils";
+import { SysConfig } from "@onapi/shared/settings/types/settings";
 import { prepareSocketOptions } from "./prepare-socket-options";
 import { getApiList } from "../request-storage";
-import { getCurrentProjectConfig } from "../../../platform/storage/project-config";
-import { ProjectConfigType } from "@onapi/domain/project/types/index";
+import { getCurrentProjectConfig } from "../../../storage/project-config";
+import { ProjectConfigType } from "@onapi/shared/project/types/index";
 import { find, isEqual } from "lodash-es";
 import { randomUUID } from "node:crypto";
-import { executionService } from "../../../platform/execution/service";
-import { relayExecutionEvent } from "../../../platform/execution/webview-relay";
+import { executionService } from "../../../runner/service";
+import { relayExecutionEvent } from "../../../runner/webview-relay";
 
 const scopeForTarget = (id: string) => {
   const panel = globalConfig.openedPanels[id];

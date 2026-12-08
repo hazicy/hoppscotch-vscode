@@ -1,4 +1,4 @@
-import type { FolderEditorProps } from "@onapi/domain/requests/record";
+import type { FolderEditorProps } from "@onapi/shared/requests/record";
 import { FunctionComponent, lazy } from "react";
 
 import i18next from "i18next";

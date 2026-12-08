@@ -9,8 +9,10 @@ import { unexpectedCall as unused } from "./unexpectedCall.mjs";
 // Explicit boundaries shared by request-panel tests. These operations must not
 // run while testing persistence or opening a request that no longer exists.
 export const requestPanelStubs = {
-  "../../platform/execution/owners": owners,
-  "../../../platform/execution/owners": owners,
+  "./request-document": { RequestDocument: class {} },
+  "../../hoppscotch/store": { hoppscotchStores: new WeakMap() },
+  "../../runner/owners": owners,
+  "../../../runner/owners": owners,
   "../../platform/webviews/request-panel-channel": channel,
   "./request-panel-channel": channel,
   "./execution/http-runner": {
@@ -41,7 +43,7 @@ export const requestPanelStubs = {
   "../requests/request-editor": { discardRequestDocuments: () => {} },
   "./graphql-schema": { fetchGraphQLSchema: unused },
   "./request-history": { recordRequestHistory: unused },
-  "../../platform/execution/webview-relay": { relayExecutionEvent: unused },
+  "../../runner/webview-relay": { relayExecutionEvent: unused },
   "../../platform/http-client": { proxyFetch: unused },
   "../sharing/share-data": {
     createShare: unused,
@@ -54,8 +56,8 @@ export const requestPanelStubs = {
   "../requests/execution/http-runner": { getExecutionCollection: unused },
   "../sidebar/protocol-icon": { getProtocolIcon: unused },
   "./request-status": { setRequestDraft: unused },
-  "../../platform/storage/events": { storageChanged: { fire: unused } },
-  "../../platform/storage": {
+  "../../storage/events": { storageChanged: { fire: unused } },
+  "../../storage": {
     getStorageFilePath: unused,
     getStorageError: () => undefined,
   },

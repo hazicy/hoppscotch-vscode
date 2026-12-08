@@ -136,7 +136,7 @@ test("description insertion uses raw text and other modes insert the generated e
 
 test("previews respect variable scope precedence and include only selected custom functions", async () => {
   const { configuredVariableValues, variableValueText } = await load(
-    "packages/domain/src/variables/context.ts",
+    "packages/shared/src/variables/context.ts",
     nativeDependency,
   );
   const context = new Map([
@@ -161,9 +161,9 @@ test("previews respect variable scope precedence and include only selected custo
   const { evaluateVariablePreview } = await load(
     base + "variable-preview.ts",
     (id) => {
-      if (id === "@onapi/domain/variables/context")
+      if (id === "@onapi/shared/variables/context")
         return { configuredVariableValues, variableValueText };
-      if (id === "@onapi/domain/mock/expressions")
+      if (id === "@onapi/shared/mock/expressions")
         return {
           mockExp: (...args) => {
             calls.push(plain(args));

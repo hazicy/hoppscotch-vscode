@@ -137,10 +137,13 @@ test("native sidebar panels, test commands and workspace request history", async
         executeCommand: (...args) => executed.push(args),
       },
     },
+    hoppscotch: { syncActiveHoppscotchWorkspace: async () => false },
     utils: {
       getUserConfig: (ctx) => ({ currentProject: { name: ctx.project } }),
       getApiList: () => rows,
       getCurrentProjectConfig: () => ({}),
+      getProjectWorkspace: () => ({}),
+      saveProjectConfig: async () => true,
       getProjectReportList: () => [report],
       getApiListName: (ctx) => `apiList:${ctx.project}`,
     },
@@ -200,7 +203,7 @@ test("native sidebar panels, test commands and workspace request history", async
     const result = await build({
       stdin: {
         contents:
-          "export { registerSidebarTree } from './apps/extension/src/features/sidebar/register'; export { recordRequestHistory, getRequestHistory } from './apps/extension/src/features/requests/request-history'; export { storageChanged } from './apps/extension/src/platform/storage/events'; export { requestChildren } from './apps/extension/src/features/sidebar/tree-data'; export { setRequestResult } from './apps/extension/src/features/requests/request-status';",
+          "export { registerSidebarTree } from './apps/extension/src/features/sidebar/register'; export { recordRequestHistory, getRequestHistory } from './apps/extension/src/features/requests/request-history'; export { storageChanged } from './apps/extension/src/storage/events'; export { requestChildren } from './apps/extension/src/features/sidebar/tree-data'; export { setRequestResult } from './apps/extension/src/features/requests/request-status';",
         resolveDir: path.resolve(__dirname, "../.."),
       },
       bundle: true,
@@ -214,11 +217,11 @@ test("native sidebar panels, test commands and workspace request history", async
             builder.onResolve(
               {
                 filter:
-                  /^vscode$|(^|\/)(project-config|request-storage|report-storage|collection-order|import-curl|prepare-options|html|host-utils|user-config|storage|sidebar-handler|commands|data-tools|share-data|config)$|^@onapi\/domain\/requests\/constants\/(common|index)$/,
+                  /^vscode$|(^|\/)(project-config|request-storage|report-storage|collection-order|import-curl|prepare-options|html|host-utils|user-config|storage|sidebar-handler|commands|data-tools|share-data|config|hoppscotch)$|^@onapi\/shared\/requests\/constants\/(common|index)$/,
               },
               (args) => {
                 const key =
-                  args.path === "@onapi/domain/requests/constants/index"
+                  args.path === "@onapi/shared/requests/constants/index"
                     ? "constants"
                     : ({
                         "project-config": "utils",
@@ -325,14 +328,6 @@ test("native sidebar panels, test commands and workspace request history", async
     await commands.get("onapi.tree.new")();
     assert.equal(executed.at(-1)[1].kind, "websocket");
     assert.equal(executed.at(-1)[1].message.length, 1);
-    for (const kind of ["ai", "mcp"]) {
-      mocks.common.APIS_BASE_DEFAULT_DATA[kind] = { [kind]: { model: "test" } };
-      mocks.vscode.window.showQuickPick = async (items) =>
-        items.find((item) => item.type === kind);
-      await commands.get("onapi.tree.new")();
-      assert.equal(executed.at(-1)[1].kind, kind);
-      assert.equal(executed.at(-1)[1][kind].model, "test");
-    }
     mocks.vscode.window.showQuickPick = originalPicker;
     const requests = views.get("onapiRequests");
     const folderDescription = (data) =>
@@ -546,8 +541,6 @@ test("native sidebar panels, test commands and workspace request history", async
       action: "openTagPanelById",
       data: "folder",
     });
-    await commands.get("onapi.tree.revealStorage")(requestNode);
-    assert.equal(messages.at(-1).action, "openVscodeFileExplorer");
     await commands.get("onapi.tree.folderReports")(folderNode);
     assert.deepEqual(executed.at(-1), [
       "onapi.folderTest",

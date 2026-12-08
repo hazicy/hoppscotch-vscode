@@ -21,8 +21,8 @@ import { find, includes, isArray, isString } from "lodash-es";
 
 import AppIcon from "@/shared/ui/AppIcon";
 import Tooltip from "@/shared/ui/Tooltip";
-import { PROTOCOL_OPTIONS } from "@onapi/domain/requests/constants/index";
-import { METHODS_MAP } from "@onapi/domain/constants/common";
+import { PROTOCOL_OPTIONS } from "@onapi/shared/requests/constants/index";
+import { METHODS_MAP } from "@onapi/shared/constants/common";
 import useTheme from "@/shared/hooks/useTheme";
 import { openEnvPage } from "@/features/requests/events/env";
 import useRequestWorkspaceStore from "@/features/requests/store/useRequestWorkspaceStore";
@@ -30,7 +30,7 @@ import useProjectConfig from "@/features/project/store/useProjectConfig";
 
 import VarInput from "../../variables/components/VarInput/VarInput";
 
-import { getCollectionServerId } from "@onapi/domain/request-utils";
+import { getCollectionServerId } from "@onapi/shared/request-utils";
 import { ConvertedCurlRequest } from "@/features/curl/types";
 import styles from "./UrlGroup.module.css";
 

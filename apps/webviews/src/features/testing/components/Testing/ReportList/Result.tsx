@@ -1,4 +1,4 @@
-import type { TestingReportList } from "@onapi/contracts";
+import type { TestingReportList } from "@onapi/shared/contracts";
 import { useTranslation } from "react-i18next";
 import Drawer from "@/shared/ui/Drawer";
 import { Modal } from "@/shared/ui/Modal";

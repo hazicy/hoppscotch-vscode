@@ -40,16 +40,6 @@ export async function assembleExtension({
       path.join(output, "images"),
       { recursive: true },
     );
-    for (const name of [
-      "scalar.standalone.js",
-      "scalar.LICENSE.txt",
-      "404.html",
-    ]) {
-      await cp(
-        path.join(workspaceRoot, "apps/webviews/public", name),
-        path.join(output, name),
-      );
-    }
     for (const file of ["README.md", "CHANGELOG.md", "LICENSE.txt"]) {
       await cp(
         path.join(workspaceRoot, file),
@@ -142,8 +132,7 @@ if (process.argv.includes("--watch")) {
       const files = [
         "apps/extension/.build/extension.js",
         "apps/webviews/dist/webviews.css",
-        "packages/runtime/dist/postman.cjs",
-        "packages/runtime/dist/worker.js",
+        "packages/runtime/dist/sandbox/worker.mjs",
       ];
       const signature = (
         await Promise.all(files.map((file) => stat(path.join(root, file))))

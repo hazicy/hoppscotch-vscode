@@ -2,12 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import load, { nativeDependency } from "../helpers/loadTypeScript.mjs";
 const { ExecutionScope } = await load(
-  "packages/core/src/execution/scope.ts",
+  "packages/runtime/src/execution/scope.ts",
   nativeDependency,
   { console },
 );
 const { ExecutionService } = await load(
-  "packages/core/src/execution/service.ts",
+  "packages/runtime/src/execution/service.ts",
   nativeDependency,
   { console },
 );

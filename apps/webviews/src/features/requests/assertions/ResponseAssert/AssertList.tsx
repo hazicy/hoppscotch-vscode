@@ -10,7 +10,7 @@ import { CheckCircleFilled, CloseCircleFilled } from "@/shared/ui/base/Icons";
 
 import AppIcon from "@/shared/ui/AppIcon";
 
-export type HttpAssertion = import("@onapi/contracts").ExecutionAssertion;
+export type HttpAssertion = import("@onapi/shared/contracts").ExecutionAssertion;
 interface ListProps {
   asserts?: HttpAssertion[];
 }

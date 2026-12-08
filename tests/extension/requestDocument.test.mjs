@@ -77,19 +77,39 @@ async function fixture({
       return {
         getStorageError: () => undefined,
         readStoredData: () => structuredClone(rows),
-        writeStoredData() {},
-        updateStoredData: async (_, workspace, change) => {
-          calls.push(["write", workspace]);
-          if (gate) await gate;
-          if (!succeeds) return false;
-          rows = plain(change(structuredClone(rows)));
-          return true;
+        trackStorageWrite: async (_context, write) => write(),
+      };
+    if (id.endsWith("/hoppscotch/store"))
+      return {
+        hoppscotchStores: {
+          get: () => ({
+            updateCollections: async (workspace, change) => {
+              calls.push(["write", workspace]);
+              if (gate) await gate;
+              if (!succeeds) return false;
+              rows = plain(change(structuredClone(rows)));
+              return true;
+            },
+          }),
         },
       };
+    if (id === "./request-document") return { RequestDocument: class {} };
     if (id === "./request-panel-handler")
       return { handleRequestPanelCommand() {} };
+    if (id === "./request-panel-rpc")
+      return { createRequestPanelRpcHandler: () => async () => false };
     if (id.endsWith("/project-config"))
-      return { getCurrentProjectConfig: () => ({}), setProjectConfig() {} };
+      return {
+        getCurrentProjectConfig: () => ({}),
+        setProjectConfig() {},
+        getProjectWorkspace: (context) => ({
+          projectId:
+            context?.globalState?.get?.("userConfig")?.currentProject
+              ?.project_id || "-1",
+          userId:
+            context?.globalState?.get?.("userConfig")?.userInfo?.uid || -1,
+        }),
+      };
     if (id.endsWith("/create-panel")) return { setupFeatureWebview() {} };
     if (id === "vscode") return host;
     if (id.endsWith("/request-panel-channel"))
@@ -581,34 +601,30 @@ test("backup preserves native dirtiness even when typing returns to the original
   restored.dispose();
 });
 
-for (const kind of ["ai", "mcp"]) {
-  test(`${kind} native document preserves raw drafts through save, undo, redo and revert`, async () => {
-    const record = {
-      id: "request",
-      parentId: "folder",
-      kind,
-      name: "Protocol",
-      ...(kind === "ai"
-        ? { ai: { model: "test" } }
-        : { mcp: { transport: "stdio", command: "node", args: [] } }),
-    };
-    const f = await fixture({ record });
-    const edited = {
-      ...record,
-      draft: { headersText: '{"unfinished', argsText: '["server.js"]' },
-    };
-    f.document.edit(edited);
-    assert.equal(f.document.dirty, true);
-    const change = f.events.at(-1);
-    change.undo();
-    assert.equal(f.document.draft.draft, undefined);
-    change.redo();
-    assert.equal(f.document.draft.draft.headersText, '{"unfinished');
-    await f.document.save(token);
-    assert.equal(f.rows()[0].draft.argsText, '["server.js"]');
-    f.document.edit({ ...edited, draft: { headersText: "changed" } });
-    await f.document.revert(token);
-    assert.equal(f.document.draft.draft.headersText, '{"unfinished');
-    assert.equal(f.document.dirty, false);
-  });
-}
+test("MCP native document preserves raw drafts through save, undo, redo and revert", async () => {
+  const record = {
+    id: "request",
+    parentId: "folder",
+    kind: "mcp",
+    name: "Protocol",
+    mcp: { transport: "stdio", command: "node", args: [] },
+  };
+  const f = await fixture({ record });
+  const edited = {
+    ...record,
+    draft: { headersText: '{"unfinished', argsText: '["server.js"]' },
+  };
+  f.document.edit(edited);
+  assert.equal(f.document.dirty, true);
+  const change = f.events.at(-1);
+  change.undo();
+  assert.equal(f.document.draft.draft, undefined);
+  change.redo();
+  assert.equal(f.document.draft.draft.headersText, '{"unfinished');
+  await f.document.save(token);
+  assert.equal(f.rows()[0].draft.argsText, '["server.js"]');
+  f.document.edit({ ...edited, draft: { headersText: "changed" } });
+  await f.document.revert(token);
+  assert.equal(f.document.draft.draft.headersText, '{"unfinished');
+  assert.equal(f.document.dirty, false);
+});

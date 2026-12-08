@@ -120,7 +120,7 @@ export function MessagePresets({
         menu={{
           items: [
             { key: "rename", label: t("ws.layout.rename_message") },
-            { key: "delete", label: t("ws.layout.delete_message"), danger: true },
+            { key: "delete", label: t("ws.layout.delete_message") },
           ],
           onClick: ({ key }) => {
             if (key === "rename") {

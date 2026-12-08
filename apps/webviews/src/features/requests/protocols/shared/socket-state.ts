@@ -6,7 +6,7 @@ import type {
   ExecutionEnvelope,
   SocketIoResult,
   WebSocketResult,
-} from "@onapi/contracts";
+} from "@onapi/shared/contracts";
 
 export type ConnectionStatus = "connect" | "connecting" | "disconnect";
 export type SocketTimelineEntry = {

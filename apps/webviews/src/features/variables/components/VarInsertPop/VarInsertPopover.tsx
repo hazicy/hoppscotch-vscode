@@ -5,7 +5,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { PopoverProps } from "@/shared/ui/base";
 
 import { Popover } from "@/shared/ui";
-import { VARIABLE_LIST_CONTENT_KEY } from "@onapi/domain/constants/common";
+import { VARIABLE_LIST_CONTENT_KEY } from "@onapi/shared/constants/common";
 import {
   MOCK_TABS_KEY,
   VARIABLE_TABS_VALUE,
@@ -16,7 +16,7 @@ import useSystemConfig from "@/features/settings/store/useSystemConfig";
 import {
   FuncListRenderItem,
   InsertAction,
-} from "@onapi/domain/requests/types/variable";
+} from "@onapi/shared/requests/types/variable";
 
 import VarList from "./components/VarList";
 import type { VarContentRef } from "./components/VarContent";
@@ -128,7 +128,7 @@ const Index = ({
 
   const fixedRefresh = async () => {
     try {
-      const { mockExp } = await import("@onapi/domain/mock/expressions");
+      const { mockExp } = await import("@onapi/shared/mock/expressions");
       const data = await mockExp("{{ 'string.uuid' | faker }}", {}, language);
       if (typeof data === "string" && data) {
         setValue(data);

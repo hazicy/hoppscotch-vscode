@@ -6,7 +6,7 @@ export async function importPastedCurl(
 ): Promise<ConvertedCurlRequest | undefined> {
   const [{ fromCurlPostmanRequest }, { convert, validate }] = await Promise.all(
     [
-      import("@onapi/domain/curl/utils/postman-request"),
+      import("@onapi/shared/curl/utils/postman-request"),
       import("curl-to-postmanv2"),
     ],
   );

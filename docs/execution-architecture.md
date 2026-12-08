@@ -3,12 +3,12 @@
 All current execution paths share this boundary:
 
 ```text
-HTTP / GraphQL / SSE -> HttpAdapter (Postman Worker) --+
+HTTP / GraphQL / SSE -> HttpAdapter (undici) ---------+
 WebSocket ----------> WebSocketAdapter --------------+-> ExecutionService
 Socket.IO ----------> SocketIoAdapter --------------+        |
                                                        Host observer
                                                      /              \
-                                                 Persistence     Webview relay
+                                                 Run state       Webview relay
                                                                       |
                                                              protocolExecutionEvent
                                                                       |
@@ -21,18 +21,16 @@ Socket.IO ----------> SocketIoAdapter --------------+        |
 - `packages/runtime/src/{http,websocket,socketio}/` implements protocol execution.
   Socket clients and their proxy/TLS/variable preparation live here, not in the host.
 - `apps/extension/src/features/requests/execution/` integrates those adapters with
-  the extension host. `http-runner.ts` prepares collection runs and persists
-  updates through `merge-http-state.ts`. `websocket-session.ts` and
+  the extension host. `http-runner.ts` builds an execution plan from Hoppscotch requests. `websocket-session.ts` and
   `socketio-session.ts` manage adapters by request ID and select the destination
   panel. `prepare-socket-options.ts`, `socket-option-values.ts` and
   `socket-settings.ts` translate project and VS Code settings into runtime input;
   `socket-option-types.ts` defines those host preparation types.
 - `apps/extension/src/platform/execution/` creates the shared service and relays
-  its events to Webviews. Request handlers select destinations and persist HTTP
-  variables, cookies and history; adapters cannot access panels or project storage.
+  its events to Webviews. HTTP variables remain scoped to the current run.
 - `apps/webviews/src/features/requests/execution/consume-event.ts` consumes the
   common channel. `execution/session.ts` owns execution identity, event sequence
-  filtering and terminal states. `execution/useProtocolExecution.ts` connects AI,
+  filtering and terminal states. `execution/useProtocolExecution.ts` connects
   MCP and gRPC events to those rules; `execution/request-actions.ts` starts and
   cancels HTTP requests. HTTP data reducers and SSE parsing live in
   `protocols/http/`; shared socket data reducers live in `protocols/shared/`.
@@ -48,9 +46,8 @@ execution or other observers. Publications after session closure are ignored.
 
 HTTP callbacks map to `response.received`, `response.chunk`,
 `assertion.completed`, `execution.error`, or `runtime.event`. All callbacks retain
-`event.native` so scripts, response bytes, cookies, cursor and scope changes are
-preserved. GraphQL and SSE continue using this HTTP adapter and their native
-Postman definitions. `response.chunk` represents raw response data, not parsed
+`event.native` so assertions, response bytes and cursor information are
+included at the execution boundary. GraphQL and SSE share the undici transport. `response.chunk` represents raw response data, not parsed
 SSE messages.
 
 Sockets publish `connection.opened`, `connection.closed`, `message.received`,
@@ -62,13 +59,9 @@ session ID; the host suppresses the previous connection's events. The Webview
 also rejects events for replaced sessions and duplicate/out-of-order sequence
 numbers. Closing a panel cancels its socket adapters.
 
-The current single-HTTP-execution policy remains: starting an HTTP run cancels
-the previous Worker. Collections and request storage still use the existing
-models. This change does not introduce a protocol registry, full Session API,
-Typed RPC, GraphQL subscriptions, or parsed SSE events.
+Each editor owns its execution lifecycle. A new send in the same editor
+cancels its previous run. gRPC, MCP, WebSocket and Socket.IO use temporary
+panels, with connections and request drafts scoped to the panel.
 
-Verification: `pnpm test:unit` includes `tests/runtime/execution.test.mjs`, covering the
-Core lifecycle, relay/UI dispatch, actual HTTP/GraphQL/SSE Worker execution,
-assertions/scope updates, Worker failures/cancellation, WebSocket round trips,
-and Socket.IO subscriptions/acks. Existing client suites run with
-`pnpm test:websocket` and `pnpm test:socketio`.
+`pnpm test:unit` covers execution lifecycle, HTTP and GraphQL requests, SSE,
+QuickJS assertions, cancellation, and realtime protocol round trips.

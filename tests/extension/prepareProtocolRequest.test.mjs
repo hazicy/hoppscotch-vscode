@@ -18,7 +18,7 @@ const http = {
   activeEnvironment: "dev",
 };
 const network = await load(
-  "apps/extension/src/platform/execution/network-settings.ts",
+  "apps/extension/src/runner/network-settings.ts",
   nativeDependency,
   { URL },
 );
@@ -38,7 +38,7 @@ const executionContext = await load(
               { key: "folderValue", value: "from-folder" },
             ],
           },
-          { id: "ai", parentId: "folder" },
+          { id: "mcp", parentId: "folder" },
         ],
       };
 
@@ -56,16 +56,14 @@ const { prepareProtocolRequest } = await load(
 
 test("protocol execution resolves folder and environment variables without modifying the saved definition", () => {
   const command = {
-    action: "ai_send",
+    action: "mcp_connect",
     requestId: "run",
     data: {
-      id: "ai",
+      id: "mcp",
       url: "https://{{host}}/v1",
-      apiKey: "{{token}}",
       config: {
-        model: "{{model}}",
-        system: "{{folderValue}}",
-        messages: [],
+        transport: "http",
+        args: ["{{model}}", "{{folderValue}}"],
         headers: { Authorization: "Bearer {{token}}" },
       },
     },
@@ -77,62 +75,10 @@ test("protocol execution resolves folder and environment variables without modif
     "http://proxy.local:8080",
   );
   assert.equal(prepared.message.data.url, "https://local.test/v1");
-  assert.equal(prepared.message.data.config.model, "environment-model");
-  assert.equal(prepared.message.data.config.system, "from-folder");
-  assert.equal(prepared.message.data.apiKey, "environment-key");
+  assert.deepEqual(Array.from(prepared.message.data.config.args), ["environment-model", "from-folder"]);
+  assert.equal(prepared.message.data.config.headers.Authorization, "Bearer environment-key");
   assert.equal(prepared.network.systemProxy, "http://proxy.local:8080");
   assert.equal(JSON.stringify(command), before);
-});
-test("protocol preparation validates network URLs after variable expansion and stdio commands separately", () => {
-  const context = { globalState: { get: () => ({}) } };
-  assert.throws(
-    () =>
-      prepareProtocolRequest(
-        {
-          action: "ai_send",
-          requestId: "run",
-          data: {
-            id: "ai",
-            url: "file:///tmp/test",
-            config: { model: "test" },
-          },
-        },
-        context,
-        "",
-      ),
-    /HTTP or HTTPS/,
-  );
-  assert.throws(
-    () =>
-      prepareProtocolRequest(
-        {
-          action: "mcp_connect",
-          requestId: "run",
-          data: {
-            id: "mcp",
-            url: "",
-            config: { transport: "stdio", command: "" },
-          },
-        },
-        context,
-        "",
-      ),
-    /command is required/,
-  );
-  const valid = prepareProtocolRequest(
-    {
-      action: "mcp_connect",
-      requestId: "run",
-      data: {
-        id: "mcp",
-        url: "",
-        config: { transport: "stdio", command: "node" },
-      },
-    },
-    context,
-    "",
-  );
-  assert.equal(valid.message.data.config.command, "node");
 });
 
 test("gRPC endpoints, metadata and streaming messages resolve environment variables", () => {
@@ -141,7 +87,7 @@ test("gRPC endpoints, metadata and streaming messages resolve environment variab
     action: "grpc_invoke",
     requestId: "grpc",
     data: {
-      id: "ai",
+      id: "mcp",
       url: "{{host}}:50051",
       config: {
         method: "/test.Echo/Unary",
@@ -151,7 +97,7 @@ test("gRPC endpoints, metadata and streaming messages resolve environment variab
     },
   };
   const prepared = executionContext
-    .createRequestExecutionContext(context, "ai")
+    .createRequestExecutionContext(context, "mcp")
     .resolve(invoke);
   assert.equal(prepared.data.url, "local.test:50051");
   assert.equal(prepared.data.config.message, '{"name":"environment-model"}');
@@ -163,7 +109,7 @@ test("gRPC endpoints, metadata and streaming messages resolve environment variab
     {
       action: "grpc_write",
       requestId: "write",
-      data: { id: "ai", executionId: "grpc", message: '{"name":"{{model}}"}' },
+      data: { id: "mcp", executionId: "grpc", message: '{"name":"{{model}}"}' },
     },
     context,
     "",

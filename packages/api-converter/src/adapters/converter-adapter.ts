@@ -1,5 +1,5 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
-import type { HttpProjectConfig, HttpCollectionItem } from "@onapi/domain";
+import type { EditorRecord } from "@onapi/shared/requests/record";
+import type { HttpProjectConfig, HttpCollectionItem } from "@onapi/shared";
 
 export interface CollectionImportResult {
   name?: string;
@@ -20,7 +20,7 @@ import {
   toPostmanCollection,
   createDefaultHttpConfig,
   fromPostmanCollection,
-} from "@onapi/domain";
+} from "@onapi/shared";
 
 export function nativeCollection(data: CollectionExportInput) {
   const settings = data.http || createDefaultHttpConfig();

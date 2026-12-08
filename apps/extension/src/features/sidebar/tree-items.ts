@@ -1,4 +1,4 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import * as vscode from "vscode";
 
 import type { SidebarTreeNode } from "./tree-data";
@@ -6,11 +6,10 @@ import { countFolderRequests } from "./tree-data";
 import { getApiListName } from "../requests/request-storage";
 import { getProtocolTreeIcon, getSidebarIcon } from "./protocol-icon";
 import { requestDecoration } from "../requests/request-status";
-import { getCurrentProjectConfig } from "../../platform/storage/project-config";
-import { isHttpCollectionItem, requestUrl, requestMethod } from "@onapi/domain";
+import { getCurrentProjectConfig } from "../../storage/project-config";
+import { isHttpCollectionItem, requestUrl, requestMethod } from "@onapi/shared";
 
 const protocolLabels: Record<string, string> = {
-  ai: "AI",
   mcp: "MCP",
   graphql: "GraphQL",
   websocket: "WebSocket",

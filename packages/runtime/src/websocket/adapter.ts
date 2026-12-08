@@ -1,5 +1,5 @@
-import type { ExecutionContext, ProtocolAdapter } from "@onapi/core";
-import type { WebSocketResult } from "@onapi/contracts";
+import type { ExecutionContext, ProtocolAdapter } from "../execution";
+import type { WebSocketResult } from "@onapi/shared/contracts";
 import type { WSClient } from "./client";
 import type { WebSocketRuntimeOptions, WebSocketTarget } from "./options";
 

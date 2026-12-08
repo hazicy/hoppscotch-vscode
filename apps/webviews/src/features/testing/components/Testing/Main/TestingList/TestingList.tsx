@@ -1,4 +1,4 @@
-import type { ExecutionEvent } from "@onapi/contracts";
+import type { ExecutionEvent } from "@onapi/shared/contracts";
 import { useTranslation } from "react-i18next";
 import { LineTabs } from "@/shared/components";
 import {

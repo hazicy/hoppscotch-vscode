@@ -30,16 +30,12 @@ for (const name of Object.keys({
 }
 // Models are the bottom layer; wire contracts may depend only on those models.
 const sharedWorkspaceDependencies = {
-  "packages/domain": new Set(),
-  "packages/contracts": new Set(["@onapi/domain"]),
+  "packages/shared": new Set(),
 };
 const owners = [
-  "apps/cli",
   "apps/extension",
   "apps/webviews",
-  "packages/domain",
-  "packages/contracts",
-  "packages/core",
+  "packages/shared",
   "packages/runtime",
   "packages/api-converter",
 ];
@@ -137,7 +133,6 @@ for (const owner of owners) {
             if (builtins.has(id)) {
               if (
                 owner !== "apps/extension" &&
-                owner !== "apps/cli" &&
                 owner !== "packages/runtime"
               )
                 failures.push(
@@ -155,9 +150,7 @@ for (const owner of owners) {
                 `${path.relative(root, filename)}: undeclared dependency ${name}`,
               );
             if (
-              (name === "ai" ||
-                name.startsWith("@ai-sdk/") ||
-                name.startsWith("@grpc/") ||
+              (name.startsWith("@grpc/") ||
                 name === "protobufjs" ||
                 name.startsWith("@modelcontextprotocol/")) &&
               owner !== "packages/runtime"

@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-import { FilterDataType } from "@onapi/domain/requests/types/graphql";
+import { FilterDataType } from "@onapi/shared/requests/types/graphql";
 
 type Props = {
   filterData: FilterDataType;

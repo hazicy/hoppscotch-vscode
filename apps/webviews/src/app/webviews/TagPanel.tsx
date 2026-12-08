@@ -1,8 +1,8 @@
 import useSocketConnectionsStore from "@/features/requests/store/useSocketConnectionsStore";
-import { editorRecordSchema } from "@onapi/domain/requests/record";
+import { editorRecordSchema } from "@onapi/shared/requests/record";
 import { readRequestPanelResponse } from "@/shared/bridge/request-panel";
 import SharedComponentsProvider from "@/app/providers/SharedComponentsProvider";
-import { PROTOCOL_EXECUTION_EVENT } from "@onapi/contracts";
+import { PROTOCOL_EXECUTION_EVENT } from "@onapi/shared/contracts";
 import { consumeExecutionEvent } from "@/features/requests/execution/consume-event";
 import { reduceHttpExecutionEvent } from "@/features/requests/protocols/http/http-state";
 import { Suspense, useEffect } from "react";

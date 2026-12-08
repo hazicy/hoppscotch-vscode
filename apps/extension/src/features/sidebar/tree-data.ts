@@ -1,7 +1,7 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 
-import { isHttpCollectionItem, requestUrl, requestMethod } from "@onapi/domain";
-import type { TestingReportList } from "@onapi/contracts";
+import { isHttpCollectionItem, requestUrl, requestMethod } from "@onapi/shared";
+import type { TestingReportList } from "@onapi/shared/contracts";
 import type { RequestHistoryEntry } from "../requests/request-history";
 
 export type SidebarTreeSection = "requests" | "tests" | "history";

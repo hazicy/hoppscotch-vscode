@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { GrpcConfig } from "@onapi/domain/requests/grpc";
+import type { GrpcConfig } from "@onapi/shared/requests/grpc";
 import type { GrpcConfigChange } from "./useGrpc";
 import styles from "./GrpcDebug.module.css";
 

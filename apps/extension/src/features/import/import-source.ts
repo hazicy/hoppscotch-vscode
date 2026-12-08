@@ -1,8 +1,8 @@
 import * as vscode from "vscode";
 import i18next from "i18next";
 import axios from "axios";
-import { IMPORT_TYPE_ENUM } from "@onapi/domain/settings/constants/settings";
-import { getCurrentProjectId } from "../../platform/storage/project-config";
+import { IMPORT_TYPE_ENUM } from "@onapi/shared/settings/constants/settings";
+import { getCurrentProjectId } from "../../storage/project-config";
 import { parseImportSource } from "./import-data-handler";
 import { curlImport } from "../curl/import-curl";
 
@@ -42,7 +42,6 @@ export async function collectImportSource(
   context: vscode.ExtensionContext,
   openPreview: (preview: ImportPreview) => void,
 ) {
-  const t = (key: string) => i18next.t(`importSource.${key}`);
   const projectId = getCurrentProjectId(context);
   const method =
     options?.type === IMPORT_TYPE_ENUM.CURL
@@ -54,13 +53,13 @@ export async function collectImportSource(
           : (
               await vscode.window.showQuickPick(
                 [
-                  { label: `$(file) ${t("file")}`, method: "file" },
-                  { label: `$(link) ${t("url")}`, method: "url" },
-                  { label: `$(terminal) ${t("curl")}`, method: "curl" },
+                  { label: `$(file) ${i18next.t("importSource.file")}`, method: "file" },
+                  { label: `$(link) ${i18next.t("importSource.url")}`, method: "url" },
+                  { label: `$(terminal) ${i18next.t("importSource.curl")}`, method: "curl" },
                 ],
                 {
                   title: i18next.t("importPanel.title"),
-                  placeHolder: t("chooseSource"),
+                  placeHolder: i18next.t("importSource.chooseSource"),
                 },
               )
             )?.method;
@@ -69,20 +68,20 @@ export async function collectImportSource(
   try {
     if (method === "curl") {
       const input = await vscode.window.showInputBox({
-        title: t("curl"),
-        prompt: t("curlPrompt"),
+        title: i18next.t("importSource.curl"),
+        prompt: i18next.t("importSource.curlPrompt"),
         placeHolder: "curl https://api.example.com",
         ignoreFocusOut: true,
         validateInput: (value) =>
           !value.trim()
-            ? t("required")
+            ? i18next.t("importSource.required")
             : /^curl\s/i.test(value.trim()) || validUrl(value)
               ? undefined
-              : t("invalidCurl"),
+              : i18next.t("importSource.invalidCurl"),
       });
       if (!input?.trim()) return;
       if (projectId !== getCurrentProjectId(context))
-        throw new Error(t("workspaceChanged"));
+        throw new Error(i18next.t("importSource.workspaceChanged"));
       const value = input.trim();
       await curlImport(
         validUrl(value) ? `curl ${JSON.stringify(value)}` : value,
@@ -94,7 +93,7 @@ export async function collectImportSource(
     let name: string;
     if (method === "url") {
       const url = await vscode.window.showInputBox({
-        title: t("url"),
+        title: i18next.t("importSource.url"),
         placeHolder: "https://api.example.com/openapi.json",
         ignoreFocusOut: true,
         validateInput: (value) =>
@@ -106,7 +105,7 @@ export async function collectImportSource(
         (await axios.get(name, { timeout: 30000, responseType: "text" })).data;
     } else {
       const files = await vscode.window.showOpenDialog({
-        title: t("file"),
+        title: i18next.t("importSource.file"),
         openLabel: i18next.t("importPanel.preview"),
         canSelectFiles: true,
         canSelectFolders: false,
@@ -123,7 +122,7 @@ export async function collectImportSource(
     const preview = await vscode.window.withProgress(
       {
         location: vscode.ProgressLocation.Notification,
-        title: t("reading"),
+        title: i18next.t("importSource.reading"),
       },
       async () => {
         const source = await readSource();
@@ -136,11 +135,11 @@ export async function collectImportSource(
             : source;
         const fileType = detectImportFormat(json);
         if (projectId !== getCurrentProjectId(context))
-          throw new Error(t("workspaceChanged"));
+          throw new Error(i18next.t("importSource.workspaceChanged"));
         const data = await parseImportSource(json, fileType, {}, context);
         if (projectId !== getCurrentProjectId(context))
-          throw new Error(t("workspaceChanged"));
-        if (!data.apis.length && !data.envs.length) throw new Error(t("empty"));
+          throw new Error(i18next.t("importSource.workspaceChanged"));
+        if (!data.apis.length && !data.envs.length) throw new Error(i18next.t("importSource.empty"));
         return { fileType, data, name, projectId };
       },
     );

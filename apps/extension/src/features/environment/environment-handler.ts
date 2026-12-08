@@ -1,12 +1,14 @@
 import * as vscode from "vscode";
 import {
   getCurrentProjectConfig,
-  setProjectConfig,
-} from "../../platform/storage/project-config";
+  getProjectWorkspace,
+  saveProjectConfig,
+} from "../../storage/project-config";
 import { globalConfig } from "../../app/config";
 import { forEach, isPlainObject } from "lodash-es";
-import { ENV_MANAGE_ENUM } from "@onapi/domain/environment";
+import { ENV_MANAGE_ENUM } from "@onapi/shared/environment";
 import { proxyFetch } from "../../platform/http-client";
+import { hoppscotchSyncEnvironments } from "../../hoppscotch";
 
 export const handelEnvMessage = async (
   message: { action: string; data: any; requestId?: string },
@@ -66,8 +68,37 @@ export const handelEnvMessage = async (
       const { key, value } = message.data;
       // Local stored data collection
       let project_config: any = getCurrentProjectConfig(context);
-      project_config[key] = value;
-      const success = await setProjectConfig(context, project_config);
+      const prevEnvs = Array.isArray(project_config?.http?.environments)
+        ? project_config.http.environments
+        : [];
+      const workspace = getProjectWorkspace(context);
+      let success = false;
+      try {
+        if (key === "http" && Array.isArray(value?.environments)) {
+          const environments = await hoppscotchSyncEnvironments(
+            context,
+            prevEnvs,
+            value.environments,
+          );
+          const activeIndex = value.environments.findIndex(
+            (environment: { id: string }) =>
+              environment.id === value.activeEnvironment,
+          );
+          project_config[key] = {
+            ...value,
+            environments,
+            activeEnvironment:
+              environments[activeIndex]?.id ?? value.activeEnvironment,
+          };
+        } else {
+          project_config[key] = value;
+        }
+        success = await saveProjectConfig(context, workspace, project_config);
+      } catch (error) {
+        void vscode.window.showErrorMessage(
+          error instanceof Error ? error.message : String(error),
+        );
+      }
       panel.webview.postMessage({
         action: "projectConfigSaved",
         requestId: message.requestId,

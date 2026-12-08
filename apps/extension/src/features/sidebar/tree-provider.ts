@@ -1,7 +1,8 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
-import { getStorageError } from "../../platform/storage";
+import type { EditorRecord } from "@onapi/shared/requests/record";
+import { getStorageError } from "../../storage";
+import { getWorkspaceStore } from "../../hoppscotch/workspace-store";
 import * as vscode from "vscode";
-import { isHttpCollectionItem, requestUrl, requestMethod } from "@onapi/domain";
+import { isHttpCollectionItem, requestUrl, requestMethod } from "@onapi/shared";
 
 import { getApiList, getApiListName } from "../requests/request-storage";
 import { getProjectReportList } from "../testing/report-storage";
@@ -154,14 +155,21 @@ export class SidebarTreeProvider
           kind: "request" as const,
           data,
         }));
-        return rows.length
-          ? rows
-          : this.empty(
-              this.zh
-                ? "暂无接口，点击 + 新建"
-                : "No requests. Use + to create one.",
-              "empty:requests",
-            );
+        if (rows.length) {
+          return rows;
+        }
+        if (getWorkspaceStore(this.context).getState().status === "syncing") {
+          return this.empty(
+            this.zh ? "正在同步 Hoppscotch…" : "Syncing with Hoppscotch…",
+            "syncing:requests",
+          );
+        }
+        return this.empty(
+          this.zh
+            ? "暂无接口，点击 + 新建"
+            : "No requests. Use + to create one.",
+          "empty:requests",
+        );
       }
       if (this.section === "tests") {
         return [

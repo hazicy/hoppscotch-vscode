@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import load, { nativeDependency } from "../helpers/loadTypeScript.mjs";
 const { createVariableContext, configuredVariableValues } = await load(
-  "packages/domain/src/variables/context.ts",
+  "packages/shared/src/variables/context.ts",
   nativeDependency,
 );
 const sdk = await nativeDependency("postman-collection");

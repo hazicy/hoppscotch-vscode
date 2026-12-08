@@ -3,7 +3,7 @@ import { INNER_FUNC_LIST } from "@/features/variables/constants/variable";
 import { transFuncName } from "@/features/variables/utils/variable";
 import { AppIcon, Button } from "@/shared/ui";
 import { Flex } from "@/shared/ui/base";
-import type { FuncListRenderItem } from "@onapi/domain/requests/types/variable";
+import type { FuncListRenderItem } from "@onapi/shared/requests/types/variable";
 import clsx from "clsx";
 import { cloneDeep } from "lodash-es";
 import { forwardRef, useImperativeHandle, useMemo, useState } from "react";

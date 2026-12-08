@@ -1,4 +1,4 @@
-import type { HttpProjectConfig } from "@onapi/domain";
+import type { HttpProjectConfig } from "@onapi/shared";
 import type { VariableScopeDefinition } from "postman-collection";
 
 type ProjectState = { http: HttpProjectConfig };

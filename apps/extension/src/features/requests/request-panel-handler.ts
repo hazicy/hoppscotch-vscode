@@ -1,20 +1,18 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import type { RequestDocument } from "./request-document";
 import { postRequestPanelResponse } from "../../platform/webviews/request-panel-channel";
-import type { RequestPanelCommand } from "@onapi/contracts/request-panel";
+import type { RequestPanelCommand } from "@onapi/shared/contracts/request-panel";
 import { fetchGraphQLSchema } from "./graphql-schema";
 import { handlePanelAction } from "../../platform/webviews/panel-actions";
-import { relayExecutionEvent } from "../../platform/execution/webview-relay";
+import { relayExecutionEvent } from "../../runner/webview-relay";
 import * as vscode from "vscode";
 import { recordRequestHistory } from "./request-history";
 import { getApiList } from "./request-storage";
 import {
   getCurrentProjectConfig,
   setProjectConfig,
-} from "../../platform/storage/project-config";
+} from "../../storage/project-config";
 import {
-  getCodeHarRequest,
-  getResolvedCodeRequest,
   sendApi,
   stopWorker,
   reserveHttpExecution,
@@ -49,31 +47,6 @@ export const handleRequestPanelCommand = async (
     await handleGrpcCommand(message, context, panel, document);
     return;
   }
-  if (message.action.startsWith("ai_") || message.action.startsWith("mcp_")) {
-    const { handleAiMcpCommand, initializeProtocolSession } =
-      await import("./execution/ai-mcp-session");
-    initializeProtocolSession(panel);
-    if (
-      message.action === "ai_send" ||
-      message.action === "mcp_connect" ||
-      message.action === "mcp_request"
-    ) {
-      const { prepareProtocolRequest } =
-        await import("./execution/prepare-protocol-request");
-      const prepared = prepareProtocolRequest(
-        message,
-        context,
-        vscode.workspace.getConfiguration("http").get<string>("proxy", ""),
-      );
-      if (message.action !== "mcp_request") {
-        await recordRequestHistory(context, document.draft);
-      }
-      await handleAiMcpCommand(prepared.message, panel, prepared.network);
-    } else {
-      await handleAiMcpCommand(message, panel);
-    }
-    return;
-  }
   const { action, data } = message;
 
   if (await handlePanelAction(message, context, panel)) {
@@ -82,6 +55,9 @@ export const handleRequestPanelCommand = async (
 
   switch (action) {
     case "saveApiData":
+      if (document.uri.scheme === "onapi-session") {
+        return;
+      }
       document.edit(data);
       await vscode.workspace.save(document.uri);
       break;
@@ -92,7 +68,7 @@ export const handleRequestPanelCommand = async (
       const executionId = message.executionId;
       reserveHttpExecution(panel, executionId, context);
       let sequence = 0;
-      const emit = (event: import("@onapi/contracts").ExecutionEnvelope) => {
+      const emit = (event: import("@onapi/shared/contracts").ExecutionEnvelope) => {
         sequence = Math.max(sequence, event.sequence);
         relayExecutionEvent(panel.webview, event);
       };
@@ -168,63 +144,7 @@ export const handleRequestPanelCommand = async (
     case "createShare":
       await createShare(data, context);
       break;
-
-    case "generateCode": {
-      try {
-        const { generateRequestCode, getCodeLanguages, selectCodeLanguage } =
-          await import("./code-generation");
-        const languages = getCodeLanguages();
-        const selection = selectCodeLanguage(data.language, data.variant);
-        const request = await getResolvedCodeRequest(data.apiData, context);
-        const code = await generateRequestCode(
-          request,
-          selection.language,
-          selection.variant,
-        );
-        postRequestPanelResponse(panel.webview, {
-          action: "generatedCode",
-          ...(message.requestId ? { requestId: message.requestId } : {}),
-          data: {
-            requestId: data.requestId,
-            code,
-            languages,
-            ...selection,
-          },
-        });
-      } catch (error) {
-        postRequestPanelResponse(panel.webview, {
-          action: "generatedCode",
-          ...(message.requestId ? { requestId: message.requestId } : {}),
-          data: {
-            requestId: data.requestId,
-            error: String(error),
-          },
-        });
-      }
-      break;
-    }
-    case "getCodeHar":
-      const codeHar = await getCodeHarRequest(data.apiData, context);
-      // Send HAR request results back to Webview
-      postRequestPanelResponse(panel.webview, {
-        action: "setCodeHar",
-        data: codeHar,
-      });
-      break;
-    case "copyAsCurl": {
-      try {
-        const { generateRequestCode } = await import("./code-generation");
-        const request = await getResolvedCodeRequest(data.apiData, context);
-        await vscode.env.clipboard.writeText(
-          await generateRequestCode(request, "curl", "cURL"),
-        );
-      } catch (error) {
-        vscode.window.showErrorMessage(String(error));
-      }
-      break;
-    }
     case "ws_connect":
-      await recordRequestHistory(context, data.target);
       connectWebSocketSession(
         {
           target: data.target,
@@ -240,7 +160,6 @@ export const handleRequestPanelCommand = async (
       await sendWebSocketMessage(data);
       break;
     case "socketio_connect":
-      await recordRequestHistory(context, data.target);
       connectSocketIoSession(
         {
           target: data.target,

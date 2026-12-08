@@ -4,8 +4,8 @@ import { FC, memo, useMemo } from "react";
 import clsx from "clsx";
 
 import AppIcon from "@/shared/ui/AppIcon";
-import { REQUEST_METHOD_MAP } from "@onapi/domain/requests/constants/index";
-import { API_METHODS } from "@onapi/domain/constants/common";
+import { REQUEST_METHOD_MAP } from "@onapi/shared/requests/constants/index";
+import { API_METHODS } from "@onapi/shared/constants/common";
 
 import { isString } from "lodash-es";
 
@@ -22,7 +22,6 @@ const PrefixIcon: FC<Props> = memo(
       const typeMap: {
         [key: string]: { icon: string | React.ReactNode; className: string };
       } = {
-        ai: { icon: <AppIcon icon="ai" />, className: styles.ai },
         mcp: { icon: <AppIcon icon="mcp" />, className: styles.mcp },
         doc: { icon: "MD", className: styles.doc },
         folder: {

@@ -31,7 +31,7 @@ const { default: RowKey } = await load(
     if (id === "../../context") return { default: {} };
     if (id === "@/shared/ui/AppIcon" || id === "@/shared/ui/Tooltip")
       return { default: id };
-    if (id.startsWith("@onapi/domain/")) return undefined;
+    if (id.startsWith("@onapi/shared/")) return undefined;
     return nativeDependency(id);
   },
 );

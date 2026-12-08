@@ -1,9 +1,9 @@
-import type { ApisBaseDataItem } from "@onapi/domain/requests/types/base";
+import type { ApisBaseDataItem } from "@onapi/shared/requests/types/base";
 import { isURL, getUrlQueryToArray, createUrl } from "@/shared/utils/common";
 import { filter, forEach, isEqual } from "lodash-es";
 import urlParse from "url-parse";
-import { STATUS_CODE } from "@onapi/domain/constants/common";
-import { snowflakeId } from "@onapi/domain/utils/data-tools";
+import { STATUS_CODE } from "@onapi/shared/constants/common";
+import { snowflakeId } from "@onapi/shared/utils/data-tools";
 
 // Generate new query array based on url
 export const genQueryByUrl = (

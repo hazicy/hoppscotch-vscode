@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { STATUS_CODE } from "@onapi/domain/constants/common";
+import { STATUS_CODE } from "@onapi/shared/constants/common";
 import { globalConfig } from "../../app/config";
 import { postRequestPanelResponse } from "../../platform/webviews/request-panel-channel";
 

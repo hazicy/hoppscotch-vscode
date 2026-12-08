@@ -1,10 +1,10 @@
-import { requestUrl, requestMethod } from "@onapi/domain";
+import { requestUrl, requestMethod } from "@onapi/shared";
 import styles from "./All.module.css";
 import { size } from "lodash-es";
 
 import Empty from "@/shared/ui/Empty";
 
-import { EventItem } from "@onapi/domain/testing/types/index";
+import { EventItem } from "@onapi/shared/testing/types/index";
 import EventItemComponent from "./EventItem";
 
 type CommonTestingResultProps = {

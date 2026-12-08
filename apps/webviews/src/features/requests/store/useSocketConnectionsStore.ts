@@ -6,7 +6,7 @@ import {
 } from "../execution/session";
 import { create, devtools } from "@/shared/state/store";
 
-import type { ExecutionEnvelope } from "@onapi/contracts";
+import type { ExecutionEnvelope } from "@onapi/shared/contracts";
 import {
   reduceSocketExecutionEvent,
   type SocketConnection,

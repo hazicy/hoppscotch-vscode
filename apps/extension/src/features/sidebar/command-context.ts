@@ -1,4 +1,4 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import * as vscode from "vscode";
 
 import type { SidebarTreeNode } from "./tree-data";

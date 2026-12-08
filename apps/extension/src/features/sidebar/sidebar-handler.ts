@@ -1,15 +1,14 @@
 import i18next from "i18next";
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import { discardRequestDocuments } from "../requests/request-editor";
-import { getExecutionCollection } from "../requests/execution/http-runner";
 import * as vscode from "vscode";
-import { storageChanged } from "../../platform/storage/events";
+import { storageChanged } from "../../storage/events";
 import {
   deleteProjectReport,
   deleteTestingFoldersData,
   getTestingFolderName,
 } from "../testing/report-storage";
-import { downloadFile, openInFileExplorer } from "../../platform/host-utils";
+import { downloadFile } from "../../platform/host-utils";
 import { getAllChildIds, getMaxSort } from "../collections/collection-order";
 import {
   getApiList,
@@ -20,13 +19,12 @@ import {
 import {
   getCurrentProjectConfig,
   setProjectConfig,
-} from "../../platform/storage/project-config";
+} from "../../storage/project-config";
 import { globalConfig } from "../../app/config";
 import {
   cloneDeep,
   forEach,
   isArray,
-  isEmpty,
   isFunction,
   isPlainObject,
 } from "lodash-es";
@@ -37,9 +35,9 @@ import {
   getOpenApi,
   getProjectShareData,
 } from "../sharing/share-data";
-import { snowflakeId } from "@onapi/domain/utils/data-tools";
+import { snowflakeId } from "@onapi/shared/utils/data-tools";
 
-import { getStorageFilePath, getStorageError } from "../../platform/storage";
+import { getStorageError } from "../../storage";
 const saveFailure = (context: vscode.ExtensionContext) => {
   const reason = getStorageError(context);
   return reason
@@ -58,34 +56,11 @@ const persistApiList = async (
   return false;
 };
 
-const notifyApiListChanged = (
-  apiList: EditorRecord[],
-  context: vscode.ExtensionContext,
-) => {
-  const { shareListWebView, openedFolderTestPanels } = globalConfig;
-
-  if (shareListWebView) {
-    shareListWebView?.webview.postMessage({
-      action: "setApiList",
-      data: apiList,
-    });
-  }
-
-  // Update API list in run all
-  if (
-    isPlainObject(openedFolderTestPanels) &&
-    !isEmpty(openedFolderTestPanels)
-  ) {
-    Object.keys(openedFolderTestPanels).forEach((folderName) => {
-      let folder_id = folderName.split(":")[1];
-      if (folder_id) {
-        openedFolderTestPanels[folderName].webview.postMessage({
-          action: "postmanCollectionChanged",
-          data: getExecutionCollection(context),
-        });
-      }
-    });
-  }
+const notifyApiListChanged = (apiList: EditorRecord[]) => {
+  globalConfig.shareListWebView?.webview.postMessage({
+    action: "setApiList",
+    data: apiList,
+  });
 };
 
 const saveApiListItem = async (
@@ -131,7 +106,7 @@ const saveApiListItem = async (
       }
     }
   }
-  notifyApiListChanged(apiList, context);
+  notifyApiListChanged(apiList);
   return true;
 };
 
@@ -336,7 +311,7 @@ export const handleMessage = async (
             "Requests were deleted, but saved test data could not be cleaned up.",
           );
         }
-        notifyApiListChanged(list, context);
+        notifyApiListChanged(list);
       }
       break;
     case "onDrop":
@@ -392,7 +367,7 @@ export const handleMessage = async (
           return;
         }
         changedItems.forEach((item) => updateOpenData(openedPanels, item));
-        notifyApiListChanged(getApiList(context), context);
+        notifyApiListChanged(getApiList(context));
 
         vscode.window.showInformationMessage(i18next.t("ui.move_success"));
       }
@@ -432,11 +407,6 @@ export const handleMessage = async (
         }
         await downloadFile(fileObj.fileName, fileObj.openApiStr);
       }
-      break;
-
-    case "openVscodeFileExplorer":
-      openInFileExplorer(getStorageFilePath(context));
-
       break;
   }
 };

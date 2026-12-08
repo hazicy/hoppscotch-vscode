@@ -1,7 +1,7 @@
 import type {
   HttpEditorProps,
   HttpEditorRecord,
-} from "@onapi/domain/requests/record";
+} from "@onapi/shared/requests/record";
 import styles from "./HttpDebug.module.css";
 import { FC, lazy, Suspense, useState } from "react";
 import { Dropdown } from "@/shared/ui/base";

@@ -1,5 +1,5 @@
-import type { HttpEditorRecord } from "@onapi/domain/requests/record";
-import type { HttpRequestBody } from "@onapi/domain";
+import type { HttpEditorRecord } from "@onapi/shared/requests/record";
+import type { HttpRequestBody } from "@onapi/shared";
 
 import type { RequestTabsItemProps } from "../types";
 export type RequestBodyProps = RequestTabsItemProps & {

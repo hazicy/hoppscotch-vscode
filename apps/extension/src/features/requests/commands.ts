@@ -1,4 +1,4 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import { syncRequestDocument } from "./request-editor";
 import { postRequestPanelResponse } from "../../platform/webviews/request-panel-channel";
 import * as vscode from "vscode";

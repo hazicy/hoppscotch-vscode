@@ -1,8 +1,8 @@
 import { isEqual } from "lodash-es";
-import { requestDefinition } from "@onapi/domain";
+import { requestDefinition } from "@onapi/shared";
 import type { HttpExecutionState } from "@/features/requests/protocols/http/http-state";
-import type { EditorRecord } from "@onapi/domain/requests/record";
-import { DEFAULT_REQUEST_SYSTEM_HEADERS } from "@onapi/domain/requests/constants/request";
+import type { EditorRecord } from "@onapi/shared/requests/record";
+import { DEFAULT_REQUEST_SYSTEM_HEADERS } from "@onapi/shared/requests/constants/request";
 import { create, devtools } from "@/shared/state/store";
 
 type State = {

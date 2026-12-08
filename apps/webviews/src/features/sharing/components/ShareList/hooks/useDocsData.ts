@@ -2,9 +2,9 @@ import { useMemo } from "react";
 
 import { cloneDeep, forEach, includes, some } from "lodash-es";
 
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import { TreeDataFilterParams } from "@/features/collections/types/tree";
-import { ShareInfoData } from "@onapi/domain/sharing/types/share";
+import { ShareInfoData } from "@onapi/shared/sharing/types/share";
 
 interface Props {
   dataSource: EditorRecord[];

@@ -1,6 +1,6 @@
 import { sdkResponseView } from "@/features/requests/response/execution-view";
 import clsx from "clsx";
-import { responseText, responseLanguage } from "@onapi/domain";
+import { responseText, responseLanguage } from "@onapi/shared";
 import {
   forwardRef,
   memo,
@@ -23,12 +23,12 @@ import { find, forEach, isArray, map } from "lodash-es";
 
 import SegmentedTabs from "@/shared/components/SegmentedTabs";
 import AppIcon from "@/shared/ui/AppIcon";
-import { BaseResponse } from "@onapi/domain/requests/types/response";
-import type { SerializedResponse } from "@onapi/contracts";
+import { BaseResponse } from "@onapi/shared/requests/types/response";
+import type { SerializedResponse } from "@onapi/shared/contracts";
 import type { ResponseContent } from "./content";
 import { copyStringToClipboard } from "@/shared/utils/clipboard";
 import { responseFormatMode } from "@/shared/utils/editFormat";
-import { parseStreamToRaw } from "@onapi/domain/utils/parse";
+import { parseStreamToRaw } from "@onapi/shared/utils/parse";
 
 import { RAW_ENCODE, RESPONSE_RESULT_TABS_LIST } from "./constants";
 

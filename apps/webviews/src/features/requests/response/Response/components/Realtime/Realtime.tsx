@@ -1,11 +1,11 @@
 import { hasCompletedResponse } from "@/features/requests/protocols/http/http-state";
 import type { HttpExecutionState } from "@/features/requests/protocols/http/http-state";
-import { responseText } from "@onapi/domain";
+import { responseText } from "@onapi/shared";
 import styles from "./Realtime.module.css";
 import { memo, useEffect, useRef } from "react";
 import { isEqual } from "lodash-es";
 import ResponseResult from "@/features/requests/response/ResponseResult/ResponseResult";
-import { STATUS_CODE } from "@onapi/domain/constants/common";
+import { STATUS_CODE } from "@onapi/shared/constants/common";
 import useSystemConfig from "@/features/settings/store/useSystemConfig";
 import {
   isEventStream,

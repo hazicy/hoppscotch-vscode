@@ -1,8 +1,8 @@
 import type {
   AuthOauth2,
   RequestParamsItem,
-} from "@onapi/domain/requests/types/auth";
-import { AUTH_OAUTH2_GRANT_TYPE_MAP } from "@onapi/domain/requests/constants/auth";
+} from "@onapi/shared/requests/types/auth";
+import { AUTH_OAUTH2_GRANT_TYPE_MAP } from "@onapi/shared/requests/constants/auth";
 import {
   resolveOAuth2Parameters,
   resolveOAuth2Variables,

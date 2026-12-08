@@ -1,14 +1,15 @@
 import { homedir } from "node:os";
 import * as vscode from "vscode";
-import type { EnvironmentScope } from "@onapi/domain";
+import type { EnvironmentScope } from "@onapi/shared";
 import {
   getCurrentProjectConfig,
   getProjectWorkspace,
   getProjectConfig,
   updateProjectConfig,
-} from "../../platform/storage/project-config";
-import { getStorageError } from "../../platform/storage";
-import { storageChanged } from "../../platform/storage/events";
+} from "../../storage/project-config";
+import { getStorageError } from "../../storage";
+import { storageChanged } from "../../storage/events";
+import { syncActiveHoppscotchWorkspace } from "../../hoppscotch";
 import { createEnvironmentPanel } from "./environment-panel";
 import { createImportDataPanel } from "../import/import-data-panel";
 
@@ -99,7 +100,16 @@ export function registerEnvironmentTree(context: vscode.ExtensionContext) {
       }
     }),
   );
-  command("onapi.environment.refresh", refresh);
+  command("onapi.environment.refresh", async () => {
+    try {
+      await syncActiveHoppscotchWorkspace(context);
+    } catch (error) {
+      void vscode.window.showErrorMessage(
+        `Hoppscotch sync failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+    refresh();
+  });
   command("onapi.environment.edit", (environment: EnvironmentScope) => {
     const current = provider
       .getChildren()

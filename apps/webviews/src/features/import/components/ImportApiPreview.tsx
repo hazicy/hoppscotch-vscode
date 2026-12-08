@@ -1,4 +1,4 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import type { ImportOptions } from "./ImportContent/options";
 import styles2 from "./ImportApiPreview.module.css";
 import { Alert, Spin } from "@/shared/ui/base";
@@ -20,7 +20,7 @@ import { BasicTable } from "@/shared/components";
 import Tree from "@/features/collections/components/Tree/Tree";
 
 import { Button, Empty, Tooltip } from "@/shared/ui";
-import { APIS_TARGET_TYPE_ENUM } from "@onapi/domain/requests/constants/index";
+import { APIS_TARGET_TYPE_ENUM } from "@onapi/shared/requests/constants/index";
 import useFolders from "@/features/collections/hooks/useFolders";
 import {
   APIPOST_FULL_ENV_OPTIONS,
@@ -29,9 +29,9 @@ import {
   IMPORT_TYPE_ENUM,
   ImportLocationEnum,
   SWAGGER_FULL_MODAL_OPTIONS,
-} from "@onapi/domain/settings/constants/settings";
+} from "@onapi/shared/settings/constants/settings";
 
-import { EnvList } from "@onapi/domain/environment/types/index";
+import { EnvList } from "@onapi/shared/environment/types/index";
 import { IDataModel } from "@/features/schemas/types";
 import { arrayToTreeObject } from "@/shared/utils/common";
 

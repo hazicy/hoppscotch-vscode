@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import protobuf from "protobufjs";
-import type { GrpcProtoFile } from "@onapi/domain/requests/grpc";
+import type { GrpcProtoFile } from "@onapi/shared/requests/grpc";
 
 /** Resolve local imports once and persist their contents, so saved definitions remain portable. */
 export async function importProtoFiles(

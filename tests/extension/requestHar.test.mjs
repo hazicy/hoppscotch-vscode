@@ -6,7 +6,7 @@ import { build } from "esbuild";
 import load from "../helpers/loadTypeScript.mjs";
 
 const require = createRequire(import.meta.url);
-const { requestUrl } = await load("packages/domain/src/index.ts", () => ({}));
+const { requestUrl } = await load("packages/shared/src/index.ts", () => ({}));
 const bundle = await build({
   entryPoints: [
     "apps/extension/src/features/requests/execution/http-runner.ts",
@@ -19,6 +19,16 @@ const bundle = await build({
     {
       name: "host-boundaries",
       setup(builder) {
+        builder.onResolve(
+          {
+            filter:
+              /^(vscode|@onapi\/runtime\/http\/adapter|.*\/hoppscotch\/mapper)$/,
+          },
+          () => ({
+            path: "host-stubs",
+            namespace: "host-stubs",
+          }),
+        );
         builder.onResolve({ filter: /^postman-collection$/ }, () => ({
           path: pathToFileURL(require.resolve("postman-collection")).href,
           external: true,
@@ -35,6 +45,8 @@ const bundle = await build({
         );
         builder.onLoad({ filter: /.*/, namespace: "host-stubs" }, () => ({
           contents: `
+          export class HttpAdapter {}
+          export const mapEditorRequest = () => {};
           export const getCurrentProjectConfig = context => context.config;
           export const getApiList = () => [];
           export const getApiListName = () => "test";
@@ -130,7 +142,7 @@ for (const type of ["jwt", "asap"]) {
       context,
     );
     assert.equal(request.auth.type, type);
-    assert.equal(request.auth.parameters().one("secret").value, "resolved");
+    assert.equal(request.auth[type][0].value, "resolved");
   });
 }
 
@@ -154,7 +166,7 @@ for (const activeEnvironment of ["env", "missing"]) {
       },
     );
     assert.equal(
-      request.url.toString(),
+      request.url,
       `https://example.com/${activeEnvironment === "env" ? "environment" : "collection"}`,
     );
   });

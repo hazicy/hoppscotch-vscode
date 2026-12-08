@@ -1,147 +1,108 @@
-import { owners } from "../helpers/executionOwners.mjs";
+import { createRequire } from "node:module";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import load, { nativeDependency } from "../helpers/loadTypeScript.mjs";
 
-const model = await load("packages/domain/src/index.ts", nativeDependency);
-const { requestCollection } = await load(
-  "apps/extension/src/features/requests/execution/http-runner.ts",
-  (id) => {
-    if (id.endsWith("/execution/owners")) return owners;
-    if (id === "./merge-http-state") return { mergeHttpState() {} };
-    if (id === "@onapi/domain") return model;
-    if (id === "@onapi/runtime/http/adapter") return { HttpAdapter: class {} };
-    if (id === "../../../platform/execution/service")
-      return { executionService: {} };
-    if (
-      /\/(?:project-config|request-storage|report-storage|collection-order|import-curl|prepare-options|html|host-utils|user-config)$/.test(
-        id,
-      )
-    )
-      return {
-        getCurrentProjectConfig: (context) => context.config,
-        getApiListName: () => "test",
-        getApiList: (context) => structuredClone(context.items || []),
-        getProjectWorkspace() {},
-        getProjectConfig: (context) => context.config,
-        updateProjectConfig() {},
-      };
-    if (id === "../request-status") return { setRequestResult() {} };
-    return nativeDependency(id);
-  },
+const require = createRequire(
+  new URL("../../apps/extension/package.json", import.meta.url),
 );
+const model = await load("packages/shared/src/index.ts", nativeDependency);
+const { mapEditorRequest, mapHoppscotchExportedJsonToEditorRecords } =
+  await load("apps/extension/src/hoppscotch/mapper.ts", (id) => {
+    if (id === "@onapi/shared") return model;
+    if (id === "@hoppscotch/data") return require(id);
+    return nativeDependency(id);
+  });
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
-test("sending an edited HTTP item uses the saved SDK projection and retains folder inheritance", () => {
-  const context = { config: { http: model.createDefaultHttpConfig() } };
-  const folder = {
-    id: "folder",
-    name: "Folder",
-    auth: { type: "basic", basic: [{ key: "username", value: "alice" }] },
-    variable: [{ key: "path", value: "users" }],
-    event: [
-      {
-        listen: "prerequest",
-        script: { exec: ["pm.variables.set('ready', true)"] },
-      },
-    ],
-    item: [
-      {
-        id: "request",
-        name: "Saved",
-        request: { method: "GET", url: "https://example.test" },
-      },
-    ],
-  };
-  context.items = model.fromPostmanCollection({ item: [folder] });
-  const before = plain(context.config);
-  const draft = {
+test("the editor produces a native REST request with query rows and scripts", () => {
+  const request = mapEditorRequest({
     id: "request",
-    kind: "api",
-    parentId: "folder",
-    project_id: "project",
     name: "Edited",
-    is_changed: 1,
+    kind: "api",
     request: {
       method: "POST",
       url: {
-        raw: "https://example.test/{{path}}",
-        host: ["example", "test"],
-        path: ["{{path}}"],
-        protocol: "https",
+        raw: "{{base}}/items?hidden=1",
+        query: [{ key: "hidden", value: "1", disabled: true }],
       },
-      header: [{ key: "X-Test", value: "yes", disabled: true }],
-      body: {
-        mode: "raw",
-        raw: '{"id":1}',
-        options: { raw: { language: "json" } },
-      },
+      body: { mode: "raw", raw: '{"value":"{{value}}"}' },
+      header: [{ key: "Content-Type", value: "application/json" }],
+      auth: { type: "bearer", bearer: [{ key: "token", value: "{{token}}" }] },
     },
     event: [
-      {
-        listen: "test",
-        script: {
-          exec: ["pm.test('ok', () => pm.response.to.have.status(200))"],
-        },
-      },
+      { listen: "test", script: { exec: ["hopp.test('result', () => {})"] } },
     ],
-    response: [],
-  };
-  const snapshot = plain(draft);
-  const collection = requestCollection(draft, context);
-  const sent = collection.item[0].item[0];
-  assert.deepEqual(
-    plain(sent),
-    plain(
-      model.toPostmanCollection([{ ...draft, parentId: "0" }], { item: [] })
-        .item[0],
-    ),
-  );
-  assert.deepEqual(plain(sent.request), draft.request);
-  assert.deepEqual(plain(sent.event), draft.event);
-  assert.deepEqual(plain(collection.item[0].auth), folder.auth);
-  assert.deepEqual(plain(collection.item[0].event), folder.event);
-  assert.equal("parentId" in sent, false);
-  assert.equal("is_changed" in sent, false);
-  assert.equal("pre_tasks" in sent.request, false);
-  assert.deepEqual(plain(context.config), before);
-  assert.deepEqual(plain(draft), snapshot);
+  });
+  assert.equal(request.endpoint, "<<base>>/items");
+  assert.deepEqual(plain(request.params), [
+    { key: "hidden", value: "1", active: false },
+  ]);
+  assert.equal(request.body.contentType, "application/json");
+  assert.equal(request.body.body, '{"value":"<<value>>"}');
+  assert.equal(request.auth.token, "<<token>>");
+  assert.equal(request.testScript, "hopp.test('result', () => {})");
 });
 
-test("an unsaved GraphQL request is appended with its SDK body and scripts intact", () => {
-  const context = { config: { http: model.createDefaultHttpConfig() } };
-  const request = {
-    method: "POST",
-    url: "https://example.test/graphql",
-    body: {
-      mode: "graphql",
-      graphql: { query: "{ users { id } }", variables: { limit: 1 } },
-    },
-  };
-  const event = [
-    {
-      listen: "prerequest",
-      script: { exec: ["pm.environment.set('sent', 'yes')"] },
-    },
-  ];
-  const collection = requestCollection(
-    {
-      id: "new",
-      parentId: "missing",
-      kind: "graphql",
-      name: "GraphQL",
-      request,
-      event,
-    },
-    context,
-  );
-  assert.deepEqual(plain(collection.item[0]), {
-    id: "new",
+test("the editor produces a native GraphQL request with serialized variables", () => {
+  const request = mapEditorRequest({
+    id: "graphql",
     name: "GraphQL",
-    event,
-    request,
+    kind: "graphql",
+    request: {
+      method: "POST",
+      url: "{{base}}/graphql",
+      body: {
+        mode: "graphql",
+        graphql: { query: "{ items { id } }", variables: { limit: 1 } },
+      },
+    },
   });
-  assert.equal(context.config.http.collection.item, undefined);
+  assert.equal(request.url, "<<base>>/graphql");
+  assert.equal(request.query, "{ items { id } }");
+  assert.equal(request.variables, '{"limit":1}');
+});
+
+test("Personal collections load when modern OAuth2 requests use nested or empty tokens", () => {
+  const auth = { authType: "oauth-2", authActive: true, addTo: "HEADERS" };
+  const rows = mapHoppscotchExportedJsonToEditorRecords(
+    JSON.stringify([
+      {
+        id: "personal",
+        name: "Personal endpoints",
+        requests: [
+          {
+            id: "token",
+            v: "17",
+            name: "Configured",
+            method: "GET",
+            endpoint: "https://example.test",
+            headers: [],
+            params: [],
+            auth: { ...auth, grantTypeInfo: { token: "<<accessToken>>" } },
+          },
+          {
+            id: "empty",
+            v: "17",
+            name: "Unconfigured",
+            method: "GET",
+            endpoint: "https://example.test",
+            headers: [],
+            params: [],
+            auth,
+          },
+        ],
+        folders: [],
+      },
+    ]),
+    "rest",
+  );
+  assert.deepEqual(
+    Array.from(rows, ({ id }) => id),
+    ["personal", "token", "empty"],
+  );
+  assert.equal(rows[1].request.auth.bearer[0].value, "{{accessToken}}");
+  assert.equal(rows[2].request.auth.bearer[0].value, "");
 });
 
 test("edited URLs extract path variables before file extensions and preserve their values", () => {

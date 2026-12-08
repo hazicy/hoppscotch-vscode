@@ -1,14 +1,14 @@
-import { createDefaultHttpConfig } from "@onapi/domain";
+import { createDefaultHttpConfig } from "@onapi/shared";
 import {
   INIT_ENV_LIST,
   INIT_SERVER_LIST,
-} from "@onapi/domain/project/constants/project";
+} from "@onapi/shared/project/constants/project";
 import { create } from "@/shared/state/store";
-import { EnvList, ServerItem } from "@onapi/domain/environment/types/index";
-import { SocketGlobalParams } from "@onapi/domain/project/types/index";
+import { EnvList, ServerItem } from "@onapi/shared/environment/types/index";
+import { SocketGlobalParams } from "@onapi/shared/project/types/index";
 
 type State = {
-  http: import("@onapi/domain").HttpProjectConfig;
+  http: import("@onapi/shared").HttpProjectConfig;
   globalParams: Partial<SocketGlobalParams>;
   globalParamsTabKey: string;
   /** Socket environment/server settings; HTTP scopes live only in http. */
@@ -29,7 +29,7 @@ type Action = {
   updateGlobalParams: (p: State["globalParams"]) => void;
   updateGlobalParamsTabKey: (p: State["globalParamsTabKey"]) => void;
   updateHttpEnvironments: (
-    p: import("@onapi/domain").EnvironmentScope[],
+    p: import("@onapi/shared").EnvironmentScope[],
   ) => void;
   updateServerList: (p: State["serverList"]) => void;
   updateEnvOpen: (p: State["envOpen"]) => void;

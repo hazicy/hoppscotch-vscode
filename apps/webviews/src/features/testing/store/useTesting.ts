@@ -1,5 +1,5 @@
-import type { TestingSendingData, TestingReportList } from "@onapi/contracts";
-import { ADD_CASE_DEFAULT } from "@onapi/domain/testing/constants/default/index";
+import type { TestingSendingData, TestingReportList } from "@onapi/shared/contracts";
+import { ADD_CASE_DEFAULT } from "@onapi/shared/testing/constants/default/index";
 import { create } from "@/shared/state/store";
 
 import {
@@ -7,12 +7,12 @@ import {
   TestingData,
   TestingDataListItem,
   TestingDetailData,
-} from "@onapi/domain/testing/types/index";
+} from "@onapi/shared/testing/types/index";
 import {
   RunnerTestingItem,
   Settings,
-} from "@onapi/domain/testing/types/common";
-import { TestingReportListRes } from "@onapi/domain/testing/types/res/index";
+} from "@onapi/shared/testing/types/common";
+import { TestingReportListRes } from "@onapi/shared/testing/types/res/index";
 
 type State = {
   // raw base data flat list

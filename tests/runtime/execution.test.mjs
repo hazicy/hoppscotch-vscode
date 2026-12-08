@@ -14,14 +14,14 @@ before(async () => {
   await build({
     stdin: {
       contents: `
-      export { ExecutionService } from './packages/core/src/index.ts';
+      export { ExecutionService } from './packages/runtime/src/execution/index.ts';
       export { HttpAdapter } from './packages/runtime/src/http/adapter.ts';
       export { WebSocketAdapter } from './packages/runtime/src/websocket/adapter.ts';
       export { SocketIoAdapter } from './packages/runtime/src/socketio/adapter.ts';
       export { reduceHttpExecutionEvent } from './apps/webviews/src/features/requests/protocols/http/http-state.ts';
       export { consumeExecutionEvent } from './apps/webviews/src/features/requests/execution/consume-event.ts';
       export { reduceSocketExecutionEvent } from './apps/webviews/src/features/requests/protocols/shared/socket-state.ts';
-      export { relayExecutionEvent } from './apps/extension/src/platform/execution/webview-relay.ts';
+      export { relayExecutionEvent } from './apps/extension/src/runner/webview-relay.ts';
     `,
       resolveDir: process.cwd(),
       loader: "ts",
@@ -459,7 +459,22 @@ test(
   },
 );
 
-test("HTTP adapter forwards real GraphQL, SSE, assertions and variable updates through core", async () => {
+const noAuth = { authType: "none", authActive: true };
+const rest = (name, endpoint, scripts = {}) => ({
+  v: "1",
+  name,
+  endpoint,
+  method: "GET",
+  headers: [],
+  params: [],
+  auth: noAuth,
+  body: { contentType: null, body: null },
+  preRequestScript: "",
+  testScript: "",
+  ...scripts,
+});
+
+test("HTTP adapter forwards GraphQL responses, SSE and QuickJS assertions through core", async () => {
   await buildRuntime({ outdir: "test-results/adapter-runtime" });
   server = createServer(async (req, res) => {
     if (req.url === "/sse") {
@@ -470,8 +485,7 @@ test("HTTP adapter forwards real GraphQL, SSE, assertions and variable updates t
       let body = "";
       for await (const data of req) body += data;
       res.setHeader("content-type", "application/json");
-      res.setHeader("set-cookie", "session=saved; Path=/");
-      res.end(JSON.stringify({ body: JSON.parse(body) }));
+      res.end(JSON.stringify({ body: body ? JSON.parse(body) : null }));
     }
   });
   server.listen(0, "127.0.0.1");
@@ -480,94 +494,93 @@ test("HTTP adapter forwards real GraphQL, SSE, assertions and variable updates t
   const events = [];
   const result = await new modules.ExecutionService().execute(
     new modules.HttpAdapter(
-      pathToFileURL(path.resolve("test-results/adapter-runtime/worker.js")),
+      pathToFileURL(
+        path.resolve("test-results/adapter-runtime/sandbox/worker.mjs"),
+      ),
     ),
     {
-      collection: {
-        info: { name: "Protocols" },
-        item: [
-          {
+      requests: [
+        {
+          id: "graphql",
+          request: {
+            v: 2,
             name: "GraphQL",
-            request: {
-              method: "POST",
-              url: `${address}/graphql`,
-              body: {
-                mode: "graphql",
-                graphql: { query: "query { hello }", variables: "{}" },
-              },
-            },
-            event: [
-              {
-                listen: "test",
-                script: {
-                  exec: [
-                    'pm.test("query", () => pm.expect(pm.response.json().body.query).to.eql("query { hello }")); pm.environment.set("saved", "yes");',
-                  ],
-                },
-              },
-            ],
+            url: `${address}/graphql`,
+            query: "query { hello }",
+            variables: "{}",
+            headers: [],
+            auth: noAuth,
           },
-          { name: "SSE", request: { method: "GET", url: `${address}/sse` } },
-        ],
-      },
-      options: { environment: { id: "env", values: [] } },
+        },
+        {
+          id: "sse",
+          request: rest("SSE", "<<base>>/sse", {
+            preRequestScript: `hopp.env.set("base", ${JSON.stringify(address)})`,
+            testScript:
+              'hopp.test("stream", () => hopp.expect(hopp.response.statusCode).toBe(200))',
+          }),
+        },
+      ],
     },
-    { sessionId: "http", observer: (e) => events.push(e) },
+    { sessionId: "http", observer: (event) => events.push(event) },
   );
   assert.equal(result.error, null);
-  assert.ok(
-    result.environment.values.some(
-      (v) => v.key === "saved" && v.value === "yes",
-    ),
+  const responses = events.filter(
+    (event) => event.event.type === "response.received",
   );
-  assert.ok(result.cookieJar);
-  assert.equal(
-    events.filter((e) => e.event.type === "response.received").length,
-    2,
-  );
-  assert.ok(events.some((e) => e.event.type === "response.chunk"));
+  assert.equal(responses.length, 2);
+  const body = Buffer.from(
+    responses[0].event.native.response.stream.data,
+  ).toString();
+  assert.equal(JSON.parse(body).body.query, "query { hello }");
+  assert.ok(events.some((event) => event.event.type === "response.chunk"));
   assert.ok(
     events.some(
-      (e) =>
-        e.event.type === "assertion.completed" &&
-        e.event.native.assertions.some(
-          (a) => a.name === "query" && a.passed && !a.error,
+      (event) =>
+        event.event.type === "assertion.completed" &&
+        event.event.native.assertions.some(
+          (assertion) => assertion.assertion === "stream" && !assertion.error,
         ),
-    ),
-    JSON.stringify(
-      events.filter((e) => e.event.type === "assertion.completed"),
     ),
   );
   assert.equal(events.at(-1).event.type, "session.closed");
 });
 
-test("HTTP worker failure and cancellation emit one native done and close the core execution", async () => {
-  const service = new modules.ExecutionService(),
-    failed = [];
-  await assert.rejects(
-    service.execute(
-      new modules.HttpAdapter(
-        pathToFileURL(path.resolve("test-results/no-such-worker.js")),
-      ),
-      { collection: {}, options: {} },
-      { sessionId: "broken", observer: (e) => failed.push(e) },
-    ),
+test("HTTP script worker failure and cancellation emit one terminal event", async () => {
+  const service = new modules.ExecutionService();
+  const failed = [];
+  const worker = pathToFileURL(path.resolve("test-results/no-such-worker.mjs"));
+  const plan = {
+    requests: [
+      {
+        id: "one",
+        request: rest("Script", "http://127.0.0.1/", {
+          preRequestScript: 'hopp.env.set("key", "value")',
+        }),
+      },
+    ],
+  };
+  const result = await service.execute(new modules.HttpAdapter(worker), plan, {
+    sessionId: "broken",
+    observer: (event) => failed.push(event),
+  });
+  assert.match(result.error.message, /no-such-worker/);
+  assert.equal(
+    failed.filter((event) => event.event.native?.type === "done").length,
+    1,
   );
-  assert.equal(failed.filter((e) => e.event.native?.type === "done").length, 1);
-  assert.equal(failed.at(-1).event.type, "session.closed");
-  const adapter = new modules.HttpAdapter(
-    pathToFileURL(path.resolve("test-results/adapter-runtime/worker.js")),
-  );
-  const events = [];
-  const execution = service.execute(
-    adapter,
-    { collection: { info: { name: "Cancel" }, item: [] }, options: {} },
-    { sessionId: "cancel", observer: (e) => events.push(e) },
-  );
+  const adapter = new modules.HttpAdapter(worker);
+  const cancelled = [];
+  const execution = service.execute(adapter, plan, {
+    sessionId: "cancel",
+    observer: (event) => cancelled.push(event),
+  });
   adapter.cancel();
-  const result = await execution;
-  assert.match(result.error.message, /Run stopped/);
-  assert.equal(events.filter((e) => e.event.native?.type === "done").length, 1);
+  assert.match((await execution).error.message, /Run cancelled/);
+  assert.equal(
+    cancelled.filter((event) => event.event.native?.type === "done").length,
+    1,
+  );
 });
 
 after(() => {

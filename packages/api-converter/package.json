@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@onapi/domain": "workspace:*"
+    "@onapi/shared": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "~26.6.5"

@@ -1,7 +1,7 @@
 import {
   editorRecordSchema,
   type EditorRecord,
-} from "@onapi/domain/requests/record";
+} from "@onapi/shared/requests/record";
 import { sendRequestPanelMessage } from "@/shared/bridge/request-panel";
 import styles from "./RequestWorkspace.module.css";
 import { Flex } from "@/shared/ui/base";
@@ -41,8 +41,6 @@ function preloadableProtocol<Props extends object>(
 
 const protocolLoaders = {
   grpc: preloadableProtocol(() => import("./protocols/grpc/GrpcDebug")),
-  ai: preloadableProtocol(() => import("./protocols/ai/AiDebug")),
-  mcp: preloadableProtocol(() => import("./protocols/mcp/McpDebug")),
   api: preloadableProtocol(() => import("./protocols/http/HttpDebug")),
   folder: preloadableProtocol(
     () => import("../collections/components/FolderEditor/FolderEditor"),
@@ -62,8 +60,6 @@ export function preloadRequestProtocol(type: string) {
   return protocol?.preload();
 }
 const GrpcDebug = protocolLoaders.grpc.Component;
-const AiDebug = protocolLoaders.ai.Component;
-const McpDebug = protocolLoaders.mcp.Component;
 const ApiDebug = protocolLoaders.api.Component;
 const Folder = protocolLoaders.folder.Component;
 const WebSocketDebug = protocolLoaders.websocket.Component;
@@ -72,9 +68,9 @@ const GraphqlDebug = protocolLoaders.graphql.Component;
 if (window.vscodeData?.kind) {
   void preloadRequestProtocol(window.vscodeData.kind)?.catch(() => {});
 }
-import { APIS_TARGET_TYPE_ENUM } from "@onapi/domain/requests/constants/index";
-import { WebSocketDetailsData } from "@onapi/domain/requests/types/websocket";
-import { SocketIoDetailsData } from "@onapi/domain/requests/types/socketio";
+import { APIS_TARGET_TYPE_ENUM } from "@onapi/shared/requests/constants/index";
+import { WebSocketDetailsData } from "@onapi/shared/requests/types/websocket";
+import { SocketIoDetailsData } from "@onapi/shared/requests/types/socketio";
 
 // Inside the Suspense boundary: runs after the selected protocol has committed.
 function RequestWorkspaceReady() {
@@ -158,21 +154,6 @@ const RequestWorkspace: React.FC = () => {
     if (activeRequest.kind === "grpc") {
       return (
         <GrpcDebug
-          key={activeRequest.id}
-          apisData={activeRequest}
-          onApisDataChange={onApisDataChange}
-        />
-      );
-    }
-    if (activeRequest.kind === "ai" || activeRequest.kind === "mcp") {
-      return activeRequest.kind === "ai" ? (
-        <AiDebug
-          key={activeRequest.id}
-          apisData={activeRequest}
-          onApisDataChange={onApisDataChange}
-        />
-      ) : (
-        <McpDebug
           key={activeRequest.id}
           apisData={activeRequest}
           onApisDataChange={onApisDataChange}

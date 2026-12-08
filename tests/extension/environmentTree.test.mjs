@@ -112,12 +112,14 @@ async function fixture() {
             },
           },
         };
-      if (id.endsWith("platform/storage"))
+      if (id.endsWith("storage"))
         return { getStorageError: () => error };
       if (id === "./environment-panel")
         return { createEnvironmentPanel: (data) => opened.push(data) };
       if (id.endsWith("import-data-panel"))
         return { createImportDataPanel: (data) => imported.push(data) };
+      if (id.endsWith("/hoppscotch"))
+        return { syncActiveHoppscotchWorkspace: async () => false };
       throw new Error(`Unexpected dependency ${id}`);
     },
     { Buffer },

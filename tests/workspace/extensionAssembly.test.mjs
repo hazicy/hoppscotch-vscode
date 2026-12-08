@@ -21,8 +21,8 @@ test("concurrent assembly keeps published Workers available and never exposes pa
   const files = {
     "apps/extension/.build/extension.js": "export function activate() {}",
     "apps/webviews/dist/tagPanel.js": "webview",
-    "packages/runtime/dist/worker.js": newWorker,
-    "packages/runtime/dist/postman.cjs": newRuntime,
+    "packages/runtime/dist/sandbox/worker.mjs": newWorker,
+    "packages/runtime/dist/sandbox/node.js": newRuntime,
     "apps/webviews/public/images/icon.svg": "icon",
     "apps/webviews/public/scalar.standalone.js": "scalar",
     "apps/webviews/public/scalar.LICENSE.txt": "MIT",
@@ -33,8 +33,8 @@ test("concurrent assembly keeps published Workers available and never exposes pa
     "apps/extension/package.json": JSON.stringify({
       repository: "https://example.com/repo.git",
     }),
-    "apps/extension/dist/runtime/worker.js": oldWorker,
-    "apps/extension/dist/runtime/postman.cjs": oldRuntime,
+    "apps/extension/dist/runtime/sandbox/worker.mjs": oldWorker,
+    "apps/extension/dist/runtime/sandbox/node.js": oldRuntime,
   };
   try {
     for (const [file, contents] of Object.entries(files)) {
@@ -52,11 +52,11 @@ test("concurrent assembly keeps published Workers available and never exposes pa
     let reads = 0;
     while (!finished) {
       const worker = await readFile(
-        path.join(root, "apps/extension/dist/runtime/worker.js"),
+        path.join(root, "apps/extension/dist/runtime/sandbox/worker.mjs"),
         "utf8",
       );
       const runtime = await readFile(
-        path.join(root, "apps/extension/dist/runtime/postman.cjs"),
+        path.join(root, "apps/extension/dist/runtime/sandbox/node.js"),
         "utf8",
       );
       assert.ok([oldWorker, newWorker].includes(worker));
@@ -67,14 +67,14 @@ test("concurrent assembly keeps published Workers available and never exposes pa
     assert.ok(reads > 0);
     assert.equal(
       await readFile(
-        path.join(root, "apps/extension/dist/runtime/worker.js"),
+        path.join(root, "apps/extension/dist/runtime/sandbox/worker.mjs"),
         "utf8",
       ),
       newWorker,
     );
     assert.equal(
       await readFile(
-        path.join(root, "apps/extension/dist/runtime/postman.cjs"),
+        path.join(root, "apps/extension/dist/runtime/sandbox/node.js"),
         "utf8",
       ),
       newRuntime,

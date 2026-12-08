@@ -1,0 +1,97 @@
+import type { EditorRecord } from "@onapi/shared/requests/record";
+import { STATUS_CODE } from "@onapi/shared/constants/common";
+import {
+  CASE_ITEM_TYPE,
+  TESTING_TYPE,
+} from "@onapi/shared/testing/constants/index";
+import { CaseItem, Settings } from "@onapi/shared/testing/types/common";
+
+/**Test case list */
+export type TestingData = {
+  /**Project ID */
+  project_id: string;
+  parentId: string;
+  /**Test case ID */
+  testing_id: string;
+  /**Parent name */
+  parent_name: string;
+  /**Test case name */
+  name: string;
+  /**Test case type */
+  testing_type: TESTING_TYPE;
+  /**Version */
+  version: number;
+  /**Sort order */
+  sort: number;
+  /**Created at */
+  created_at: Date;
+  /**Created by */
+  created_user: User;
+  /**Created at */
+  updated_at: Date;
+  /**Updated by */
+  updated_user: User;
+  /**Last executor */
+  last_report_user: User;
+  /**Last execution time */
+  last_report_at: Date;
+  // Whether modified
+  is_changed?: STATUS_CODE;
+  // Whether conflicted
+  is_conflicted?: STATUS_CODE;
+  // Whether forced
+  is_force?: STATUS_CODE;
+  // Whether deleted
+  is_deleted?: STATUS_CODE;
+  /**Directory display name */
+  display_request_directory: string;
+  /**Test case reference relationship, checks for circular references */
+  case_references: string[];
+  /**API IDs used by current case (including APIs, API cases, referenced cases) */
+  references_ids: string[];
+};
+
+/**Test case details */
+export type TestingDetailData = {
+  settings: Settings;
+  event_list: CaseItem[];
+} & TestingData;
+
+export type EventItem = {
+  event_id: string;
+  test_id: string;
+  project_id: string;
+  type: CASE_ITEM_TYPE;
+  enabled: STATUS_CODE;
+  sort: number;
+  data: EditorRecord;
+  parent_event_id: string;
+  /**Whether bidirectional sync */
+  auto_sync?: boolean;
+};
+
+export type User = {
+  uid: string;
+  nick_name: string;
+  portrait: string;
+};
+
+/**
+ * Continuous integration list
+ */
+
+/**
+ * Test data list item
+ */
+
+/**
+ * Test data list
+ */
+export type TestingDataListItem = {
+  project_id: string;
+  testing_id: string;
+  iterates_id: string;
+  name: string;
+  created_at: string;
+  data_list: { env_id: string; data: any[] }[];
+};

@@ -1,4 +1,4 @@
-import { DocPageData, ShareInfoData } from "@onapi/domain/sharing/types/share";
+import { DocPageData, ShareInfoData } from "@onapi/shared/sharing/types/share";
 import { create } from "zustand";
 
 type State = {

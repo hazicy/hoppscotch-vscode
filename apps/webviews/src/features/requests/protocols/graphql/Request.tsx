@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import type {
   HttpEditorProps,
   HttpEditorRecord,
-} from "@onapi/domain/requests/record";
+} from "@onapi/shared/requests/record";
 import styles from "./Request.module.css";
 import { memo, ReactNode } from "react";
 
@@ -12,8 +12,8 @@ import GraphQLQuery from "@/features/requests/protocols/graphql/editor/GraphQLQu
 
 import context from "@/shared/components/RawEditor/requestEditorContext";
 import RequestPanel from "@/features/requests/editor/Request/Request";
-import { GraphQLChangeFuncType } from "@onapi/domain/requests/types/graphql";
-import { DirectionType } from "@onapi/domain/types/common";
+import { GraphQLChangeFuncType } from "@onapi/shared/requests/types/graphql";
+import { DirectionType } from "@onapi/shared/types/common";
 
 const Request = memo(
   (

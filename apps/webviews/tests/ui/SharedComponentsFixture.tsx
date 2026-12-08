@@ -9,7 +9,7 @@ import {
 } from "@/shared/contexts/variable-controls";
 import useSystemConfig from "@/features/settings/store/useSystemConfig";
 import { useGlobal } from "@/app/store";
-import type { ApisBaseDataItem } from "@onapi/domain/requests/types/base";
+import type { ApisBaseDataItem } from "@onapi/shared/requests/types/base";
 import { App, modal } from "@/shared/ui/base";
 import LayoutControl from "@/shared/components/ResizablePanels/LayoutControl";
 import ResizablePanels from "@/shared/components/ResizablePanels/ResizablePanels";

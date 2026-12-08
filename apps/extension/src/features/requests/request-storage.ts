@@ -1,9 +1,9 @@
 import { cloneDeep } from "lodash-es";
-import { requestDefinition } from "@onapi/domain";
+import { requestDefinition } from "@onapi/shared";
 import {
   editorRecordSchema,
   type EditorRecord,
-} from "@onapi/domain/requests/record";
+} from "@onapi/shared/requests/record";
 import { DEFAULT_TARGET_NAME } from "../../app/config";
 import { getMaxSort } from "../collections/collection-order";
 
@@ -11,9 +11,10 @@ import * as vscode from "vscode";
 import {
   getStorageError,
   readStoredData,
-  writeStoredData,
-  updateStoredData,
-} from "../../platform/storage/index";
+  trackStorageWrite,
+} from "../../storage/index";
+import { hoppscotchStores } from "../../hoppscotch/store";
+import { getProjectWorkspace } from "../../storage/project-config";
 export const getApiList = (
   context: vscode.ExtensionContext,
 ): EditorRecord[] => {
@@ -23,7 +24,7 @@ export const getApiList = (
 export const setApiList = (
   items: EditorRecord[],
   context: vscode.ExtensionContext,
-) => writeStoredData(context, getApiListName(context), items);
+) => updateApiListForWorkspace(context, getApiListName(context), () => items);
 
 export const updateApiList = (
   context: vscode.ExtensionContext,
@@ -34,20 +35,19 @@ export const updateApiListForWorkspace = (
   context: vscode.ExtensionContext,
   workspace: string,
   change: (items: EditorRecord[]) => EditorRecord[],
-) => updateStoredData(context, workspace, change);
+) =>
+  trackStorageWrite(context, () => {
+    const store = hoppscotchStores.get(context);
+    if (!store) {
+      throw new Error("Hoppscotch store is unavailable");
+    }
+    return store.updateCollections(workspace, change);
+  });
 
 export const getApiListName = (context: vscode.ExtensionContext) => {
   try {
-    let user_config: any = context.globalState.get("userConfig") || {};
-    let apiListName = "apiList";
-    if (
-      user_config?.currentProject &&
-      user_config?.currentProject?.project_id !== "-1"
-    ) {
-      apiListName = apiListName + `:${user_config.currentProject.project_id}`;
-    } else {
-    }
-    return apiListName;
+    const { projectId } = getProjectWorkspace(context);
+    return projectId !== "-1" ? `apiList:${projectId}` : "apiList";
   } catch (error) {
     return "apiList";
   }
@@ -128,5 +128,9 @@ export async function writeEditorRequest(
         : `Failed to save requests: ${getStorageError(context) || "unknown storage error"}`,
     );
   }
-  return definition;
+  return (
+    readStoredData(context, workspace, []).find(
+      (item: EditorRecord) => item.id === definition.id,
+    ) ?? definition
+  );
 }

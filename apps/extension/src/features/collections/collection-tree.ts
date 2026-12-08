@@ -1,4 +1,4 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 
 type CollectionItem = Pick<EditorRecord, "id" | "parentId" | "kind" | "sort">;
 

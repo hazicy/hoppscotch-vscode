@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { DirectionType } from "@onapi/domain/types/common";
+import type { DirectionType } from "@onapi/shared/types/common";
 
 export interface PanelPreferences {
   direction?: DirectionType;

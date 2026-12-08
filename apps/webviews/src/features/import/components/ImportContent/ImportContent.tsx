@@ -3,7 +3,7 @@ import { cloneDeep, isArray } from "lodash-es";
 import {
   IMPORT_TYPE_ENUM,
   ImportLocationEnum,
-} from "@onapi/domain/settings/constants/settings";
+} from "@onapi/shared/settings/constants/settings";
 import ImportApiPreview from "../ImportApiPreview";
 import type { ImportOptions } from "./options";
 import useImportData from "../../store/useImportData";

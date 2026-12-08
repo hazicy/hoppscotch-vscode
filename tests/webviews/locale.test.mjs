@@ -5,13 +5,13 @@ import load, { nativeDependency } from "../helpers/loadTypeScript.mjs";
 
 const en = JSON.parse(
   fs.readFileSync(
-    new URL("../../packages/domain/src/locale/en_US.json", import.meta.url),
+    new URL("../../packages/shared/src/locale/en_US.json", import.meta.url),
     "utf8",
   ),
 );
 const zh = JSON.parse(
   fs.readFileSync(
-    new URL("../../packages/domain/src/locale/zh_CN.json", import.meta.url),
+    new URL("../../packages/shared/src/locale/zh_CN.json", import.meta.url),
     "utf8",
   ),
 );
@@ -78,7 +78,7 @@ test("auth option labels follow the active language without changing protocol va
     resources: { en: { translation: en }, "zh-cn": { translation: zh } },
   });
   const auth = await load(
-    "packages/domain/src/requests/constants/auth.ts",
+    "packages/shared/src/requests/constants/auth.ts",
     (id) => {
       if (id === "i18next") return locale;
       throw new Error(`Unexpected dependency ${id}`);
@@ -111,7 +111,7 @@ test("literal translation references point to existing catalog entries", () => {
   for (const directory of [
     "apps/webviews/src/",
     "apps/extension/src/",
-    "packages/domain/src/",
+    "packages/shared/src/",
   ]) {
     for (const file of walk(new URL(`../../${directory}`, import.meta.url))) {
       const source = fs.readFileSync(file, "utf8");

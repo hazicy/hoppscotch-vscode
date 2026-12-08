@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type {
   GrpcDefinition,
   GrpcCallConfig,
-} from "@onapi/domain/requests/grpc";
+} from "@onapi/shared/requests/grpc";
 import {
   loadDescriptorSchema,
   loadProtoSchema,

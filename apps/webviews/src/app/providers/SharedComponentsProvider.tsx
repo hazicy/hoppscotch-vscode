@@ -6,7 +6,7 @@ import VarInput from "@/features/variables/components/VarInput/VarInput";
 import VarInsertPop from "@/features/variables/components/VarInsertPop/VarInsertPop";
 import { VAR_OPTIONS_KEY } from "@/features/variables/constants/variable";
 import { getEditorVariable } from "@/features/variables/utils/editor-variable";
-import { InsertAction } from "@onapi/domain/requests/types/variable";
+import { InsertAction } from "@onapi/shared/requests/types/variable";
 import { EditorPreferencesContext } from "@/shared/contexts/editor-preferences";
 import {
   VariableControlsContext,
@@ -20,7 +20,7 @@ import {
   PanelPreferencesContext,
   type PanelPreferences,
 } from "@/shared/contexts/panel-preferences";
-import { STATUS_CODE } from "@onapi/domain/constants/common";
+import { STATUS_CODE } from "@onapi/shared/constants/common";
 
 function VariableInsert({ onChange, ...props }: VariableInsertProps) {
   return (

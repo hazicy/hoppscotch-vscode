@@ -1,8 +1,8 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
-import type { HttpProjectConfig } from "@onapi/domain";
+import type { EditorRecord } from "@onapi/shared/requests/record";
+import type { HttpProjectConfig } from "@onapi/shared";
 import { create } from "@/shared/state/store";
 
-import { EnvList } from "@onapi/domain/environment/types/index";
+import { EnvList } from "@onapi/shared/environment/types/index";
 import { IDataModel } from "@/features/schemas/types";
 
 type State = {

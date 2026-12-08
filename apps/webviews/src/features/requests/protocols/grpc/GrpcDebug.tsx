@@ -3,8 +3,7 @@ import RequestToolbar from "@/features/requests/components/RequestToolbar";
 import RequestTabs from "@/features/requests/components/RequestTabs";
 import RequestAction from "@/features/requests/components/RequestAction";
 import { useRef, useState } from "react";
-import type { GrpcEditorRecord } from "@onapi/domain/requests/record";
-import { sendRequestPanelMessage } from "@/shared/bridge/request-panel";
+import type { GrpcEditorRecord } from "@onapi/shared/requests/record";
 import CodeEditor, {
   type CodeEditorRef,
 } from "@/shared/components/CodeEditor/CodeEditor";
@@ -148,14 +147,6 @@ export default function GrpcDebug({
             {t("ui.select_a_method")}
           </button>
         )}
-        <button
-          className={styles.save}
-          onClick={() =>
-            sendRequestPanelMessage({ action: "saveApiData", data: record })
-          }
-        >
-          {t("ui.save")}
-        </button>
         <RequestAction
           label={controller.busy ? t("ui.cancel") : t("ui.invoke")}
           stopping={controller.busy}

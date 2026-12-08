@@ -3,9 +3,11 @@ import {
   requestDecoration,
   requestStatusChanged,
 } from "../requests/request-status";
-import { getCurrentProjectConfig } from "../../platform/storage/project-config";
+import { getCurrentProjectConfig } from "../../storage/project-config";
 import { getApiListName } from "../requests/request-storage";
-import { storageChanged } from "../../platform/storage/events";
+import { storageChanged } from "../../storage/events";
+import { syncActiveHoppscotchWorkspace } from "../../hoppscotch";
+import { getWorkspaceStore } from "../../hoppscotch/workspace-store";
 import { SidebarTreeProvider } from "./tree-provider";
 import { RequestTreeDragController } from "./tree-drag";
 import { createSidebarCommandContext } from "./command-context";
@@ -112,13 +114,31 @@ export function registerSidebarTree(context: vscode.ExtensionContext) {
         refresh();
       }
     }),
+    getWorkspaceStore(context).onDidChangeState((state) => {
+      view.description =
+        state.status === "signed-out"
+          ? undefined
+          : state.workspace.role === "VIEWER"
+            ? `${state.workspace.name} (Read-only)`
+            : state.workspace.name;
+      refresh();
+    }),
   );
   const commands = createSidebarCommandContext(context, list, refresh);
   registerRequestCommands(commands);
   registerTestCommands(commands);
   registerShareCommands(commands);
   const { command } = commands;
-  command("onapi.tree.refresh", () => refresh());
+  command("onapi.tree.refresh", async () => {
+    try {
+      await syncActiveHoppscotchWorkspace(context);
+    } catch (error) {
+      void vscode.window.showErrorMessage(
+        `Hoppscotch sync failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+    refresh();
+  });
   command("onapi.tree.filter", async () => {
     const value = await vscode.window.showInputBox({
       title: zh ? "筛选接口和历史" : "Filter Requests and History",
