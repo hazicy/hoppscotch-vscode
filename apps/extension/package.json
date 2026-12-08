@@ -53,13 +53,11 @@
     "@onapi/runtime": "workspace:*",
     "axios": "^1.20.0",
     "curl-to-postmanv2": "^1.8.7",
-    "express": "^5.3.0",
     "i18next": "^26.5.10",
     "lodash-es": "^4.18.1",
     "prettier": "^3.9.10"
   },
   "devDependencies": {
-    "@types/express": "^5.0.6",
     "@types/lodash-es": "^4.17.12",
     "@types/node": "~26.6.5",
     "@types/postman-collection": "^3.5.11",
@@ -77,11 +75,6 @@
     "configuration": {
       "title": "%configuration.title%",
       "properties": {
-        "onapi.documentServicePort": {
-          "type": "number",
-          "default": 3000,
-          "description": "%configuration.documentServicePort.description%"
-        },
         "onapi.hoppscotch.serverUrl": {
           "type": "string",
           "default": "https://hoppscotch.io",

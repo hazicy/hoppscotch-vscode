@@ -10,9 +10,7 @@ import { openTestReportEditor } from "./features/testing/test-report-editor";
 import { exportProject } from "./features/export/export-flow";
 import { onThemeChange, onFontSizeChange } from "./platform/theme";
 import { initializePlugin } from "./app/initialize";
-import { restartServer, startDocsServer } from "./features/documentation";
 import { createShareListPanel } from "./features/sharing/share-list-panel";
-import { isNumber } from "lodash-es";
 import { handleMessage } from "./features/sidebar/sidebar-handler";
 import type { WorkspaceGroup } from "@onapi/shared/project/types/workspace";
 import { registerSidebarTree } from "./features/sidebar/register";
@@ -46,13 +44,6 @@ export async function activate(context: vscode.ExtensionContext) {
     void vscode.window.showErrorMessage(String(error));
   }
 
-  // Read user's saved enableFeature configuration value
-  const config = vscode.workspace.getConfiguration("onapi");
-  const documentServicePort = config.get<number>("documentServicePort", 3000);
-
-  // Start local document sharing service
-  startDocsServer(context, documentServicePort);
-
   vscode.workspace.onDidChangeConfiguration((event) => {
     // Monitor theme changes
     if (event.affectsConfiguration("workbench.colorTheme")) {
@@ -64,17 +55,6 @@ export async function activate(context: vscode.ExtensionContext) {
       event.affectsConfiguration("editor.fontFamily")
     ) {
       onFontSizeChange(context);
-    }
-    // Monitor document service port changes
-    if (event.affectsConfiguration("onapi.documentServicePort")) {
-      const newConfig = vscode.workspace.getConfiguration("onapi");
-      const newdocumentServicePort = newConfig.get<number>(
-        "documentServicePort",
-        3000,
-      );
-      if (isNumber(newdocumentServicePort)) {
-        restartServer(context, newdocumentServicePort);
-      }
     }
   });
 
