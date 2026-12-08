@@ -1,4 +1,12 @@
 import * as vscode from "vscode";
+import {
+  PERSONAL_WORKSPACE_ID,
+  canEditWorkspace,
+  createPersonalWorkspace,
+  createTeamWorkspace,
+  type HoppscotchSyncStatus,
+  type HoppscotchWorkspace,
+} from "@onapi/domain/hoppscotch/workspace";
 import { DEFAULT_PROJECT } from "@onapi/domain/project/constants/project";
 import type {
   Workspace,
@@ -18,8 +26,44 @@ import {
   mapHoppscotchEnvironmentsToScopes,
 } from "./mapper";
 
-export const HOPPSCOTCH_PERSONAL_PROJECT_ID = "hoppscotch-personal";
+export const HOPPSCOTCH_PERSONAL_PROJECT_ID = PERSONAL_WORKSPACE_ID;
 export const HOPPSCOTCH_TEAM_GROUP_ID = "hoppscotch-workspaces";
+
+let currentSyncStatus: HoppscotchSyncStatus = {
+  state: "idle",
+  pendingMutations: 0,
+};
+
+export const hoppscotchSyncStatusChanged =
+  new vscode.EventEmitter<HoppscotchSyncStatus>();
+
+export function getHoppscotchSyncStatus(): HoppscotchSyncStatus {
+  return { ...currentSyncStatus };
+}
+
+function updateSyncStatus(patch: Partial<HoppscotchSyncStatus>) {
+  currentSyncStatus = {
+    ...currentSyncStatus,
+    ...patch,
+  };
+  hoppscotchSyncStatusChanged.fire(getHoppscotchSyncStatus());
+}
+
+export function getActiveHoppscotchWorkspaceModel(
+  context: vscode.ExtensionContext,
+): HoppscotchWorkspace {
+  const workspaces =
+    context.globalState.get<HoppscotchWorkspace[]>("hoppscotchWorkspaces") ??
+    [];
+  const userConfig: Record<string, any> =
+    context.globalState.get("userConfig") || {};
+  const projectId: string =
+    userConfig?.currentProject?.project_id || HOPPSCOTCH_PERSONAL_PROJECT_ID;
+  return (
+    workspaces.find((item) => item.id === projectId) ??
+    createPersonalWorkspace()
+  );
+}
 
 function getActiveHoppscotchWorkspace(context: vscode.ExtensionContext): {
   isPersonal: boolean;
@@ -45,6 +89,17 @@ export async function syncHoppscotchWorkspaces(
 
   const client = new HoppscotchGraphQLClient(context);
   const [me, teams] = await Promise.all([client.getMe(), client.getMyTeams()]);
+
+  const hoppWorkspaces: HoppscotchWorkspace[] = [
+    createPersonalWorkspace(),
+    ...teams.map((team) =>
+      createTeamWorkspace({
+        id: team.id,
+        name: team.name,
+        role: team.myRole,
+      }),
+    ),
+  ];
 
   const personalWorkspace: Workspace = {
     ...DEFAULT_PROJECT,
@@ -74,6 +129,7 @@ export async function syncHoppscotchWorkspaces(
     allProjects.find((p) => p.project_id === prevProjectId) ||
     personalWorkspace;
 
+  await context.globalState.update("hoppscotchWorkspaces", hoppWorkspaces);
   await context.globalState.update("userConfig", {
     ...prevUserConfig,
     userInfo: me
@@ -114,11 +170,23 @@ export async function syncActiveHoppscotchWorkspace(
   if (!store) {
     throw new Error("Hoppscotch store is unavailable");
   }
-  const [loaded, envs] = await Promise.all([
-    store.refreshCollections(`apiList:${workspace.projectId}`),
-    teamId ? client.getTeamEnvironments(teamId) : client.getUserEnvironments(),
-  ]);
+  updateSyncStatus({ state: "syncing", error: undefined });
+  let loaded: boolean;
+  let envs: import("./types").HoppscotchEnvironment[];
+  try {
+    [loaded, envs] = await Promise.all([
+      store.refreshCollections(`apiList:${workspace.projectId}`),
+      teamId ? client.getTeamEnvironments(teamId) : client.getUserEnvironments(),
+    ]);
+  } catch (error) {
+    updateSyncStatus({
+      state: "error",
+      error: error instanceof Error ? error.message : String(error),
+    });
+    throw error;
+  }
   if (!loaded || !(await getHoppscotchSession(context))) {
+    updateSyncStatus({ state: "idle" });
     return false;
   }
   const environments = mapHoppscotchEnvironmentsToScopes(envs);
@@ -137,6 +205,11 @@ export async function syncActiveHoppscotchWorkspace(
     },
   });
 
+  updateSyncStatus({
+    state: "synced",
+    lastSyncedAt: Date.now(),
+    error: undefined,
+  });
   storageChanged.fire("apiList");
   storageChanged.fire("userConfig");
   return true;
@@ -152,6 +225,12 @@ export async function hoppscotchSyncEnvironments(
   }
   if (!(await getHoppscotchSession(context))) {
     throw new Error("Sign in to Hoppscotch to save environments");
+  }
+  const activeWorkspace = getActiveHoppscotchWorkspaceModel(context);
+  if (!canEditWorkspace(activeWorkspace)) {
+    throw new Error(
+      `Read-only workspace (${activeWorkspace.role}): cannot modify environments`,
+    );
   }
   const client = new HoppscotchGraphQLClient(context);
   const { isPersonal, teamId } = getActiveHoppscotchWorkspace(context);

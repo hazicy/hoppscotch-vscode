@@ -6,11 +6,21 @@ import {
   type HoppGQLRequest,
   type HoppRESTRequest,
 } from "@hoppscotch/data";
-import { requestUrl, type EnvironmentScope } from "@onapi/domain";
-import type { EventDefinition } from "postman-collection";
+import { editedUrl, requestUrl, type EnvironmentScope } from "@onapi/domain";
 import type { EditorRecord } from "@onapi/domain/requests/record";
-import { Url } from "postman-collection";
 import type { HoppscotchEnvironment, HoppscotchRequestItem } from "./types";
+
+interface ScriptEventDefinition {
+  listen?: string;
+  disabled?: boolean;
+  script?:
+    | string
+    | string[]
+    | {
+        type?: string;
+        exec?: string | string[];
+      };
+}
 
 export function hoppToPostmanVars(value: unknown): string {
   return (typeof value === "string" ? value : "").replace(
@@ -50,7 +60,7 @@ function buildPostmanUrl(
       query: extraQuery || [],
     };
   }
-  const parsedUrl = Url.parse(endpoint);
+  const parsedUrl = editedUrl(endpoint);
   const existingQuery = Array.isArray(parsedUrl.query) ? parsedUrl.query : [];
   const mergedQuery =
     extraQuery && extraQuery.length > 0 ? extraQuery : existingQuery;
@@ -197,7 +207,7 @@ function toOnapiRequest(
         ["prerequest", restReq.preRequestScript],
         ["test", restReq.testScript],
       ] as const
-    ).flatMap(([listen, script]): EventDefinition[] =>
+    ).flatMap(([listen, script]): ScriptEventDefinition[] =>
       script ? [{ listen, script: { exec: script.split("\n") } }] : [],
     ),
     request: {
@@ -341,7 +351,7 @@ export function mapHoppscotchEnvironmentsToScopes(
 export function mapEditorRequest(
   record: Pick<EditorRecord, "id" | "name" | "kind"> & {
     request?: import("@onapi/domain").HttpRequest;
-    event?: import("postman-collection").EventDefinition[];
+    event?: ScriptEventDefinition[];
   },
 ): HoppRESTRequest | HoppGQLRequest {
   const request = record.request;

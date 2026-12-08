@@ -2,39 +2,26 @@ import { forEach, isArray, isPlainObject } from "lodash-es";
 import type { TestingReportList } from "@onapi/contracts";
 import * as vscode from "vscode";
 import { readStoredData, updateStoredData } from "../../platform/storage/index";
+import { getProjectWorkspace } from "../../platform/storage/project-config";
 
 export const getTestingFolderName = (
   folder_id: string,
   context: vscode.ExtensionContext,
 ) => {
   try {
-    let user_config: any = context.globalState.get("userConfig") || {};
-    let apiListName = `-1:${folder_id}:test`;
-    if (
-      user_config?.currentProject &&
-      user_config?.currentProject?.project_id !== "-1"
-    ) {
-      apiListName = `${user_config.currentProject.project_id}:${folder_id}:test`;
-    }
-    return apiListName;
+    const { projectId } = getProjectWorkspace(context);
+    return `${projectId}:${folder_id}:test`;
   } catch (error) {
     return `-1:${folder_id}:test`;
   }
 };
 
 export const getProjectTestName = (context: vscode.ExtensionContext) => {
-  let projectTestName = `-1:test`;
   try {
-    let user_config: any = context.globalState.get("userConfig") || {};
-    if (
-      user_config?.currentProject &&
-      user_config?.currentProject?.project_id !== "-1"
-    ) {
-      projectTestName = `${user_config.currentProject.project_id}:test`;
-    }
-    return projectTestName;
+    const { projectId } = getProjectWorkspace(context);
+    return `${projectId}:test`;
   } catch (error) {
-    return projectTestName;
+    return `-1:test`;
   }
 };
 

@@ -97,7 +97,17 @@ async function fixture({
     if (id === "./request-panel-handler")
       return { handleRequestPanelCommand() {} };
     if (id.endsWith("/project-config"))
-      return { getCurrentProjectConfig: () => ({}), setProjectConfig() {} };
+      return {
+        getCurrentProjectConfig: () => ({}),
+        setProjectConfig() {},
+        getProjectWorkspace: (context) => ({
+          projectId:
+            context?.globalState?.get?.("userConfig")?.currentProject
+              ?.project_id || "-1",
+          userId:
+            context?.globalState?.get?.("userConfig")?.userInfo?.uid || -1,
+        }),
+      };
     if (id.endsWith("/create-panel")) return { setupFeatureWebview() {} };
     if (id === "vscode") return host;
     if (id.endsWith("/request-panel-channel"))

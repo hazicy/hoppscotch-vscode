@@ -28,13 +28,34 @@ export function selectCodeLanguage(language?: string, variant?: string) {
 }
 
 export async function generateRequestCode(
-  source: Request,
+  source: Request | Record<string, any>,
   language: string,
   variant: string,
 ): Promise<string> {
   // Keep the URL encoding intact; decoding generated source can change request semantics.
   const { default: sdk } = await import("postman-collection");
-  const request = new sdk.Request(source.toJSON());
+  const raw: any =
+    typeof (source as Request)?.toJSON === "function"
+      ? (source as Request).toJSON()
+      : source;
+  const auth = raw?.auth;
+  const authType = auth?.type;
+  let request: Request;
+  if (authType === "jwt" || authType === "asap") {
+    request = new sdk.Request({
+      ...raw,
+      auth: { ...auth, type: undefined },
+    });
+    request.auth?.use(
+      authType,
+      new sdk.VariableList(
+        new sdk.Property({}),
+        (auth?.[authType] || []).map((value: any) => new sdk.Variable(value)),
+      ),
+    );
+  } else {
+    request = new sdk.Request(raw);
+  }
   request.url.hash = undefined;
   request.headers.each((header) => {
     header.value = String(header.value ?? "");

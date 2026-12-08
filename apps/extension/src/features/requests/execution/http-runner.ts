@@ -178,54 +178,75 @@ export const sendApi = (
     executionId,
   );
 };
-// HAR is an export format. The input here is already a native SDK Request.
+function buildVariableMap(
+  scopes: Array<Array<{ key?: string; value?: unknown; disabled?: boolean }>>,
+): Map<string, string> {
+  const map = new Map<string, string>();
+  // Iterate from lowest precedence (globals) to highest (environment) so higher precedence wins.
+  for (let i = scopes.length - 1; i >= 0; i -= 1) {
+    for (const entry of scopes[i] || []) {
+      if (!entry?.key || entry.disabled) {
+        continue;
+      }
+      map.set(entry.key, String(entry.value ?? ""));
+    }
+  }
+  return map;
+}
+
+function replaceVariablesInValue<T>(value: T, vars: Map<string, string>): T {
+  if (typeof value === "string") {
+    return value.replace(/\{\{([^{}]+)\}\}/g, (match, rawKey) => {
+      const key = String(rawKey).trim();
+      return vars.has(key) ? vars.get(key)! : match;
+    }) as T;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => replaceVariablesInValue(item, vars)) as T;
+  }
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) {
+      out[k] = replaceVariablesInValue(v, vars);
+    }
+    return out as T;
+  }
+  return value;
+}
+
+function resolveRequestUrlString(url: HttpRequestItem["request"]["url"]): string {
+  if (typeof url === "string") {
+    return url;
+  }
+  if (url && typeof url === "object") {
+    if (typeof url.raw === "string" && url.raw) {
+      return url.raw;
+    }
+    const protocol = url.protocol ? `${url.protocol}://` : "";
+    const host = Array.isArray(url.host) ? url.host.join(".") : url.host || "";
+    const port = url.port ? `:${url.port}` : "";
+    const path = Array.isArray(url.path)
+      ? `/${url.path.join("/")}`
+      : url.path || "";
+    return `${protocol}${host}${port}${path}`;
+  }
+  return "";
+}
+
 export async function getResolvedCodeRequest(
   data: Pick<HttpRequestItem, "request">,
   context: vscode.ExtensionContext,
 ) {
-  const { default: sdk } = await import("postman-collection");
   const settings = getHttpProjectConfig(context);
   const env = settings.environments.find(
     (scope) => scope.id === settings.activeEnvironment,
   );
-  const variables = [
+  const vars = buildVariableMap([
     env?.values || [],
     settings.collection.variable || [],
     settings.options.globals.values || [],
-  ].map(
-    (values) =>
-      new sdk.VariableList(
-        new sdk.Property({}),
-        values.map((value) => new sdk.Variable(value)),
-      ),
-  );
-  const resolved = sdk.Property.replaceSubstitutionsIn(
-    data.request,
-    variables,
-    false,
-  );
-  const { auth } = resolved;
-  const authType = auth?.type;
-  // The SDK supports extension auth types that its published TS definitions omit.
-  // Its string-based use() API accepts those types without widening our model.
-  if (authType === "jwt" || authType === "asap") {
-    const request = new sdk.Request({
-      ...resolved,
-      auth: { ...auth, type: undefined },
-    });
-    request.auth?.use(
-      authType,
-      new sdk.VariableList(
-        new sdk.Property({}),
-        (auth?.[authType] || []).map((value) => new sdk.Variable(value)),
-      ),
-    );
-    return request;
-  }
-  return new sdk.Request({
-    ...resolved,
-    auth: auth ? { ...auth, type: authType } : undefined,
-  });
+  ]);
+  return replaceVariablesInValue(data.request, vars);
 }
 
 export async function getCodeHarRequest(
@@ -235,6 +256,26 @@ export async function getCodeHarRequest(
   const request = await getResolvedCodeRequest(data, context);
   const body = request.body;
   const graphql = body?.mode === "graphql" ? body.graphql : undefined;
+  const headers = Array.isArray(request.header)
+    ? request.header
+        .filter((header: any) => header && !header.disabled && header.key)
+        .map((header: any) => ({
+          name: String(header.key),
+          value: String(header.value ?? ""),
+        }))
+    : [];
+  const contentType = headers.find(
+    (h) => h.name.toLowerCase() === "content-type",
+  )?.value;
+  const queryList =
+    typeof request.url === "object" && Array.isArray(request.url?.query)
+      ? request.url.query
+          .filter((item: any) => item && !item.disabled && item.key)
+          .map((item: any) => ({
+            name: String(item.key),
+            value: String(item.value ?? ""),
+          }))
+      : [];
   return {
     log: {
       version: "1.2",
@@ -243,15 +284,10 @@ export async function getCodeHarRequest(
         {
           request: {
             method: request.method,
-            url: request.url.toString(),
+            url: resolveRequestUrlString(request.url),
             httpVersion: "HTTP/1.1",
-            headers: request.headers.toJSON().map((header: any) => ({
-              name: header.key,
-              value: header.value,
-            })),
-            queryString: request.url.query
-              .toJSON()
-              .map((item: any) => ({ name: item.key, value: item.value })),
+            headers,
+            queryString: queryList,
             cookies: [],
             headersSize: -1,
             bodySize: -1,
@@ -259,7 +295,7 @@ export async function getCodeHarRequest(
               ? {
                   postData: {
                     mimeType:
-                      request.headers.get("content-type") ||
+                      contentType ||
                       (graphql ? "application/json" : "text/plain"),
                     ...(graphql
                       ? {
@@ -275,7 +311,9 @@ export async function getCodeHarRequest(
                         ? { text: body.raw }
                         : {
                             params: (
-                              (body as any)[body.mode]?.toJSON?.() || []
+                              Array.isArray((body as any)[body.mode])
+                                ? (body as any)[body.mode]
+                                : []
                             ).map((item: any) => ({
                               name: item.key,
                               value: item.value,

@@ -142,7 +142,7 @@ for (const type of ["jwt", "asap"]) {
       context,
     );
     assert.equal(request.auth.type, type);
-    assert.equal(request.auth.parameters().one("secret").value, "resolved");
+    assert.equal(request.auth[type][0].value, "resolved");
   });
 }
 
@@ -166,7 +166,7 @@ for (const activeEnvironment of ["env", "missing"]) {
       },
     );
     assert.equal(
-      request.url.toString(),
+      request.url,
       `https://example.com/${activeEnvironment === "env" ? "environment" : "collection"}`,
     );
   });

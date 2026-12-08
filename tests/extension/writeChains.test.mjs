@@ -344,6 +344,16 @@ test("batch test cleanup writes once and propagates the storage result", async (
     const { deleteTestingFoldersData } = await load(
       "apps/extension/src/features/testing/report-storage.ts",
       (id) => {
+        if (id.endsWith("/project-config"))
+          return {
+            getProjectWorkspace: (context) => ({
+              projectId:
+                context?.globalState?.get?.("userConfig")?.currentProject
+                  ?.project_id || "-1",
+              userId:
+                context?.globalState?.get?.("userConfig")?.userInfo?.uid || -1,
+            }),
+          };
         if (id === "./index" || /\/storage(?:\/index)?$/.test(id))
           return {
             writeStoredData: unused,

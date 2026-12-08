@@ -14,6 +14,7 @@ import {
   trackStorageWrite,
 } from "../../platform/storage/index";
 import { hoppscotchStores } from "../../platform/hoppscotch/store";
+import { getProjectWorkspace } from "../../platform/storage/project-config";
 export const getApiList = (
   context: vscode.ExtensionContext,
 ): EditorRecord[] => {
@@ -45,16 +46,8 @@ export const updateApiListForWorkspace = (
 
 export const getApiListName = (context: vscode.ExtensionContext) => {
   try {
-    let user_config: any = context.globalState.get("userConfig") || {};
-    let apiListName = "apiList";
-    if (
-      user_config?.currentProject &&
-      user_config?.currentProject?.project_id !== "-1"
-    ) {
-      apiListName = apiListName + `:${user_config.currentProject.project_id}`;
-    } else {
-    }
-    return apiListName;
+    const { projectId } = getProjectWorkspace(context);
+    return projectId !== "-1" ? `apiList:${projectId}` : "apiList";
   } catch (error) {
     return "apiList";
   }
