@@ -9,7 +9,18 @@ export interface RpcMethodDef<Params = unknown, Result = unknown> {
 export interface RequestPanelRpcSchema extends RpcSchema {
   generateCode: RpcMethodDef<
     { apiData: any; language?: string; variant?: string },
-    { code: string; language: string; variant: string; syntax: string }
+    {
+      code: string;
+      language: string;
+      variant: string;
+      syntax: string;
+      languages: Array<{
+        key: string;
+        label: string;
+        syntax_mode: string;
+        variants: Array<{ key: string }>;
+      }>;
+    }
   >;
   getCodeHar: RpcMethodDef<{ apiData: any }, Record<string, unknown>>;
   copyAsCurl: RpcMethodDef<{ apiData: any }, { copied: true }>;

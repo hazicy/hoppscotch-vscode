@@ -96,6 +96,8 @@ async function fixture({
     if (id === "./request-document") return { RequestDocument: class {} };
     if (id === "./request-panel-handler")
       return { handleRequestPanelCommand() {} };
+    if (id === "./request-panel-rpc")
+      return { createRequestPanelRpcHandler: () => async () => false };
     if (id.endsWith("/project-config"))
       return {
         getCurrentProjectConfig: () => ({}),

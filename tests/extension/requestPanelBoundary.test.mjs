@@ -248,6 +248,8 @@ test("the actual host receiver rejects invalid messages and correlates asynchron
       if (id.endsWith("/request-panel-channel")) return boundary;
       if (id.endsWith("/create-panel")) return { setupFeatureWebview() {} };
       if (id.endsWith("/custom-editor")) return { openCustomEditor() {} };
+      if (id === "./request-panel-rpc")
+        return { createRequestPanelRpcHandler: () => async () => false };
       if (id === "./request-panel-handler")
         return {
           handleRequestPanelCommand: async (message) => {

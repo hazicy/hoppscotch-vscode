@@ -10,6 +10,7 @@ import {
 } from "./execution/http-runner";
 import {
   generateRequestCode,
+  getCodeLanguages,
   selectCodeLanguage,
 } from "./code-generation";
 import { getHoppscotchSyncStatus } from "../../hoppscotch/sync";
@@ -23,6 +24,7 @@ export function createRequestPanelRpcHandler(
   return createRpcServer<RequestPanelRpcSchema>(
     {
       generateCode: async ({ apiData, language, variant }) => {
+        const languages = getCodeLanguages();
         const selected = selectCodeLanguage(language, variant);
         const resolved = await getResolvedCodeRequest(apiData, context);
         const code = await generateRequestCode(
@@ -35,6 +37,7 @@ export function createRequestPanelRpcHandler(
           language: selected.language,
           variant: selected.variant,
           syntax: selected.syntax,
+          languages,
         };
       },
       getCodeHar: async ({ apiData }) => {

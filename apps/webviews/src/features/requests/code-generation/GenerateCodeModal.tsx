@@ -1,7 +1,5 @@
-import {
-  sendRequestPanelMessage,
-  readRequestPanelResponse,
-} from "@/shared/bridge/request-panel";
+import { sendRequestPanelMessage } from "@/shared/bridge/request-panel";
+import { getRequestPanelRpcClient } from "@/shared/rpc/requestPanelRpc";
 import styles from "./GenerateCodeModal.module.css";
 import React, { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -61,49 +59,23 @@ const GenerateCodeModal: React.FC<Props> = (props) => {
     (language) => language.key === selection.language,
   );
 
-  const requestCode = (language?: string, variant?: string) => {
+  const requestCode = async (language?: string, variant?: string) => {
     const requestId = crypto.randomUUID();
     pendingRequest.current = requestId;
     setGenLoading(true);
     if (language && variant) {
       setSelection({ language, variant });
     }
-    sendRequestPanelMessage({
-      action: "generateCode",
-      requestId,
-      data: { apiData: value, language, variant, requestId },
-      option: { server_id: currentServerId },
-    });
-  };
-
-  useEffect(() => {
-    const receive = (event: MessageEvent) => {
-      const parsed = readRequestPanelResponse(event.data);
-      if (
-        parsed?.action === "requestPanelError" &&
-        parsed.requestId === pendingRequest.current
-      ) {
-        setGenLoading(false);
-        setCodeText("");
-        catchError(parsed.data.error.message, t("supplement.generate_err"));
-        return;
-      }
-      if (parsed?.action !== "generatedCode") {
-        return;
-      }
-      const { action, data } = parsed;
-      if (
-        action !== "generatedCode" ||
-        data?.requestId !== pendingRequest.current
-      ) {
+    try {
+      const data = await getRequestPanelRpcClient().call("generateCode", {
+        apiData: value,
+        language,
+        variant,
+      });
+      if (pendingRequest.current !== requestId) {
         return;
       }
       setGenLoading(false);
-      if ("error" in data) {
-        setCodeText("");
-        catchError(data.error, t("supplement.generate_err"));
-        return;
-      }
       setLanguages(data.languages || []);
       setCodeText(varReplace(data.code || ""));
       setSelection({ language: data.language, variant: data.variant });
@@ -120,11 +92,22 @@ const GenerateCodeModal: React.FC<Props> = (props) => {
         ...useSystemConfig.getState().systemConfig,
         generate_code_mode: mode,
       });
-    };
-    window.addEventListener("message", receive);
-    requestCode(generate_code_mode?.[0], generate_code_mode?.[1]);
+    } catch (error) {
+      if (pendingRequest.current !== requestId) {
+        return;
+      }
+      setGenLoading(false);
+      setCodeText("");
+      catchError(
+        error instanceof Error ? error.message : String(error),
+        t("supplement.generate_err"),
+      );
+    }
+  };
+
+  useEffect(() => {
+    void requestCode(generate_code_mode?.[0], generate_code_mode?.[1]);
     return () => {
-      window.removeEventListener("message", receive);
       pendingRequest.current = "";
     };
   }, []);

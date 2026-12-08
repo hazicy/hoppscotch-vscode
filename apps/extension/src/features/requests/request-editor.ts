@@ -7,6 +7,7 @@ import { setRequestDraft } from "./request-status";
 import { openCustomEditor } from "../../platform/webviews/custom-editor";
 import { postRequestPanelResponse } from "../../platform/webviews/request-panel-channel";
 import { receiveRequestPanelCommand } from "../../platform/webviews/request-panel-channel";
+import { createRequestPanelRpcHandler } from "./request-panel-rpc";
 import { setupFeatureWebview } from "../../platform/webviews/create-panel";
 import { getApiListName } from "./request-storage";
 import { getProtocolIcon } from "../sidebar/protocol-icon";
@@ -112,7 +113,11 @@ export const resolveRequestEditor = (
   openedPanels[resourceKey] = panel;
 
   // Receive messages from Webview
+  const handleRpc = createRequestPanelRpcHandler(context, panel);
   panel.webview.onDidReceiveMessage(async (message: unknown) => {
+    if (await handleRpc(message)) {
+      return;
+    }
     await receiveRequestPanelCommand(
       message,
       (validated) =>
