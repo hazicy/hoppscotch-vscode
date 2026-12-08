@@ -34,7 +34,6 @@ const sharedWorkspaceDependencies = {
   "packages/contracts": new Set(["@onapi/domain"]),
 };
 const owners = [
-  "apps/cli",
   "apps/extension",
   "apps/webviews",
   "packages/domain",
@@ -137,7 +136,6 @@ for (const owner of owners) {
             if (builtins.has(id)) {
               if (
                 owner !== "apps/extension" &&
-                owner !== "apps/cli" &&
                 owner !== "packages/runtime"
               )
                 failures.push(

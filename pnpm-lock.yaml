@@ -198,16 +198,6 @@ importers:
         specifier: ^8.3.5
         version: 8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(terser@5.51.2)
 
-  apps/cli:
-    dependencies:
-      '@onapi/runtime':
-        specifier: workspace:*
-        version: link:../../packages/runtime
-    devDependencies:
-      esbuild:
-        specifier: ^0.28.2
-        version: 0.28.2
-
   apps/extension:
     dependencies:
       '@hoppscotch/data':
@@ -1178,7 +1168,7 @@ packages:
       hono: ^4 || ^5.0.0-0
 
   '@hoppscotch/data@0.4.1':
-    resolution: {integrity: sha512-Hpujt8NvsZmIS2A7xaJJYpXbrwkuh6W3ZUpaVYbXCClsF3suNu/fI8+4arOP+GmFM+bWxwYZ7pBq/Bj3+JTyhg==, tarball: https://registry.npmmirror.com/@hoppscotch/data/-/data-0.4.1.tgz}
+    resolution: {integrity: sha512-Hpujt8NvsZmIS2A7xaJJYpXbrwkuh6W3ZUpaVYbXCClsF3suNu/fI8+4arOP+GmFM+bWxwYZ7pBq/Bj3+JTyhg==}
 
   '@iconify-icons/lucide@2.0.23':
     resolution: {integrity: sha512-WKUum2zGelWfegxYkqkckfT+wGwfhbngzFzADlX9lChoqb5CTBaxipzlX6/GADCyFeL7cQ3MtcGGAzsh2wtscA==}

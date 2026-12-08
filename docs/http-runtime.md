@@ -16,7 +16,7 @@ The extension keeps the Hoppscotch workspace snapshot in memory.
 The request editors use a projection of the stored request payload.
 Postman and HAR definitions serve import, export and code generation.
 
-`pnpm build` and `pnpm build:cli` generate the sandbox from the Git commit
+`pnpm build` generates the sandbox from the Git commit
 pinned in `packages/runtime/build-sandbox.mjs`. The first build needs Git,
 Corepack and access to upstream package sources. Subsequent builds reuse the
 artifact for that revision. Set `ONAPI_HOPPSCOTCH_SOURCE` to a Git mirror if
