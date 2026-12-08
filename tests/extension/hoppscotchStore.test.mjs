@@ -23,6 +23,8 @@ async function fixture({ writeCollections, readCollections }) {
         };
       }
       if (id === "./auth") return { getHoppscotchSession: async () => ({}) };
+      if (id === "./workspace-store")
+        return { getWorkspaceStore: () => ({ readSnapshot: () => undefined }) };
       throw new Error(`Unexpected dependency ${id}`);
     },
   );

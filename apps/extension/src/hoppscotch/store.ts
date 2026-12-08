@@ -10,6 +10,8 @@ import {
   writeCollections,
 } from "./collections";
 import { getHoppscotchSession } from "./auth";
+import { getWorkspaceStore } from "./workspace-store";
+import { PERSONAL_WORKSPACE_ID } from "@onapi/shared/hoppscotch/workspace";
 
 const clone = structuredClone;
 
@@ -32,6 +34,19 @@ export class HoppscotchStore {
   async start(): Promise<void> {
     repositories.set(this.context, this);
     hoppscotchStores.set(this.context, this);
+    const userConfig = this.context.globalState?.get<{
+      currentProject?: { project_id?: string };
+    }>("userConfig");
+    const projectId = userConfig?.currentProject?.project_id;
+    const workspaceId =
+      projectId && projectId !== "-1" ? projectId : PERSONAL_WORKSPACE_ID;
+    const snapshot = getWorkspaceStore(this.context).readSnapshot(workspaceId);
+    if (snapshot?.collections?.length) {
+      this.values.set(`apiList:${workspaceId}`, clone(snapshot.collections));
+      if (!projectId || projectId === "-1") {
+        this.values.set("apiList", clone(snapshot.collections));
+      }
+    }
   }
 
   async flush(): Promise<void> {

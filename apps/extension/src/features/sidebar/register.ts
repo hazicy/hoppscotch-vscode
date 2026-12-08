@@ -7,6 +7,7 @@ import { getCurrentProjectConfig } from "../../storage/project-config";
 import { getApiListName } from "../requests/request-storage";
 import { storageChanged } from "../../storage/events";
 import { syncActiveHoppscotchWorkspace } from "../../hoppscotch";
+import { getWorkspaceStore } from "../../hoppscotch/workspace-store";
 import { SidebarTreeProvider } from "./tree-provider";
 import { RequestTreeDragController } from "./tree-drag";
 import { createSidebarCommandContext } from "./command-context";
@@ -112,6 +113,15 @@ export function registerSidebarTree(context: vscode.ExtensionContext) {
       ) {
         refresh();
       }
+    }),
+    getWorkspaceStore(context).onDidChangeState((state) => {
+      view.description =
+        state.status === "signed-out"
+          ? undefined
+          : state.workspace.role === "VIEWER"
+            ? `${state.workspace.name} (Read-only)`
+            : state.workspace.name;
+      refresh();
     }),
   );
   const commands = createSidebarCommandContext(context, list, refresh);
