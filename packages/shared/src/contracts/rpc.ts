@@ -1,6 +1,20 @@
+import type { HoppscotchSyncStatus } from "../hoppscotch/workspace";
+import type { VariableInspectionResult } from "../variables/inspect";
+
 export interface RpcMethodDef<Params = unknown, Result = unknown> {
   params: Params;
   result: Result;
+}
+
+export interface RequestPanelRpcSchema extends RpcSchema {
+  generateCode: RpcMethodDef<
+    { apiData: any; language?: string; variant?: string },
+    { code: string; language: string; variant: string; syntax: string }
+  >;
+  getCodeHar: RpcMethodDef<{ apiData: any }, Record<string, unknown>>;
+  copyAsCurl: RpcMethodDef<{ apiData: any }, { copied: true }>;
+  getSyncStatus: RpcMethodDef<Record<string, never>, HoppscotchSyncStatus>;
+  inspectVariable: RpcMethodDef<{ name: string }, VariableInspectionResult>;
 }
 
 export type RpcSchema = Record<string, RpcMethodDef<any, any>>;
