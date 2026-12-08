@@ -1,5 +1,5 @@
 import i18next from "i18next";
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import { discardRequestDocuments } from "../requests/request-editor";
 import * as vscode from "vscode";
 import { storageChanged } from "../../platform/storage/events";
@@ -35,7 +35,7 @@ import {
   getOpenApi,
   getProjectShareData,
 } from "../sharing/share-data";
-import { snowflakeId } from "@onapi/domain/utils/data-tools";
+import { snowflakeId } from "@onapi/shared/utils/data-tools";
 
 import { getStorageError } from "../../platform/storage";
 const saveFailure = (context: vscode.ExtensionContext) => {

@@ -2,7 +2,7 @@ import {
   requestPanelResponseSchema,
   type RequestPanelCommandInput,
   type RequestPanelResponse,
-} from "@onapi/contracts/request-panel";
+} from "@onapi/shared/contracts/request-panel";
 
 /** All request-panel commands share the contract checked by the host. */
 export function sendRequestPanelMessage(

@@ -13,8 +13,8 @@ test("public domain and contract entrypoints work with the real variable editor 
   try {
     const result = await build({
       stdin: {
-        contents: `export {createDefaultHttpConfig, requestDefinition, requestUrl} from '@onapi/domain';
-export {PROTOCOL_EXECUTION_EVENT} from '@onapi/contracts';
+        contents: `export {createDefaultHttpConfig, requestDefinition, requestUrl} from '@onapi/shared';
+export {PROTOCOL_EXECUTION_EVENT} from '@onapi/shared/contracts';
 export {VAR_OPTIONS_KEY, FAKER_SPLIT_CONST} from '../apps/webviews/src/features/variables/constants/variable';
 export {createVariableDraft} from '../apps/webviews/src/features/variables/components/VarInsertPop/components/variable-draft';
 export {buildVariableExpression} from '../apps/webviews/src/features/variables/components/VarInsertPop/components/variable-expression';`,

@@ -2,7 +2,7 @@ import {
   requestPanelCommandSchema,
   type RequestPanelCommand,
   type RequestPanelResponseInput,
-} from "@onapi/contracts/request-panel";
+} from "@onapi/shared/contracts/request-panel";
 
 export function parseRequestPanelCommand(value: unknown): RequestPanelCommand {
   return requestPanelCommandSchema.parse(value);

@@ -14,7 +14,7 @@ import {
   AUTH_INSERT_LOCATION,
   AUTH_INSERT_VALUE,
   JWT_ALGORITHM_OPTIONS,
-} from "@onapi/domain/requests/constants/auth";
+} from "@onapi/shared/requests/constants/auth";
 
 import CodeEditor from "./CodeEditor";
 

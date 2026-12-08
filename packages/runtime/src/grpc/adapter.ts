@@ -8,11 +8,11 @@ import {
   type ClientWritableStream,
   type StatusObject,
 } from "@grpc/grpc-js";
-import type { ProtocolAdapter, ExecutionContext } from "@onapi/core";
+import type { ProtocolAdapter, ExecutionContext } from "../execution";
 import type {
   GrpcCallConfig,
   GrpcDefinition,
-} from "@onapi/domain/requests/grpc";
+} from "@onapi/shared/requests/grpc";
 import {
   createGrpcClient,
   metadataValues,

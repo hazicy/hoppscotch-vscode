@@ -1,7 +1,7 @@
 import {
   PROTOCOL_EXECUTION_EVENT,
   type ExecutionEnvelope,
-} from "@onapi/contracts";
+} from "@onapi/shared/contracts";
 
 export interface ExecutionEventTarget {
   postMessage(message: unknown): unknown;

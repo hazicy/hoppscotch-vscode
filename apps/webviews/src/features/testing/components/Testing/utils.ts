@@ -1,6 +1,6 @@
 import useTesting from "@/features/testing/store/useTesting";
-import { STATUS_CODE } from "@onapi/domain/constants/common";
-import type { TestingReportList } from "@onapi/contracts";
+import { STATUS_CODE } from "@onapi/shared/constants/common";
+import type { TestingReportList } from "@onapi/shared/contracts";
 
 export function saveReport() {
   const state = useTesting.getState();

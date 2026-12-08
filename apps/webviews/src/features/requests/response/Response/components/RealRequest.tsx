@@ -1,6 +1,6 @@
 import type { HttpExecutionState } from "@/features/requests/protocols/http/http-state";
 import { sdkRequestView } from "@/features/requests/response/execution-view";
-import { requestUrl } from "@onapi/domain";
+import { requestUrl } from "@onapi/shared";
 import styles from "./RealRequest.module.css";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -13,8 +13,8 @@ import { isEqual } from "lodash-es";
 import CodeEditor from "@/shared/components/CodeEditor/CodeEditor";
 import SegmentedTabs from "@/shared/components/SegmentedTabs";
 import ApisTypeTag from "@/shared/ui/ApisTypeTag";
-import { APIS_TARGET_TYPE_ENUM } from "@onapi/domain/requests/constants/index";
-import { ApiTypeMethod } from "@onapi/domain/requests/types/base";
+import { APIS_TARGET_TYPE_ENUM } from "@onapi/shared/requests/constants/index";
+import { ApiTypeMethod } from "@onapi/shared/requests/types/base";
 
 import CommonTable from "./CommonTable";
 

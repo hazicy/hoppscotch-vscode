@@ -4,7 +4,7 @@ import { setupFeatureWebview } from "../../platform/webviews/create-panel";
 import { globalConfig, PANEL_OPTIONS } from "../../app/config";
 import * as vscode from "vscode";
 import { showTabName } from "../../platform/host-utils";
-import type { TestingReportList } from "@onapi/contracts";
+import type { TestingReportList } from "@onapi/shared/contracts";
 import { handelFolderTestReportDataMessage } from "./folder-test-report-handler";
 
 export const openTestReportEditor = (

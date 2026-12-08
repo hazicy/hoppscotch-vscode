@@ -3,7 +3,7 @@ import React, { useEffect, useRef } from "react";
 import ReactDOM from "react-dom";
 import { useTranslation } from "react-i18next";
 
-import type { VariableEntry } from "@onapi/domain/variables/context";
+import type { VariableEntry } from "@onapi/shared/variables/context";
 import clsx from "clsx";
 
 import {

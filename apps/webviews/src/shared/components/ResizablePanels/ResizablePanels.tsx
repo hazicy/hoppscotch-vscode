@@ -26,7 +26,7 @@ import clsx from "clsx";
 
 import AppIcon from "@/shared/ui/AppIcon";
 import { usePanelPreferences } from "@/shared/contexts/panel-preferences";
-import { DirectionType } from "@onapi/domain/types/common";
+import { DirectionType } from "@onapi/shared/types/common";
 
 const defaultPanelProps = { defaultSize: 50, minSize: 5 };
 

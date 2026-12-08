@@ -1,7 +1,7 @@
 import {
   folderEditorRecordSchema,
   type FolderEditorRecord,
-} from "@onapi/domain/requests/record";
+} from "@onapi/shared/requests/record";
 import { FC, FunctionComponent, memo } from "react";
 
 import { useMemoizedFn } from "ahooks";

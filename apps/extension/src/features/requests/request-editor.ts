@@ -1,4 +1,4 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import { executionScopeFor } from "../../platform/execution/owners";
 import { RequestDocument } from "./request-document";
 

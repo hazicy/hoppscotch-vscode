@@ -12,7 +12,7 @@ import {
   AUTH_ENUM,
   AUTH_OAUTH_LOCATION,
   OAUTH1_METHODS_OPTIONS,
-} from "@onapi/domain/requests/constants/auth";
+} from "@onapi/shared/requests/constants/auth";
 
 import PrivateCom from "./PrivateCom";
 

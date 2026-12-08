@@ -1,7 +1,7 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import type { RequestDocument } from "./request-document";
 import { postRequestPanelResponse } from "../../platform/webviews/request-panel-channel";
-import type { RequestPanelCommand } from "@onapi/contracts/request-panel";
+import type { RequestPanelCommand } from "@onapi/shared/contracts/request-panel";
 import { fetchGraphQLSchema } from "./graphql-schema";
 import { handlePanelAction } from "../../platform/webviews/panel-actions";
 import { relayExecutionEvent } from "../../platform/execution/webview-relay";
@@ -70,7 +70,7 @@ export const handleRequestPanelCommand = async (
       const executionId = message.executionId;
       reserveHttpExecution(panel, executionId, context);
       let sequence = 0;
-      const emit = (event: import("@onapi/contracts").ExecutionEnvelope) => {
+      const emit = (event: import("@onapi/shared/contracts").ExecutionEnvelope) => {
         sequence = Math.max(sequence, event.sequence);
         relayExecutionEvent(panel.webview, event);
       };

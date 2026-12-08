@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import load, { nativeDependency } from "../helpers/loadTypeScript.mjs";
 
 const domain = await load(
-  "packages/domain/src/requests/record.ts",
+  "packages/shared/src/requests/record.ts",
   nativeDependency,
 );
 const contracts = await load(
-  "packages/contracts/src/request-panel/index.ts",
+  "packages/shared/src/contracts/request-panel/index.ts",
   nativeDependency,
 );
 const plain = (value) => JSON.parse(JSON.stringify(value));

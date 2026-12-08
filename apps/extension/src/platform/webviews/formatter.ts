@@ -1,7 +1,7 @@
 import { Worker } from "node:worker_threads";
 import path from "node:path";
 import type * as vscode from "vscode";
-import { requestPanelCommandSchema } from "@onapi/contracts/request-panel";
+import { requestPanelCommandSchema } from "@onapi/shared/contracts/request-panel";
 
 export function registerFormatter(
   panel: vscode.WebviewPanel,

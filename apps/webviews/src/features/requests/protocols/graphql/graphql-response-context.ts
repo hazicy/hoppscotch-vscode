@@ -1,4 +1,4 @@
-import type { HttpEditorRecord } from "@onapi/domain/requests/record";
+import type { HttpEditorRecord } from "@onapi/shared/requests/record";
 import { createContext } from "react";
 
 type Props = {

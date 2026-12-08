@@ -1,7 +1,7 @@
-import { ApisBaseDataItem } from "@onapi/domain/requests/types/base";
-import { RequestBodyContentType } from "@onapi/domain/requests/types/request";
-import { CustomNumberBooleanType } from "@onapi/domain/types/common";
-import { GlobalParamsHeaderItem } from "@onapi/domain/project/types/index";
+import { ApisBaseDataItem } from "@onapi/shared/requests/types/base";
+import { RequestBodyContentType } from "@onapi/shared/requests/types/request";
+import { CustomNumberBooleanType } from "@onapi/shared/types/common";
+import { GlobalParamsHeaderItem } from "@onapi/shared/project/types/index";
 
 export type Item = {
   description: string;

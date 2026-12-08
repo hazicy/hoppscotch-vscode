@@ -1,5 +1,5 @@
 import { MOCK_TABS_KEY } from "@/features/variables/constants/variable";
-import type { FuncListRenderItem } from "@onapi/domain/requests/types/variable";
+import type { FuncListRenderItem } from "@onapi/shared/requests/types/variable";
 
 export interface FakerParameter {
   key: string;

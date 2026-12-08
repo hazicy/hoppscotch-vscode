@@ -6,7 +6,7 @@ import {
   createPersonalWorkspace,
   createTeamWorkspace,
   isPersonalWorkspace,
-} from "../../packages/domain/src/hoppscotch/workspace.ts";
+} from "../../packages/shared/src/hoppscotch/workspace.ts";
 
 test("personal workspace defaults to owner and editable", () => {
   const ws = createPersonalWorkspace();

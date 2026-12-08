@@ -1,9 +1,9 @@
-import { ICONS_MAP } from "@onapi/domain/constants/common";
+import { ICONS_MAP } from "@onapi/shared/constants/common";
 import {
   array2Tree,
   getUrlQueryArray,
   isJson,
-} from "@onapi/domain/utils/data-tools";
+} from "@onapi/shared/utils/data-tools";
 import i18next from "i18next";
 import { divide, format, round } from "mathjs/number";
 import FileSaver from "file-saver";
@@ -390,4 +390,4 @@ export const convertResponseBytes = (bytes: number) => {
   };
 };
 
-export { getUpwardFolderId, getSubstring } from "@onapi/domain/request-utils";
+export { getUpwardFolderId, getSubstring } from "@onapi/shared/request-utils";

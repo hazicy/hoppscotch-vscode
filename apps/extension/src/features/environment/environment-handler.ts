@@ -6,7 +6,7 @@ import {
 } from "../../platform/storage/project-config";
 import { globalConfig } from "../../app/config";
 import { forEach, isPlainObject } from "lodash-es";
-import { ENV_MANAGE_ENUM } from "@onapi/domain/environment";
+import { ENV_MANAGE_ENUM } from "@onapi/shared/environment";
 import { proxyFetch } from "../../platform/http-client";
 import { hoppscotchSyncEnvironments } from "../../platform/hoppscotch";
 

@@ -1,4 +1,4 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import * as vscode from "vscode";
 import { stopWorker } from "../requests/execution/http-runner";
 import { getCurrentProjectConfig } from "../../platform/storage/project-config";

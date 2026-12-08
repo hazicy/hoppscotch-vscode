@@ -1,4 +1,4 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import type { HoppGQLRequest, HoppRESTRequest } from "@hoppscotch/data";
 import type { HoppscotchGraphQLClient } from "./client";
 import {

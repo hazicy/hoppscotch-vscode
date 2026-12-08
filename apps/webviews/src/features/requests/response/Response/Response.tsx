@@ -1,12 +1,12 @@
 import {
   httpResponseSchema,
   type HttpEditorRecord,
-} from "@onapi/domain/requests/record";
+} from "@onapi/shared/requests/record";
 import { hasCompletedResponse } from "@/features/requests/protocols/http/http-state";
 import type { HttpExecutionState } from "@/features/requests/protocols/http/http-state";
 import { sdkResponseView } from "@/features/requests/response/execution-view";
 import clsx from "clsx";
-import { responseText } from "@onapi/domain";
+import { responseText } from "@onapi/shared";
 import { isEventStream } from "@/features/requests/protocols/http/event-stream";
 import styles from "./Response.module.css";
 import { FC, lazy, memo, Suspense, useRef, useState } from "react";
@@ -26,7 +26,7 @@ import RequestTabs from "@/features/requests/components/RequestTabs";
 import SuspenseContent from "@/shared/components/SuspenseContent";
 import Sending from "@/features/requests/editor/Sending";
 
-import { STATUS_CODE } from "@onapi/domain/constants/common";
+import { STATUS_CODE } from "@onapi/shared/constants/common";
 import useSystemConfig from "@/features/settings/store/useSystemConfig";
 
 import Empty from "./components/Empty";

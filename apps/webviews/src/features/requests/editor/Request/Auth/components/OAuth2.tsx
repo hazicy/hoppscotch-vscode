@@ -16,7 +16,7 @@ import {
   AUTH_OAUTH2_CHALLENGE,
   AUTH_OAUTH2_GRANT_TYPE,
   AUTH_OAUTH2_LOCATION,
-} from "@onapi/domain/requests/constants/auth";
+} from "@onapi/shared/requests/constants/auth";
 import OAuth2ParamsTable from "./OAuth2ParamsTable";
 
 const OAuth2 = () => {

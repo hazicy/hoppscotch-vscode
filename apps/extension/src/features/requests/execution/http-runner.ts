@@ -3,7 +3,7 @@ import {
   disposeExecutionOwner,
 } from "../../../platform/execution/owners";
 import { HttpAdapter, type HttpRunPlan } from "@onapi/runtime/http/adapter";
-import type { ExecutionEnvelope } from "@onapi/contracts";
+import type { ExecutionEnvelope } from "@onapi/shared/contracts";
 import { executionService } from "../../../platform/execution/service";
 import { randomUUID } from "node:crypto";
 import {
@@ -11,7 +11,7 @@ import {
   type HttpRequestItem,
   type HttpProjectConfig,
   type EnvironmentScope,
-} from "@onapi/domain";
+} from "@onapi/shared";
 import {
   getCurrentProjectConfig,
   getProjectWorkspace,

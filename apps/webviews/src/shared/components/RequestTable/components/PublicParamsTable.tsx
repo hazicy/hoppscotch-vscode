@@ -8,8 +8,8 @@ import clsx from "clsx";
 import { concat, filter, map, size, trim } from "lodash-es";
 
 import AppIcon from "@/shared/ui/AppIcon";
-import { ApisBaseDataItem } from "@onapi/domain/requests/types/base";
-import { GlobalParamsHeaderItem } from "@onapi/domain/project/types/index";
+import { ApisBaseDataItem } from "@onapi/shared/requests/types/base";
+import { GlobalParamsHeaderItem } from "@onapi/shared/project/types/index";
 
 import { RequestTableProps } from "../types";
 

@@ -14,7 +14,7 @@ test("test modules fail linking when an explicit mock omits a named export", asy
 
 for (const dependency of [
   "./dependency",
-  "@onapi/domain/test-loader-missing",
+  "@onapi/shared/test-loader-missing",
 ]) {
   test(`test imports do not retry historical aliases for ${dependency}`, async () => {
     const directory = await mkdtemp(path.join(os.tmpdir(), "onapi-loader-"));

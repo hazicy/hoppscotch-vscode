@@ -12,8 +12,8 @@ import useTableColumnSwitchConfig from "@/features/settings/hooks/useTableColumn
 
 import useRequestWorkspaceStore from "@/features/requests/store/useRequestWorkspaceStore";
 import useProjectConfig from "@/features/project/store/useProjectConfig";
-import { ApisBaseDataItem } from "@onapi/domain/requests/types/base";
-import { WebSocketDetailsData } from "@onapi/domain/requests/types/websocket";
+import { ApisBaseDataItem } from "@onapi/shared/requests/types/base";
+import { WebSocketDetailsData } from "@onapi/shared/requests/types/websocket";
 import {
   calcTabLineBodyHeaderNum,
   getAllParentDirectories,
@@ -21,7 +21,7 @@ import {
 
 import Message from "./Message";
 import Setting from "./Setting";
-import { genUrlByQuery } from "@onapi/domain/request-utils";
+import { genUrlByQuery } from "@onapi/shared/request-utils";
 
 interface Props {
   value: any;

@@ -1,7 +1,7 @@
 import type {
   HttpEditorProps,
   HttpEditorRecord,
-} from "@onapi/domain/requests/record";
+} from "@onapi/shared/requests/record";
 import styles from "./Response.module.css";
 import { memo } from "react";
 

@@ -6,10 +6,10 @@ import load, { nativeDependency } from "../helpers/loadTypeScript.mjs";
 const require = createRequire(
   new URL("../../apps/extension/package.json", import.meta.url),
 );
-const model = await load("packages/domain/src/index.ts", nativeDependency);
+const model = await load("packages/shared/src/index.ts", nativeDependency);
 const { mapEditorRequest, mapHoppscotchExportedJsonToEditorRecords } =
   await load("apps/extension/src/platform/hoppscotch/mapper.ts", (id) => {
-    if (id === "@onapi/domain") return model;
+    if (id === "@onapi/shared") return model;
     if (id === "@hoppscotch/data") return require(id);
     return nativeDependency(id);
   });

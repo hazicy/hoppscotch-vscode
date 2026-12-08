@@ -2,7 +2,7 @@ import { sendRequestPanelMessage } from "@/shared/bridge/request-panel";
 import useProjectConfig from "@/features/project/store/useProjectConfig";
 
 export const saveEnvironments = (
-  environments: import("@onapi/domain").EnvironmentScope[],
+  environments: import("@onapi/shared").EnvironmentScope[],
 ) => {
   const state = useProjectConfig.getState();
   state.updateHttpEnvironments(environments);

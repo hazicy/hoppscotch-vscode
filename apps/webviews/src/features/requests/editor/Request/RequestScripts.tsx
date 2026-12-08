@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import type {
   HttpEditorEvent,
   HttpEditorScript,
-} from "@onapi/domain/requests/record";
+} from "@onapi/shared/requests/record";
 import CodeEditor from "@/shared/components/CodeEditor/CodeEditor";
 import { useState } from "react";
 import { Collapse, Popconfirm } from "@/shared/ui/base";

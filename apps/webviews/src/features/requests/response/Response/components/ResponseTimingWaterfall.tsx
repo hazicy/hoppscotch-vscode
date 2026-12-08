@@ -2,7 +2,7 @@ import React from "react";
 import {
   buildTimingBreakdown,
   type RawResponseTimings,
-} from "@onapi/domain/requests/response-insights";
+} from "@onapi/shared/requests/response-insights";
 
 const PHASE_COLORS: Record<string, string> = {
   dns: "var(--vscode-charts-blue, #3794ff)",

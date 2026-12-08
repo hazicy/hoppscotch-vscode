@@ -15,9 +15,9 @@ import useTableColumnSwitchConfig from "@/features/settings/hooks/useTableColumn
 import useRequestWorkspaceStore from "@/features/requests/store/useRequestWorkspaceStore";
 import useProjectConfig from "@/features/project/store/useProjectConfig";
 import useSocketConnectionsStore from "@/features/requests/store/useSocketConnectionsStore";
-import { ApisBaseDataItem } from "@onapi/domain/requests/types/base";
-import { SocketIoDetailsData } from "@onapi/domain/requests/types/socketio";
-import { genUrlByQuery } from "@onapi/domain/request-utils";
+import { ApisBaseDataItem } from "@onapi/shared/requests/types/base";
+import { SocketIoDetailsData } from "@onapi/shared/requests/types/socketio";
+import { genUrlByQuery } from "@onapi/shared/request-utils";
 import {
   calcTabLineBodyHeaderNum,
   getAllParentDirectories,

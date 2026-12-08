@@ -14,7 +14,7 @@ before(async () => {
   await build({
     stdin: {
       contents: `
-      export { ExecutionService } from './packages/core/src/index.ts';
+      export { ExecutionService } from './packages/runtime/src/execution/index.ts';
       export { HttpAdapter } from './packages/runtime/src/http/adapter.ts';
       export { WebSocketAdapter } from './packages/runtime/src/websocket/adapter.ts';
       export { SocketIoAdapter } from './packages/runtime/src/socketio/adapter.ts';

@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inspectVariableReference } from "../../packages/domain/src/variables/inspect.ts";
+import { inspectVariableReference } from "../../packages/shared/src/variables/inspect.ts";
 import {
   buildTimingBreakdown,
   diffResponseLines,
-} from "../../packages/domain/src/requests/response-insights.ts";
+} from "../../packages/shared/src/requests/response-insights.ts";
 
 test("inspectVariableReference resolves scope precedence, secrets, and missing vars", () => {
   const scopes = {

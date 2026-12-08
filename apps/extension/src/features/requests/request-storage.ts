@@ -1,9 +1,9 @@
 import { cloneDeep } from "lodash-es";
-import { requestDefinition } from "@onapi/domain";
+import { requestDefinition } from "@onapi/shared";
 import {
   editorRecordSchema,
   type EditorRecord,
-} from "@onapi/domain/requests/record";
+} from "@onapi/shared/requests/record";
 import { DEFAULT_TARGET_NAME } from "../../app/config";
 import { getMaxSort } from "../collections/collection-order";
 

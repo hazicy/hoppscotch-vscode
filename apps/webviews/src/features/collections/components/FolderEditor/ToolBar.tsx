@@ -7,7 +7,7 @@ import { useSafeState } from "ahooks";
 import { cloneDeep, isEqual } from "lodash-es";
 
 import { Button } from "@/shared/ui";
-import { APIS_TARGET_TYPE_ENUM } from "@onapi/domain/requests/constants/index";
+import { APIS_TARGET_TYPE_ENUM } from "@onapi/shared/requests/constants/index";
 
 import useRequestWorkspaceStore from "@/features/requests/store/useRequestWorkspaceStore";
 import useProjectConfig from "@/features/project/store/useProjectConfig";

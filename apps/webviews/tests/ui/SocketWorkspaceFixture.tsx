@@ -6,7 +6,7 @@ import useSocketConnectionsStore from "@/features/requests/store/useSocketConnec
 import {
   DEFAULT_WEBSOCKET_MESSAGE,
   DEFAULT_SOCKETIO_REQUEST,
-} from "@onapi/domain/requests/constants/request";
+} from "@onapi/shared/requests/constants/request";
 import workspaceStyles from "@/features/requests/RequestWorkspace.module.css";
 
 export default function SocketWorkspaceFixture() {

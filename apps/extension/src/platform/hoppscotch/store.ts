@@ -1,7 +1,7 @@
 import type * as vscode from "vscode";
 import { repositories } from "../storage/index";
 import { storageChanged } from "../storage/events";
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import { HoppscotchGraphQLClient } from "./client";
 import {
   isCollectionRecord,

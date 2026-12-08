@@ -6,12 +6,12 @@ import {
   createTeamWorkspace,
   type HoppscotchSyncStatus,
   type HoppscotchWorkspace,
-} from "@onapi/domain/hoppscotch/workspace";
-import { DEFAULT_PROJECT } from "@onapi/domain/project/constants/project";
+} from "@onapi/shared/hoppscotch/workspace";
+import { DEFAULT_PROJECT } from "@onapi/shared/project/constants/project";
 import type {
   Workspace,
   WorkspaceGroup,
-} from "@onapi/domain/project/types/workspace";
+} from "@onapi/shared/project/types/workspace";
 import { hoppscotchStores } from "./store";
 import { storageChanged } from "../storage/events";
 import {
@@ -217,9 +217,9 @@ export async function syncActiveHoppscotchWorkspace(
 
 export async function hoppscotchSyncEnvironments(
   context: vscode.ExtensionContext,
-  prevEnvs: import("@onapi/domain").EnvironmentScope[],
-  nextEnvs: import("@onapi/domain").EnvironmentScope[],
-): Promise<import("@onapi/domain").EnvironmentScope[]> {
+  prevEnvs: import("@onapi/shared").EnvironmentScope[],
+  nextEnvs: import("@onapi/shared").EnvironmentScope[],
+): Promise<import("@onapi/shared").EnvironmentScope[]> {
   if (JSON.stringify(prevEnvs) === JSON.stringify(nextEnvs)) {
     return nextEnvs;
   }

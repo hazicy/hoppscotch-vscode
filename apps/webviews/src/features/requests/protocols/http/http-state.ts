@@ -4,7 +4,7 @@ import type {
   ExecutionError,
   ExecutionAssertion,
   SerializedResponse,
-} from "@onapi/contracts";
+} from "@onapi/shared/contracts";
 
 export interface HttpExecutionResult {
   executionId: string;

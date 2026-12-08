@@ -6,6 +6,7 @@
   "sideEffects": true,
   "exports": {
     ".": "./src/index.ts",
+    "./execution": "./src/execution/index.ts",
     "./http/execute": "./src/http/execute.ts",
     "./http/adapter": "./src/http/adapter.ts",
     "./websocket/adapter": "./src/websocket/adapter.ts",
@@ -25,9 +26,7 @@
     "@grpc/grpc-js": "^1.14.7",
     "@grpc/proto-loader": "^0.8.1",
     "@hoppscotch/data": "^0.4.1",
-    "@onapi/contracts": "workspace:*",
-    "@onapi/core": "workspace:*",
-    "@onapi/domain": "workspace:*",
+    "@onapi/shared": "workspace:*",
     "file-type": "^22.2.0",
     "https-proxy-agent": "^9.1.0",
     "json5": "^2.2.3",

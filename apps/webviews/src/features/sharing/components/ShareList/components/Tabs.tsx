@@ -8,10 +8,10 @@ import clsx from "clsx";
 
 import { isArray } from "lodash-es";
 import { Empty } from "@/shared/ui";
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import ApisColorPrefixIcon from "@/shared/ui/ApisColorPrefixIcon";
 import { getBaseIconOfTargetType } from "@/shared/utils/common";
-import { formatTimeToDateTimeLong } from "@onapi/domain/utils/time";
+import { formatTimeToDateTimeLong } from "@onapi/shared/utils/time";
 import { useMemo } from "react";
 
 const TabsPanel = (props: TabsProps) => {

@@ -1,4 +1,4 @@
-import type { ExecutionEvent } from "@onapi/contracts";
+import type { ExecutionEvent } from "@onapi/shared/contracts";
 
 export type ConsoleEntry = {
   level: NonNullable<ExecutionEvent["level"]>;

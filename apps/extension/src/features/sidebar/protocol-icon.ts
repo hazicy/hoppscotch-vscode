@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { requestMethod } from "@onapi/domain";
+import { requestMethod } from "@onapi/shared";
 
 type IconData = { kind?: string; method?: string; request?: unknown };
 const httpMethods = new Set([

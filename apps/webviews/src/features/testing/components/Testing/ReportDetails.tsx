@@ -1,6 +1,6 @@
 import styles from "./ReportDetails.module.css";
 
-import type { TestingReportList } from "@onapi/contracts";
+import type { TestingReportList } from "@onapi/shared/contracts";
 import TestingMain from "@/features/testing/components/Testing/Main/Main";
 
 type ReportDetailsProps = {

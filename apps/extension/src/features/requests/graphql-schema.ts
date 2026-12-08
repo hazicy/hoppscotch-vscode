@@ -1,6 +1,6 @@
 import { postRequestPanelResponse } from "../../platform/webviews/request-panel-channel";
 import type * as vscode from "vscode";
-import { requestUrl } from "@onapi/domain";
+import { requestUrl } from "@onapi/shared";
 import { getCurrentRequestServer } from "./request-server";
 import { getCodeHarRequest } from "./execution/http-runner";
 import { proxyFetch2 } from "../../platform/http-client";

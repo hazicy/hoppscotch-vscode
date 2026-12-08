@@ -1,4 +1,4 @@
-import type { RequestPanelResponseInput } from "@onapi/contracts/request-panel";
+import type { RequestPanelResponseInput } from "@onapi/shared/contracts/request-panel";
 import { postRequestPanelResponse } from "./request-panel-channel";
 import * as vscode from "vscode";
 import { getCurrentProjectConfig } from "../storage/project-config";

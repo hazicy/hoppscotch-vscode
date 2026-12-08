@@ -5,7 +5,7 @@ import { owners } from "../helpers/executionOwners.mjs";
 import { requestPanelStubs } from "../helpers/requestPanelStubs.mjs";
 
 const { ExecutionService } = await load(
-  "packages/core/src/execution/service.ts",
+  "packages/runtime/src/execution/service.ts",
   nativeDependency,
   { console },
 );

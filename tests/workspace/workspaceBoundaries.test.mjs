@@ -8,9 +8,7 @@ const root = path.resolve(import.meta.dirname, "../..");
 const owners = [
   "apps/extension",
   "apps/webviews",
-  "packages/domain",
-  "packages/contracts",
-  "packages/core",
+  "packages/shared",
   "packages/runtime",
   "packages/api-converter",
 ];

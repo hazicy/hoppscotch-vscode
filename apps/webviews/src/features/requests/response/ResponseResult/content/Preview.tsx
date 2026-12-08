@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import Empty from "@/shared/ui/Empty";
 import type { ResponseContent } from "../content";
-import { parseStreamToBody } from "@onapi/domain/utils/parse";
+import { parseStreamToBody } from "@onapi/shared/utils/parse";
 
 interface Props {
   content?: ResponseContent;

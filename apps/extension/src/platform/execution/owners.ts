@@ -1,5 +1,5 @@
 import type * as vscode from "vscode";
-import { ExecutionScope } from "@onapi/core";
+import { ExecutionScope } from "@onapi/runtime/execution";
 
 type Owner = { scope: ExecutionScope; registrations: Set<Set<ExecutionScope>> };
 const owners = new WeakMap<object, Owner>();

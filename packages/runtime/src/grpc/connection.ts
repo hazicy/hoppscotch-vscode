@@ -4,7 +4,7 @@ import {
   credentials,
   type ClientOptions,
 } from "@grpc/grpc-js";
-import type { GrpcCallConfig } from "@onapi/domain/requests/grpc";
+import type { GrpcCallConfig } from "@onapi/shared/requests/grpc";
 
 export function grpcTarget(address: string, config: GrpcCallConfig) {
   const value = address.trim();

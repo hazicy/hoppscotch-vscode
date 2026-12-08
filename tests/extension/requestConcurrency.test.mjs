@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import load, { nativeDependency } from "../helpers/loadTypeScript.mjs";
 
 const { ExecutionService } = await load(
-  "packages/core/src/execution/service.ts",
+  "packages/runtime/src/execution/service.ts",
   nativeDependency,
 );
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -92,7 +92,7 @@ async function fixture() {
         };
       if (id === "../request-status")
         return { setRequestResult: (...args) => results.push(args) };
-      if (id === "@onapi/domain")
+      if (id === "@onapi/shared")
         return {
           createDefaultHttpConfig: () => config().http,
           toPostmanCollection() {},

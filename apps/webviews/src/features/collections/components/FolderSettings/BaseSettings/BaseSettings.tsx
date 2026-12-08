@@ -9,8 +9,8 @@ import { produce } from "immer";
 
 import useFolders from "@/features/collections/hooks/useFolders";
 import useRequestWorkspaceStore from "@/features/requests/store/useRequestWorkspaceStore";
-import { FolderEditorRecord } from "@onapi/domain/requests/record";
-import { ChangeFuncType } from "@onapi/domain/types/common";
+import { FolderEditorRecord } from "@onapi/shared/requests/record";
+import { ChangeFuncType } from "@onapi/shared/types/common";
 
 import ServerSelect from "./ServerSelect";
 

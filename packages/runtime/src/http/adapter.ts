@@ -1,7 +1,7 @@
 import { STATUS_CODES } from "node:http";
 import { setTimeout as delay } from "node:timers/promises";
-import type { ExecutionContext, ProtocolAdapter } from "@onapi/core";
-import type { ExecutionEvent, ProtocolEventType } from "@onapi/contracts";
+import type { ExecutionContext, ProtocolAdapter } from "../execution";
+import type { ExecutionEvent, ProtocolEventType } from "@onapi/shared/contracts";
 import { executeHttp, type HttpRequest } from "./execute";
 import type { HttpExecutionOptions, HttpResponse } from "./transport";
 

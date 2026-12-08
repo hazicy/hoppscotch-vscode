@@ -86,7 +86,7 @@ export async function createVariableReplacer(options: WebSocketRuntimeOptions) {
       let result = variables[key];
       if (!Object.prototype.hasOwnProperty.call(variables, key)) {
         try {
-          const { mockExp } = await import("@onapi/domain/mock/expressions");
+          const { mockExp } = await import("@onapi/shared/mock/expressions");
           result = mockExp(
             expression,
             variables,

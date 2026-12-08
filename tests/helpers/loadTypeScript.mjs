@@ -7,7 +7,7 @@ const contractsRequire = createRequire(
   new URL("../../packages/contracts/package.json", import.meta.url),
 );
 const modelRequire = createRequire(
-  new URL("../../packages/domain/package.json", import.meta.url),
+  new URL("../../packages/shared/package.json", import.meta.url),
 );
 import vm from "node:vm";
 import { transform } from "esbuild";
@@ -69,19 +69,24 @@ export default async function loadTypeScript(
     }
     const nonempty = (candidate) =>
       candidate && Object.keys(candidate).length > 0;
-    if (id.startsWith("@onapi/domain") && !nonempty(value)) {
+    if (id.startsWith("@onapi/shared") && !nonempty(value)) {
       const subpath =
-        id === "@onapi/domain" ? "index" : id.slice("@onapi/domain/".length);
-      value = await loadTypeScript(
-        fileURLToPath(
-          new URL(`../../packages/domain/src/${subpath}.ts`, import.meta.url),
-        ),
-        nativeDependency,
-        globals,
+        id === "@onapi/shared" ? "index" : id.slice("@onapi/shared/".length);
+      const directPath = fileURLToPath(
+        new URL(`../../packages/shared/src/${subpath}.ts`, import.meta.url),
       );
+      const targetPath = fs.existsSync(directPath)
+        ? directPath
+        : fileURLToPath(
+            new URL(
+              `../../packages/shared/src/${subpath}/index.ts`,
+              import.meta.url,
+            ),
+          );
+      value = await loadTypeScript(targetPath, nativeDependency, globals);
     } else if (
       !nonempty(value) &&
-      (id === "@onapi/contracts" || id.startsWith("@onapi/contracts/"))
+      (id === "@onapi/shared/contracts" || id.startsWith("@onapi/shared/contracts/"))
     ) {
       const manifestUrl = new URL(
         "../../packages/contracts/package.json",
@@ -89,9 +94,9 @@ export default async function loadTypeScript(
       );
       const manifest = JSON.parse(fs.readFileSync(manifestUrl, "utf8"));
       const subpath =
-        id === "@onapi/contracts"
+        id === "@onapi/shared/contracts"
           ? "."
-          : `.${id.slice("@onapi/contracts".length)}`;
+          : `.${id.slice("@onapi/shared/contracts".length)}`;
       const entry = manifest.exports[subpath];
       if (typeof entry !== "string")
         throw new Error(`Unknown contracts export: ${id}`);

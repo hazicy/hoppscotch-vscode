@@ -24,7 +24,7 @@ const { default: Table } = await load(
         jsx: (type, props) => ({ type, props }),
         jsxs: (type, props) => ({ type, props }),
       };
-    if (id === "@onapi/domain/utils/data-tools")
+    if (id === "@onapi/shared/utils/data-tools")
       return { snowflakeId: () => `id-${++nextId}` };
     if (id === "@dnd-kit/sortable") return nativeDependency(id);
     if (id === "@/shared/ui/base")
@@ -32,7 +32,7 @@ const { default: Table } = await load(
     if (id === "@/shared/components") return { BasicTable: "BasicTable" };
     if (id === "@/features/variables/components/VarInput/VarInput")
       return "VarInput";
-    if (id === "@onapi/domain/requests/constants/auth")
+    if (id === "@onapi/shared/requests/constants/auth")
       return { AUTH_OAUTH2_SEND_IN: [] };
     throw new Error(`Unexpected dependency ${id}`);
   },

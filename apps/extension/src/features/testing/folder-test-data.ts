@@ -1,10 +1,10 @@
 import type * as vscode from "vscode";
-import { STATUS_CODE } from "@onapi/domain/constants/common";
-import { CASE_ITEM_TYPE } from "@onapi/domain/testing/constants/index";
-import { ADD_CASE_DEFAULT } from "@onapi/domain/testing/constants/default/index";
+import { STATUS_CODE } from "@onapi/shared/constants/common";
+import { CASE_ITEM_TYPE } from "@onapi/shared/testing/constants/index";
+import { ADD_CASE_DEFAULT } from "@onapi/shared/testing/constants/default/index";
 import { getApiList } from "../requests/request-storage";
 import { getNativeTestReports, getTestingFolderData } from "./report-storage";
-import type { EventItem } from "@onapi/domain/testing/types/index";
+import type { EventItem } from "@onapi/shared/testing/types/index";
 
 /** Return requests in tree order, including nested folders but excluding siblings. */
 export function getFolderTestEvents(

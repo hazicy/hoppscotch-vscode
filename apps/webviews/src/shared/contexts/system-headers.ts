@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { DefaultRequestSystemHeaders } from "@onapi/domain/requests/types/request";
+import type { DefaultRequestSystemHeaders } from "@onapi/shared/requests/types/request";
 
 export interface SystemHeaders {
   http: DefaultRequestSystemHeaders[];

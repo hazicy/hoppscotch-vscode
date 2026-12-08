@@ -1,4 +1,4 @@
-import type { SerializedResponse } from "@onapi/contracts";
+import type { SerializedResponse } from "@onapi/shared/contracts";
 import { responseDownload } from "./response-download";
 
 import styles from "./ResponseSize.module.css";
@@ -13,7 +13,7 @@ import { get } from "lodash-es";
 import { Tooltip } from "@/shared/ui";
 import AppIcon from "@/shared/ui/AppIcon";
 import CustomPopover from "@/shared/ui/Popover";
-import { RESPONSE_CODE_DESC_MAP } from "@onapi/domain/requests/constants/response";
+import { RESPONSE_CODE_DESC_MAP } from "@onapi/shared/requests/constants/response";
 import useTheme from "@/shared/hooks/useTheme";
 import useSystemConfig from "@/features/settings/store/useSystemConfig";
 import {

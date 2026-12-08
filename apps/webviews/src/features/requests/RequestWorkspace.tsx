@@ -1,7 +1,7 @@
 import {
   editorRecordSchema,
   type EditorRecord,
-} from "@onapi/domain/requests/record";
+} from "@onapi/shared/requests/record";
 import { sendRequestPanelMessage } from "@/shared/bridge/request-panel";
 import styles from "./RequestWorkspace.module.css";
 import { Flex } from "@/shared/ui/base";
@@ -68,9 +68,9 @@ const GraphqlDebug = protocolLoaders.graphql.Component;
 if (window.vscodeData?.kind) {
   void preloadRequestProtocol(window.vscodeData.kind)?.catch(() => {});
 }
-import { APIS_TARGET_TYPE_ENUM } from "@onapi/domain/requests/constants/index";
-import { WebSocketDetailsData } from "@onapi/domain/requests/types/websocket";
-import { SocketIoDetailsData } from "@onapi/domain/requests/types/socketio";
+import { APIS_TARGET_TYPE_ENUM } from "@onapi/shared/requests/constants/index";
+import { WebSocketDetailsData } from "@onapi/shared/requests/types/websocket";
+import { SocketIoDetailsData } from "@onapi/shared/requests/types/socketio";
 
 // Inside the Suspense boundary: runs after the selected protocol has committed.
 function RequestWorkspaceReady() {

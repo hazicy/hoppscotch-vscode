@@ -1,6 +1,6 @@
 import { homedir } from "node:os";
 import * as vscode from "vscode";
-import type { EnvironmentScope } from "@onapi/domain";
+import type { EnvironmentScope } from "@onapi/shared";
 import {
   getCurrentProjectConfig,
   getProjectWorkspace,

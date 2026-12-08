@@ -13,8 +13,8 @@ import {
 } from "../../platform/storage/project-config";
 import { curlImport } from "../curl/import-curl";
 import { importMethod } from "@onapi/api-converter/export";
-import { IMPORT_TYPE_ENUM } from "@onapi/domain/settings/constants/settings";
-import { fromPostmanCollection, createDefaultHttpConfig } from "@onapi/domain";
+import { IMPORT_TYPE_ENUM } from "@onapi/shared/settings/constants/settings";
+import { fromPostmanCollection, createDefaultHttpConfig } from "@onapi/shared";
 
 /** Parse sources before opening a preview; importing remains an explicit action. */
 export async function parseImportSource(

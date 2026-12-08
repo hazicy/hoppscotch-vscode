@@ -217,11 +217,11 @@ test("native sidebar panels, test commands and workspace request history", async
             builder.onResolve(
               {
                 filter:
-                  /^vscode$|(^|\/)(project-config|request-storage|report-storage|collection-order|import-curl|prepare-options|html|host-utils|user-config|storage|sidebar-handler|commands|data-tools|share-data|config|hoppscotch)$|^@onapi\/domain\/requests\/constants\/(common|index)$/,
+                  /^vscode$|(^|\/)(project-config|request-storage|report-storage|collection-order|import-curl|prepare-options|html|host-utils|user-config|storage|sidebar-handler|commands|data-tools|share-data|config|hoppscotch)$|^@onapi\/shared\/requests\/constants\/(common|index)$/,
               },
               (args) => {
                 const key =
-                  args.path === "@onapi/domain/requests/constants/index"
+                  args.path === "@onapi/shared/requests/constants/index"
                     ? "constants"
                     : ({
                         "project-config": "utils",

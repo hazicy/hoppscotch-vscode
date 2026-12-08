@@ -2,7 +2,7 @@ import styles from "./ParamsSettings.module.css";
 import { FC } from "react";
 
 import RequestGlobal from "@/features/requests/editor/RequestGlobal";
-import { FolderEditorRecord } from "@onapi/domain/requests/record";
+import { FolderEditorRecord } from "@onapi/shared/requests/record";
 
 interface Props {
   value: FolderEditorRecord;

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import VarInsertPop from "@/features/variables/components/VarInsertPop/VarInsertPop";
 import { VAR_OPTIONS_KEY } from "@/features/variables/constants/variable";
-import { InsertAction } from "@onapi/domain/requests/types/variable";
+import { InsertAction } from "@onapi/shared/requests/types/variable";
 import VariablePreviewFixture from "./VariablePreviewFixture";
 
 function VariablePopoverFixture() {

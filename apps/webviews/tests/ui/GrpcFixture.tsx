@@ -1,6 +1,6 @@
 import { useState } from "react";
 import GrpcDebug from "@/features/requests/protocols/grpc/GrpcDebug";
-import { grpcEditorRecordSchema } from "@onapi/domain/requests/record";
+import { grpcEditorRecordSchema } from "@onapi/shared/requests/record";
 import { sendRequestPanelMessage } from "@/shared/bridge/request-panel";
 export default function GrpcFixture() {
   const initial = grpcEditorRecordSchema.parse({

@@ -38,7 +38,7 @@ async function setup(select) {
               }),
           },
         };
-      if (id === "@onapi/domain/constants/common")
+      if (id === "@onapi/shared/constants/common")
         return { STATUS_CODE: { ENABLE: 1, DISABLE: -1 } };
       if (id.endsWith("app/config"))
         return {

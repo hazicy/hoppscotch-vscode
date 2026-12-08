@@ -19,8 +19,8 @@ import {
   type TreeSelectProps,
 } from "@/shared/ui/base";
 import { AppIcon, Input, Popover, Tooltip } from "@/shared/ui";
-import fakerDefinitions from "@onapi/domain/mock/faker-definitions.json";
-import { MOCK_LANGUAGE_MAP } from "@onapi/domain/settings/constants/settings";
+import fakerDefinitions from "@onapi/shared/mock/faker-definitions.json";
+import { MOCK_LANGUAGE_MAP } from "@onapi/shared/settings/constants/settings";
 import { has, map } from "lodash-es";
 import {
   ASSIGNMENT_VALUE_KEY,

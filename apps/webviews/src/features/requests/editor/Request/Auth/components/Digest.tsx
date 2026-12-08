@@ -11,7 +11,7 @@ import GhostCollapse from "@/shared/ui/GhostCollapse";
 import {
   AUTH_ENUM,
   DIGEST_ALGORITHM_OPTIONS,
-} from "@onapi/domain/requests/constants/auth";
+} from "@onapi/shared/requests/constants/auth";
 
 const options = map(DIGEST_ALGORITHM_OPTIONS, (item) => ({
   label: item,

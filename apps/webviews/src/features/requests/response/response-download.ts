@@ -1,4 +1,4 @@
-import type { SerializedResponse } from "@onapi/contracts";
+import type { SerializedResponse } from "@onapi/shared/contracts";
 
 /** Prepare download bytes without changing the response held in the store. */
 export function responseDownload(

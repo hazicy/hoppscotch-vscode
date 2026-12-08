@@ -6,8 +6,8 @@ import {
   type ExecutionSession,
 } from "./session";
 import { useEffect, useRef, useState } from "react";
-import type { ExecutionEnvelope } from "@onapi/contracts";
-import type { RequestPanelCommandInput } from "@onapi/contracts/request-panel";
+import type { ExecutionEnvelope } from "@onapi/shared/contracts";
+import type { RequestPanelCommandInput } from "@onapi/shared/contracts/request-panel";
 import {
   readRequestPanelResponse,
   sendRequestPanelMessage,

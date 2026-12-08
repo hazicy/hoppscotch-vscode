@@ -1,8 +1,8 @@
 import type * as vscode from "vscode";
-import type { ExecutionEvent } from "@onapi/contracts";
-import { STATUS_CODE } from "@onapi/domain/constants/common";
-import type { Settings } from "@onapi/domain/testing/types/common";
-import type { EventItem } from "@onapi/domain/testing/types/index";
+import type { ExecutionEvent } from "@onapi/shared/contracts";
+import { STATUS_CODE } from "@onapi/shared/constants/common";
+import type { Settings } from "@onapi/shared/testing/types/common";
+import type { EventItem } from "@onapi/shared/testing/types/index";
 import { getApiList } from "../requests/request-storage";
 import { mapEditorRequest } from "../../platform/hoppscotch/mapper";
 import type { HttpRunPlan } from "@onapi/runtime/http/adapter";

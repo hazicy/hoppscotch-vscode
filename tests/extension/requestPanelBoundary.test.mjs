@@ -107,7 +107,7 @@ test("failed sends end loading without accepting stale failures or losing previo
 });
 
 const contracts = await load(
-  "packages/contracts/src/request-panel/index.ts",
+  "packages/shared/src/contracts/request-panel/index.ts",
   nativeDependency,
 );
 const plain = (value) => JSON.parse(JSON.stringify(value));

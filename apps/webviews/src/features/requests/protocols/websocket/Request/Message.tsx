@@ -1,6 +1,6 @@
 import styles from "./Request.module.css";
 import clsx from "clsx";
-import { snowflakeId } from "@onapi/domain/utils/data-tools";
+import { snowflakeId } from "@onapi/shared/utils/data-tools";
 
 import { RawEditor } from "@/shared/components";
 
@@ -8,10 +8,10 @@ import context from "@/shared/components/RawEditor/requestEditorContext";
 import {
   MessageItem,
   WebSocketDetailsData,
-} from "@onapi/domain/requests/types/websocket";
+} from "@onapi/shared/requests/types/websocket";
 
 import MessageHeader from "./MessageHeader";
-import { DEFAULT_WEBSOCKET_MESSAGE } from "@onapi/domain/requests/constants/request";
+import { DEFAULT_WEBSOCKET_MESSAGE } from "@onapi/shared/requests/constants/request";
 
 interface Props {
   value: WebSocketDetailsData;

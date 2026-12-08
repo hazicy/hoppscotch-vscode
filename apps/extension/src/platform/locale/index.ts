@@ -1,8 +1,8 @@
 import i18n from "i18next";
 import { env } from "vscode";
-import en from "@onapi/domain/locale/en_US.json";
-import cn from "@onapi/domain/locale/zh_CN.json";
-import { resolveLanguage } from "@onapi/domain/locale/language";
+import en from "@onapi/shared/locale/en_US.json";
+import cn from "@onapi/shared/locale/zh_CN.json";
+import { resolveLanguage } from "@onapi/shared/locale/language";
 const selected =
   typeof __ONAPI_LANGUAGE__ === "undefined" ? "auto" : __ONAPI_LANGUAGE__;
 export const language = resolveLanguage(

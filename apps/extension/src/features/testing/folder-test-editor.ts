@@ -1,4 +1,4 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import { getApiListName } from "../requests/request-storage";
 import { openCustomEditor } from "../../platform/webviews/custom-editor";
 import { getCurrentProjectConfig } from "../../platform/storage/project-config";

@@ -1,4 +1,4 @@
-import type { FolderEditorProps } from "@onapi/domain/requests/record";
+import type { FolderEditorProps } from "@onapi/shared/requests/record";
 import styles from "./FolderEditor.module.css";
 import { FC, memo, useMemo } from "react";
 
@@ -9,7 +9,7 @@ import { find, head, includes, isArray, last, map } from "lodash-es";
 
 import { SegmentedTabs } from "@/shared/components";
 
-import { APIS_TARGET_TYPE_ENUM } from "@onapi/domain/requests/constants/index";
+import { APIS_TARGET_TYPE_ENUM } from "@onapi/shared/requests/constants/index";
 import useSystemConfig from "@/features/settings/store/useSystemConfig";
 
 import ContentItemWrap from "./ContentItemWrap";

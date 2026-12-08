@@ -1,11 +1,11 @@
 import type { TFunction } from "i18next";
-import type { HttpProjectConfig } from "@onapi/domain";
+import type { HttpProjectConfig } from "@onapi/shared";
 import {
   createVariableContext,
   variableValueText,
   type VariableContext,
   type VariableEntry,
-} from "@onapi/domain/variables/context";
+} from "@onapi/shared/variables/context";
 import { SYSTEM_VARS } from "@/shared/constants/system";
 
 export function variableContext(

@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Select } from "@/shared/ui/base";
 import { Icon } from "@iconify/react";
 import chevronDown from "@iconify-icons/lucide/chevron-down";
-import { REQUEST_RAW_MODE_LIST } from "@onapi/domain/requests/constants/index";
-import type { RequestBodyContentType } from "@onapi/domain/requests/types/request";
+import { REQUEST_RAW_MODE_LIST } from "@onapi/shared/requests/constants/index";
+import type { RequestBodyContentType } from "@onapi/shared/requests/types/request";
 import { type RequestBodyProps } from "./types";
 import styles from "./BodyModeSelect.module.css";
 

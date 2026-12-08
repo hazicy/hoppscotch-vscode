@@ -1,11 +1,11 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import { forEach } from "lodash-es";
 
-import { ShareInfoData } from "@onapi/domain/sharing/types/share";
+import { ShareInfoData } from "@onapi/shared/sharing/types/share";
 import { exportMethod } from "@onapi/api-converter/export";
 import { isPlainObject } from "lodash-es";
 import * as vscode from "vscode";
-import { DEFAULT_PROJECT } from "@onapi/domain/project/constants/project";
+import { DEFAULT_PROJECT } from "@onapi/shared/project/constants/project";
 import {
   getCurrentProjectConfig,
   getProjectWorkspace,
@@ -14,7 +14,7 @@ import { getActiveHoppscotchWorkspaceModel } from "../../platform/hoppscotch/syn
 
 const getProjectShareKey = (context: vscode.ExtensionContext) =>
   `${getProjectWorkspace(context).projectId}:share`;
-import { EnvList } from "@onapi/domain/environment/types/index";
+import { EnvList } from "@onapi/shared/environment/types/index";
 import { globalConfig } from "../../app/config";
 
 export const createShare = async (

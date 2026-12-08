@@ -10,9 +10,9 @@ const exportsObject = await load(
   (id) => {
     if (id === "lodash-es" || id === "url-parse" || id === "immer")
       return nativeDependency(id);
-    if (id === "@onapi/domain/utils/data-tools")
+    if (id === "@onapi/shared/utils/data-tools")
       return { snowflakeId: () => `new-${++nextId}` };
-    if (id === "@onapi/domain/constants/common") return nativeDependency(id);
+    if (id === "@onapi/shared/constants/common") return nativeDependency(id);
     if (id.endsWith("/utils/common"))
       return {
         isJSON: unused,

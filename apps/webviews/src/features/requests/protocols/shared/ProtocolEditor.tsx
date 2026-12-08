@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import RequestToolbar from "@/features/requests/components/RequestToolbar";
 import React from "react";
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import styles from "../shared/ProtocolEditor.module.css";
 
 export function ProtocolEditor({

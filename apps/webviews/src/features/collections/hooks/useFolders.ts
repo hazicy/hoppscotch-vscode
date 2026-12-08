@@ -1,4 +1,4 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import { useEffect, useState } from "react";
 
 import i18next from "i18next";
@@ -11,7 +11,7 @@ import {
   isString,
 } from "lodash-es";
 
-import { APIS_TARGET_TYPE_ENUM } from "@onapi/domain/requests/constants/index";
+import { APIS_TARGET_TYPE_ENUM } from "@onapi/shared/requests/constants/index";
 import useRequestWorkspaceStore from "@/features/requests/store/useRequestWorkspaceStore";
 import { arrayToTreeObject, flatTreeItems } from "@/shared/utils/common";
 

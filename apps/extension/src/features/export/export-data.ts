@@ -1,9 +1,9 @@
 import * as vscode from "vscode";
-import { createDefaultHttpConfig } from "@onapi/domain";
+import { createDefaultHttpConfig } from "@onapi/shared";
 import { getApiList } from "../requests/request-storage";
 import { getCurrentProjectConfig } from "../../platform/storage/project-config";
 import { getUserConfig } from "../../app/user-config";
-import { EXPORT_TYPE_ENUM } from "@onapi/domain/settings/constants/settings";
+import { EXPORT_TYPE_ENUM } from "@onapi/shared/settings/constants/settings";
 import { exportMethod } from "@onapi/api-converter/export";
 import { showConverterWarnings } from "../import/converter-warnings";
 import { getExportData as getExportApiData } from "../sharing/share-data";

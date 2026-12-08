@@ -76,7 +76,7 @@ let unused = 0;
 for (const language of ["en_US", "zh_CN"]) {
   const filename = path.join(
     root,
-    "packages/domain/src/locale",
+    "packages/shared/src/locale",
     `${language}.json`,
   );
   let kept = 0,

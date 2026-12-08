@@ -1,4 +1,4 @@
-import type { ExecutionEvent } from "@onapi/contracts";
+import type { ExecutionEvent } from "@onapi/shared/contracts";
 
 export function nativeItems(events: ExecutionEvent[]) {
   const items = new Map<string, ExecutionEvent[]>();

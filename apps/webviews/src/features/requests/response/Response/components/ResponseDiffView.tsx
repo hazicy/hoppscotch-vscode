@@ -1,5 +1,5 @@
 import React from "react";
-import { diffResponseLines } from "@onapi/domain/requests/response-insights";
+import { diffResponseLines } from "@onapi/shared/requests/response-insights";
 
 export interface ResponseDiffViewProps {
   previousText: string;

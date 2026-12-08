@@ -1,7 +1,7 @@
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import { getStorageError } from "../../platform/storage";
 import * as vscode from "vscode";
-import { isHttpCollectionItem, requestUrl, requestMethod } from "@onapi/domain";
+import { isHttpCollectionItem, requestUrl, requestMethod } from "@onapi/shared";
 
 import { getApiList, getApiListName } from "../requests/request-storage";
 import { getProjectReportList } from "../testing/report-storage";

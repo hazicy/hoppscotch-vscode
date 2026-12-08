@@ -1,4 +1,4 @@
-import type { SysConfig } from "@onapi/domain/settings/types/settings";
+import type { SysConfig } from "@onapi/shared/settings/types/settings";
 import type { NetworkOptions } from "@onapi/runtime/network/proxy";
 
 /** Translate application policy once; each transport consumes its own runtime options. */

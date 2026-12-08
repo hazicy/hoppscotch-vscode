@@ -1,14 +1,14 @@
-import { mockExp } from "@onapi/domain/mock/expressions";
+import { mockExp } from "@onapi/shared/mock/expressions";
 import {
   configuredVariableValues,
   variableValueText,
   type VariableContext,
-} from "@onapi/domain/variables/context";
+} from "@onapi/shared/variables/context";
 import {
   ASSIGNMENT_VALUE_KEY,
   VAR_OPTIONS_KEY,
 } from "@/features/variables/constants/variable";
-import type { FuncListRenderItem } from "@onapi/domain/requests/types/variable";
+import type { FuncListRenderItem } from "@onapi/shared/requests/types/variable";
 
 export interface PreviewInput {
   option: VAR_OPTIONS_KEY;

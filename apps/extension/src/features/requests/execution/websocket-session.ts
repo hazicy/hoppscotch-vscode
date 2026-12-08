@@ -5,12 +5,12 @@ import {
 } from "@onapi/runtime/websocket/adapter";
 import { globalConfig } from "../../../app/config";
 import * as vscode from "vscode";
-import { ProjectConfigType } from "@onapi/domain/project/types/index";
+import { ProjectConfigType } from "@onapi/shared/project/types/index";
 import { prepareSocketOptions } from "./prepare-socket-options";
 import { getApiList } from "../request-storage";
 import { getCurrentProjectConfig } from "../../../platform/storage/project-config";
-import { getSocketCollection } from "@onapi/domain/request-utils";
-import { SysConfig } from "@onapi/domain/settings/types/settings";
+import { getSocketCollection } from "@onapi/shared/request-utils";
+import { SysConfig } from "@onapi/shared/settings/types/settings";
 import { applySocketSettings } from "./socket-settings";
 import { randomUUID } from "node:crypto";
 import { executionService } from "../../../platform/execution/service";

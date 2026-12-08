@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import type { HoppscotchSyncStatus } from "@onapi/domain/hoppscotch/workspace";
+import type { HoppscotchSyncStatus } from "@onapi/shared/hoppscotch/workspace";
 import {
   getActiveHoppscotchWorkspaceModel,
   getHoppscotchSyncStatus,

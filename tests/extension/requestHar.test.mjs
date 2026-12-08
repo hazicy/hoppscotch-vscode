@@ -6,7 +6,7 @@ import { build } from "esbuild";
 import load from "../helpers/loadTypeScript.mjs";
 
 const require = createRequire(import.meta.url);
-const { requestUrl } = await load("packages/domain/src/index.ts", () => ({}));
+const { requestUrl } = await load("packages/shared/src/index.ts", () => ({}));
 const bundle = await build({
   entryPoints: [
     "apps/extension/src/features/requests/execution/http-runner.ts",

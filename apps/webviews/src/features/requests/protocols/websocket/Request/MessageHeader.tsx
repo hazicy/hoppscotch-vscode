@@ -11,7 +11,7 @@ import { includes, size, trim } from "lodash-es";
 
 import Button from "@/shared/ui/Button";
 import useSocketConnectionsStore from "@/features/requests/store/useSocketConnectionsStore";
-import { WebSocketDetailsData } from "@onapi/domain/requests/types/websocket";
+import { WebSocketDetailsData } from "@onapi/shared/requests/types/websocket";
 
 interface Props {
   value: any;

@@ -11,10 +11,10 @@ import Table from "@/shared/components/BasicTable/BasicTable";
 import Button from "@/shared/ui/Button";
 import AppIcon from "@/shared/ui/AppIcon";
 
-import type { EnvironmentScope as EnvListItem } from "@onapi/domain";
+import type { EnvironmentScope as EnvListItem } from "@onapi/shared";
 type EnvList = EnvListItem[];
 
-import { DEFAULT_DATA_ITEM } from "@onapi/domain/environment";
+import { DEFAULT_DATA_ITEM } from "@onapi/shared/environment";
 import ValueInput from "../ValueInput";
 
 import { IEnvDataItem } from "./types";

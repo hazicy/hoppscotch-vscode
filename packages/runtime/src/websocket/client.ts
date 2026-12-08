@@ -7,8 +7,8 @@ import {
   type WebSocketTarget,
 } from "./options";
 
-import type { WebSocketResult } from "@onapi/contracts";
-export type { WebSocketResult } from "@onapi/contracts";
+import type { WebSocketResult } from "@onapi/shared/contracts";
+export type { WebSocketResult } from "@onapi/shared/contracts";
 
 export class WebSocketConnectionError extends Error {
   readonly isSuccess = false;

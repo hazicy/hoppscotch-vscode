@@ -1,5 +1,5 @@
 import type * as vscode from "vscode";
-import type { RequestPanelCommand } from "@onapi/contracts/request-panel";
+import type { RequestPanelCommand } from "@onapi/shared/contracts/request-panel";
 import { createRequestExecutionContext } from "./execution-context";
 
 type Executable = Extract<RequestPanelCommand, { action: "grpc_write" }>;

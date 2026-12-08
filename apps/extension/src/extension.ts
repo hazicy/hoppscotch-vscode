@@ -14,7 +14,7 @@ import { restartServer, startDocsServer } from "./features/documentation";
 import { createShareListPanel } from "./features/sharing/share-list-panel";
 import { isNumber } from "lodash-es";
 import { handleMessage } from "./features/sidebar/sidebar-handler";
-import type { WorkspaceGroup } from "@onapi/domain/project/types/workspace";
+import type { WorkspaceGroup } from "@onapi/shared/project/types/workspace";
 import { registerSidebarTree } from "./features/sidebar/register";
 
 import {

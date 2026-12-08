@@ -6,7 +6,7 @@ import useImportData from "../store/useImportData";
 import {
   IMPORT_TYPE_ENUM,
   ImportLocationEnum,
-} from "@onapi/domain/settings/constants/settings";
+} from "@onapi/shared/settings/constants/settings";
 import styles from "./ImportPreview.module.css";
 
 export type ImportPreviewSource = {

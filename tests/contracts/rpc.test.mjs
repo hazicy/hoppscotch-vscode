@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   createRpcClient,
   createRpcServer,
-} from "../../packages/contracts/src/rpc.ts";
+} from "../../packages/shared/src/contracts/rpc.ts";
 
 test("typed RPC client and server correlate requests, responses, and errors", async () => {
   let clientReceive;

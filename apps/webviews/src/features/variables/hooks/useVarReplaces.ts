@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { variableValueText } from "@onapi/domain/variables/context";
+import { variableValueText } from "@onapi/shared/variables/context";
 import useProjectConfig from "@/features/project/store/useProjectConfig";
 import { variableContext } from "../utils/variable-display";
 

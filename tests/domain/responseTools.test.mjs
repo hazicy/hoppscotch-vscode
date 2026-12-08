@@ -4,7 +4,7 @@ import { gzipSync, deflateSync } from "node:zlib";
 import load, { nativeDependency } from "../helpers/loadTypeScript.mjs";
 
 const tools = await load(
-  "packages/domain/src/utils/response-tools.ts",
+  "packages/shared/src/utils/response-tools.ts",
   nativeDependency,
   {
     TextEncoder,
@@ -41,9 +41,9 @@ test("XML detection recognizes documents and rejects plain values", () => {
 });
 
 const parse = await load(
-  "packages/domain/src/utils/parse.ts",
+  "packages/shared/src/utils/parse.ts",
   async (id) =>
-    id === "@onapi/domain/utils/response-tools" ? tools : nativeDependency(id),
+    id === "@onapi/shared/utils/response-tools" ? tools : nativeDependency(id),
   { TextDecoder },
 );
 

@@ -1,13 +1,13 @@
 import RequestToolbar from "@/features/requests/components/RequestToolbar";
 import RequestAction from "@/features/requests/components/RequestAction";
-import type { HttpEditorProps } from "@onapi/domain/requests/record";
+import type { HttpEditorProps } from "@onapi/shared/requests/record";
 import { sendRequestPanelMessage } from "@/shared/bridge/request-panel";
 import {
   beginRequest,
   cancelRequest,
 } from "@/features/requests/execution/request-actions";
 import { selectRequestIndex } from "@/features/requests/store/useRequestWorkspaceStore";
-import { requestUrl, editedUrl } from "@onapi/domain";
+import { requestUrl, editedUrl } from "@onapi/shared";
 import styles from "../../RequestWorkspace.module.css";
 import styles2 from "./UrlPanel.module.css";
 import { memo, useEffect, useMemo, useState } from "react";
@@ -22,11 +22,11 @@ import { AppIcon } from "@/shared/ui";
 
 import useRequestWorkspaceStore from "@/features/requests/store/useRequestWorkspaceStore";
 import useUserConfig from "@/features/auth/store/useUserConfig";
-import type { HttpEditorRecord } from "@onapi/domain/requests/record";
-import { getCollectionServerId } from "@onapi/domain/request-utils";
+import type { HttpEditorRecord } from "@onapi/shared/requests/record";
+import { getCollectionServerId } from "@onapi/shared/request-utils";
 import { convertToSaveFolderTree } from "@/shared/utils/common";
 
-import { AnyObject } from "@onapi/domain/types/common";
+import { AnyObject } from "@onapi/shared/types/common";
 
 const Index = memo((props: HttpEditorProps) => {
   const { t } = useTranslation();

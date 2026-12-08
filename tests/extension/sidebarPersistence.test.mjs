@@ -73,7 +73,7 @@ async function fixture(writeSucceeds = true) {
         return {
           updateOpenData: (_, data) => calls.push(["open", plain(data)]),
         };
-      if (id === "@onapi/domain/utils/data-tools")
+      if (id === "@onapi/shared/utils/data-tools")
         return { snowflakeId: () => "copy" };
       if (id === "vscode")
         return {

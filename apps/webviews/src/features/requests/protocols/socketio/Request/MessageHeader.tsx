@@ -12,7 +12,7 @@ import { filter, includes, isEqual, map, size, trim } from "lodash-es";
 
 import Button from "@/shared/ui/Button";
 import useSocketConnectionsStore from "@/features/requests/store/useSocketConnectionsStore";
-import { SocketIoDetailsData } from "@onapi/domain/requests/types/socketio";
+import { SocketIoDetailsData } from "@onapi/shared/requests/types/socketio";
 
 interface Props {
   presets: ReactNode;

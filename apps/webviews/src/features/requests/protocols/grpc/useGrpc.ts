@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { GrpcEditorRecord } from "@onapi/domain/requests/record";
+import type { GrpcEditorRecord } from "@onapi/shared/requests/record";
 import type {
   GrpcStatus,
   GrpcConfig,
   GrpcMethod,
-} from "@onapi/domain/requests/grpc";
+} from "@onapi/shared/requests/grpc";
 import {
   readRequestPanelResponse,
   sendRequestPanelMessage,

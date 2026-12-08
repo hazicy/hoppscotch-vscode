@@ -12,19 +12,19 @@ import { SuspenseContent } from "@/shared/components";
 
 import ResizablePanels from "@/shared/components/ResizablePanels/ResizablePanels";
 import UrlGroup from "@/features/requests/editor/UrlGroup";
-import { APIS_TARGET_TYPE_ENUM } from "@onapi/domain/requests/constants/index";
+import { APIS_TARGET_TYPE_ENUM } from "@onapi/shared/requests/constants/index";
 import useProjectConfig from "@/features/project/store/useProjectConfig";
 import useSocketConnectionsStore from "@/features/requests/store/useSocketConnectionsStore";
 import {
   WebSocketComponentType,
   WebSocketDetailsData,
-} from "@onapi/domain/requests/types/websocket";
+} from "@onapi/shared/requests/types/websocket";
 import { importDelay } from "@/shared/utils/common";
 
 import useWebSocketConnection from "./useWebSocketConnection";
 
 import { produce } from "immer";
-import { AnyObject } from "@onapi/domain/types/common";
+import { AnyObject } from "@onapi/shared/types/common";
 import { genQueryByUrl } from "@/features/requests/editor/request-parameters";
 
 const Request = lazy(() => importDelay(import("./Request/Request")));

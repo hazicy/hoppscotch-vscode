@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { SerializedCookie as Cookie } from "@onapi/domain";
+import type { SerializedCookie as Cookie } from "@onapi/shared";
 import { useEffect, useState } from "react";
 import { Flex, Input, Checkbox, message } from "@/shared/ui/base";
 import Table from "@/shared/components/BasicTable/BasicTable";

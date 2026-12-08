@@ -1,4 +1,4 @@
-import { ExecutionService } from "@onapi/core";
+import { ExecutionService } from "@onapi/runtime/execution";
 
 /** Shared execution boundary. Protocol adapters never receive a Webview. */
 export const executionService = new ExecutionService();

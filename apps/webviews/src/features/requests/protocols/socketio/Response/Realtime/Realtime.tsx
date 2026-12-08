@@ -1,6 +1,6 @@
 import { getSocketConnectionStatus } from "@/features/requests/protocols/shared/socket-state";
 import { sendRequestPanelMessage } from "@/shared/bridge/request-panel";
-import type { SocketIoDetailsData } from "@onapi/domain/requests/types/socketio";
+import type { SocketIoDetailsData } from "@onapi/shared/requests/types/socketio";
 import styles from "../../SocketIoDebug.module.css";
 import React, { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { Tag } from "@/shared/ui/base";
 
 import { useSafeState } from "ahooks";
-import { bufferToRaw } from "@onapi/domain/utils/response-tools";
+import { bufferToRaw } from "@onapi/shared/utils/response-tools";
 import {
   includes,
   isArray,

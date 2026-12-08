@@ -1,4 +1,4 @@
-import type { ExecutionEnvelope } from "@onapi/contracts";
+import type { ExecutionEnvelope } from "@onapi/shared/contracts";
 
 /** Shared identity, ordering and terminal-state rules; payloads belong to protocols. */
 export type ExecutionSession = {

@@ -16,7 +16,7 @@ import useProjectSetting from "@/features/project/store/useProjectSetting";
 import {
   FuncListRenderItem,
   InnerFuncListItem,
-} from "@onapi/domain/requests/types/variable";
+} from "@onapi/shared/requests/types/variable";
 
 interface Props {
   editFn: FuncListRenderItem;

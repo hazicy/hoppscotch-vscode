@@ -1,11 +1,11 @@
 import type * as vscode from "vscode";
 import type { VariableDefinition } from "postman-collection";
-import type { SysConfig } from "@onapi/domain/settings/types/settings";
+import type { SysConfig } from "@onapi/shared/settings/types/settings";
 import {
   configuredVariableValues,
   createVariableContext,
-} from "@onapi/domain/variables/context";
-import { resolveVariables } from "@onapi/domain/variables/resolve";
+} from "@onapi/shared/variables/context";
+import { resolveVariables } from "@onapi/shared/variables/resolve";
 import { getCurrentProjectConfig } from "../../../platform/storage/project-config";
 import { getApiList } from "../request-storage";
 import { networkFromSettings } from "../../../platform/execution/network-settings";

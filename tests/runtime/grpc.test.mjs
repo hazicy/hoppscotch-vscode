@@ -15,7 +15,7 @@ let modules, server, address, files;
 before(async () => {
   await build({
     stdin: {
-      contents: `export { GrpcAdapter } from './packages/runtime/src/grpc/adapter.ts'; export { GrpcSchemaCache } from './packages/runtime/src/grpc/cache.ts'; export { importProtoFiles, importProtoDirectory } from './packages/runtime/src/grpc/import.ts'; export { ExecutionService } from './packages/core/src/index.ts'; export { grpcConfigSchema } from './packages/domain/src/requests/grpc.ts'; export { requestPanelResponseSchema } from './packages/contracts/src/request-panel/index.ts';`,
+      contents: `export { GrpcAdapter } from './packages/runtime/src/grpc/adapter.ts'; export { GrpcSchemaCache } from './packages/runtime/src/grpc/cache.ts'; export { importProtoFiles, importProtoDirectory } from './packages/runtime/src/grpc/import.ts'; export { ExecutionService } from './packages/runtime/src/execution/index.ts'; export { grpcConfigSchema } from './packages/shared/src/requests/grpc.ts'; export { requestPanelResponseSchema } from './packages/shared/src/contracts/request-panel/index.ts';`,
       resolveDir: process.cwd(),
       loader: "ts",
     },

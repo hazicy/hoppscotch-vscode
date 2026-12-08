@@ -6,8 +6,8 @@ import {
   type HoppGQLRequest,
   type HoppRESTRequest,
 } from "@hoppscotch/data";
-import { editedUrl, requestUrl, type EnvironmentScope } from "@onapi/domain";
-import type { EditorRecord } from "@onapi/domain/requests/record";
+import { editedUrl, requestUrl, type EnvironmentScope } from "@onapi/shared";
+import type { EditorRecord } from "@onapi/shared/requests/record";
 import type { HoppscotchEnvironment, HoppscotchRequestItem } from "./types";
 
 interface ScriptEventDefinition {
@@ -73,7 +73,7 @@ function buildPostmanUrl(
 
 function editorAuth(
   auth: HoppRESTRequest["auth"] | null | undefined,
-): import("@onapi/domain").HttpRequest["auth"] {
+): import("@onapi/shared").HttpRequest["auth"] {
   if (!auth?.authActive) {
     return { type: "noauth" };
   }
@@ -350,7 +350,7 @@ export function mapHoppscotchEnvironmentsToScopes(
 
 export function mapEditorRequest(
   record: Pick<EditorRecord, "id" | "name" | "kind"> & {
-    request?: import("@onapi/domain").HttpRequest;
+    request?: import("@onapi/shared").HttpRequest;
     event?: ScriptEventDefinition[];
   },
 ): HoppRESTRequest | HoppGQLRequest {

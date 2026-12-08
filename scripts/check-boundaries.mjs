@@ -30,15 +30,12 @@ for (const name of Object.keys({
 }
 // Models are the bottom layer; wire contracts may depend only on those models.
 const sharedWorkspaceDependencies = {
-  "packages/domain": new Set(),
-  "packages/contracts": new Set(["@onapi/domain"]),
+  "packages/shared": new Set(),
 };
 const owners = [
   "apps/extension",
   "apps/webviews",
-  "packages/domain",
-  "packages/contracts",
-  "packages/core",
+  "packages/shared",
   "packages/runtime",
   "packages/api-converter",
 ];

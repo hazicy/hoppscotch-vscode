@@ -1,14 +1,14 @@
 import RequestToolbar from "@/features/requests/components/RequestToolbar";
 import RequestAction from "@/features/requests/components/RequestAction";
-import type { HttpEditorProps } from "@onapi/domain/requests/record";
+import type { HttpEditorProps } from "@onapi/shared/requests/record";
 import { sendRequestPanelMessage } from "@/shared/bridge/request-panel";
 import {
   beginRequest,
   cancelRequest,
 } from "@/features/requests/execution/request-actions";
-import { requestUrl, requestMethod, editedUrl } from "@onapi/domain";
+import { requestUrl, requestMethod, editedUrl } from "@onapi/shared";
 
-import { AnyObject } from "@onapi/domain/types/common";
+import { AnyObject } from "@onapi/shared/types/common";
 import { produce } from "immer";
 import React, { FC, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
