@@ -774,6 +774,16 @@
     ],
     "viewsWelcome": [
       {
+        "view": "onapiRequests",
+        "contents": "Sign in to Hoppscotch to sync your personal and team collections.\n[Sign in to Hoppscotch](command:onapi.hoppscotch.login)",
+        "when": "onapi.authState == signed-out"
+      },
+      {
+        "view": "onapiRequests",
+        "contents": "Failed to sync with Hoppscotch.\n[Retry Sync](command:onapi.tree.refresh)",
+        "when": "onapi.syncState == error"
+      },
+      {
         "view": "onapiEnvironments",
         "contents": "%view.environments.welcome%"
       }

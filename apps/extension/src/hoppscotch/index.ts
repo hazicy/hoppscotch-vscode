@@ -20,4 +20,9 @@ export {
   formatHoppscotchStatusBar,
   registerHoppscotchStatusBar,
 } from "./status-bar";
+export {
+  WorkspaceStore,
+  getWorkspaceStore,
+  type WorkspaceState,
+} from "./workspace-store";
 export * from "./types";

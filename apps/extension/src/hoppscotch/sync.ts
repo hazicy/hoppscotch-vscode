@@ -13,6 +13,7 @@ import type {
   WorkspaceGroup,
 } from "@onapi/shared/project/types/workspace";
 import { hoppscotchStores } from "./store";
+import { getWorkspaceStore } from "./workspace-store";
 import { storageChanged } from "../storage/events";
 import {
   getProjectConfig,
@@ -152,13 +153,17 @@ export async function syncActiveHoppscotchWorkspace(
   context: vscode.ExtensionContext,
   projectId?: string,
 ): Promise<boolean> {
+  const workspaceStore = getWorkspaceStore(context);
   const session = await getHoppscotchSession(context);
   if (!session?.accessToken) {
+    workspaceStore.markSignedOut();
     return false;
   }
 
   const workspace = getProjectWorkspace(context);
   workspace.projectId = projectId ?? workspace.projectId;
+  const activeModel = getActiveHoppscotchWorkspaceModel(context);
+  workspaceStore.beginSync(activeModel);
   const teamId =
     workspace.projectId === HOPPSCOTCH_PERSONAL_PROJECT_ID ||
     workspace.projectId === "-1"
@@ -170,15 +175,22 @@ export async function syncActiveHoppscotchWorkspace(
   if (!store) {
     throw new Error("Hoppscotch store is unavailable");
   }
+  const listKey = `apiList:${workspace.projectId}`;
+  const snapshot = workspaceStore.readSnapshot(activeModel.id);
+  if (snapshot?.collections?.length && store.get(listKey, []).length === 0) {
+    store.set(listKey, snapshot.collections);
+    storageChanged.fire("apiList");
+  }
   updateSyncStatus({ state: "syncing", error: undefined });
   let loaded: boolean;
   let envs: import("./types").HoppscotchEnvironment[];
   try {
     [loaded, envs] = await Promise.all([
-      store.refreshCollections(`apiList:${workspace.projectId}`),
+      store.refreshCollections(listKey),
       teamId ? client.getTeamEnvironments(teamId) : client.getUserEnvironments(),
     ]);
   } catch (error) {
+    workspaceStore.markError(activeModel, error);
     updateSyncStatus({
       state: "error",
       error: error instanceof Error ? error.message : String(error),
@@ -186,6 +198,7 @@ export async function syncActiveHoppscotchWorkspace(
     throw error;
   }
   if (!loaded || !(await getHoppscotchSession(context))) {
+    workspaceStore.markSignedOut();
     updateSyncStatus({ state: "idle" });
     return false;
   }
@@ -205,6 +218,11 @@ export async function syncActiveHoppscotchWorkspace(
     },
   });
 
+  await workspaceStore.markReady(
+    activeModel,
+    store.get(listKey, []),
+    environments,
+  );
   updateSyncStatus({
     state: "synced",
     lastSyncedAt: Date.now(),
